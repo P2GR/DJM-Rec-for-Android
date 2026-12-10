@@ -441,7 +441,7 @@ class UsbAudioManager(private val context: Context) {
             val transferred = try {
                 connection.controlTransfer(
                     UsbConstants.USB_DIR_IN or UsbConstants.USB_TYPE_CLASS or 0x01,
-                    0x82,
+                    0x02, // UAC2 RANGE; 0x82 is UAC1 GET_MIN, undefined in UAC2
                     0x0100,
                     (clock.id shl 8) or clock.interfaceNumber,
                     buffer,
