@@ -2,9 +2,21 @@ package com.audiopro.djmrec.diagnostics
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TelemetryPayloadTest {
+    @Test
+    fun reportsAMixerClockThatIgnoredTheRequestedRate() {
+        assertEquals(
+            "requested 96000 Hz; mixer delivers 48000 Hz; opened 48000 Hz",
+            RemoteDiagnostics.rateMismatch("sample_rate=requested:96000 opened:48000 packet_cadence:48000")
+        )
+        assertNull(RemoteDiagnostics.rateMismatch("sample_rate=requested:48000 opened:48000 packet_cadence:48000"))
+        assertNull(RemoteDiagnostics.rateMismatch("sample_rate=requested:48000 opened:48000 packet_cadence:0"))
+        assertNull(RemoteDiagnostics.rateMismatch("profile=DJM-A9"))
+    }
+
     @Test
     fun distinguishesAcceptedFailedAndUnattemptedSetupCommands() {
         val accepted = RemoteDiagnostics.setupTelemetryValues(
