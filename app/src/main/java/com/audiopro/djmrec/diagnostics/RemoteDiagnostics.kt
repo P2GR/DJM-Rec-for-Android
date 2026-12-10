@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.util.Log
 import com.audiopro.djmrec.BuildConfig
 import com.audiopro.djmrec.audio.AudioEngine
+import com.audiopro.djmrec.audio.RecordingHealthLevel
 import com.audiopro.djmrec.usb.UsbAudioDeviceInfo
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -32,6 +33,7 @@ object RemoteDiagnostics {
     private val queue = Channel<() -> Unit>(64)
     @Volatile private var initialized = false
     private val healthGate = CaptureHealthGate()
+    private val silentRecording = SilentRecordingTracker()
     private val eventGate = DiagnosticEventGate()
     private val issueTimes = mutableMapOf<String, Long>()
     private val connections = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -191,10 +193,15 @@ object RemoteDiagnostics {
     }
 
     fun event(tag: String, message: String) {
-        if (tag == "RecordingState" && message == "Preparing") {
-            synchronized(this) { healthGate.reset() }
+        val silent = synchronized(this) {
+            if (tag == "RecordingState") {
+                if (message == "Preparing") healthGate.reset()
+                silentRecording.onState(message)
+            }
+            tag == "RecordingSaved" && silentRecording.onSaved()
         }
         diagnosticEvent(tag, message)
+        if (silent) qualityIssue("Silent recording", "no signal on the selected channels while recording; $message")
     }
 
     private fun diagnosticEvent(tag: String, message: String, extra: Bundle = Bundle()) {
@@ -214,7 +221,12 @@ object RemoteDiagnostics {
         }
     }
 
-    fun issue(category: String, detail: String) {
+    fun issue(category: String, detail: String) = report(category, detail, ::DiagnosticIssue)
+
+    /** Broken-recording signals get their own Crashlytics issue; recording it uploads the session's capture logs. */
+    private fun qualityIssue(category: String, detail: String) = report(category, detail, ::RecordingQualityIssue)
+
+    private fun report(category: String, detail: String, exception: (String, String) -> Exception) {
         val connection = activeConnection
         val mixerName = activeMixerName
         submit {
@@ -225,7 +237,7 @@ object RemoteDiagnostics {
                 issueTimes[issueKey] = now
                 val redactedDetail = DiagnosticPrivacy.redact(detail)
                 val safeDetail = "capture_connection=$connection; $redactedDetail"
-                crashlytics.recordException(DiagnosticIssue(category, safeDetail))
+                crashlytics.recordException(exception(category, safeDetail))
                 analytics.logEvent(
                     "diagnostic_issue",
                     Bundle().apply {
@@ -262,23 +274,12 @@ object RemoteDiagnostics {
         } ?: activeConnection
         val reportedMixerName = device?.let(::mixerDiagnosticName) ?: activeMixerName
         activeConnection = connection
-        activeMixerName = device?.let(::mixerDiagnosticName) ?: "None"
+        // Keep the last mixer after a disconnect so failures reported afterwards stay attributable.
+        activeMixerName = device?.let(::mixerDiagnosticName) ?: activeMixerName
         submit {
             val mixerName = mixerDiagnosticName(device)
-            crashlytics.setCustomKey("mixer.name", mixerName)
             crashlytics.setCustomKey("mixer.connected", device != null)
             crashlytics.setCustomKey("mixer.connection", if (device == null) "None" else connection)
-            crashlytics.setCustomKey(
-                "mixer.usb_id",
-                device?.let { "%04x:%04x".format(it.vendorId, it.productId) } ?: "None"
-            )
-            crashlytics.setCustomKey(
-                "mixer.profile",
-                device?.pioneerMixerProfile?.name
-                    ?: device?.allInOneProfile?.name
-                    ?: if (device == null) "None" else "Unknown"
-            )
-            crashlytics.setCustomKey("mixer.channels", device?.channelCount ?: 0)
             if (device == null) {
                 if (connection != "no-active-input") {
                     crashlytics.log("[Mixer] connection=$connection; USB input disconnected")
@@ -291,6 +292,13 @@ object RemoteDiagnostics {
                     )
                 }
             } else {
+                crashlytics.setCustomKey("mixer.name", mixerName)
+                crashlytics.setCustomKey("mixer.usb_id", "%04x:%04x".format(device.vendorId, device.productId))
+                crashlytics.setCustomKey(
+                    "mixer.profile",
+                    device.pioneerMixerProfile?.name ?: device.allInOneProfile?.name ?: "Unknown"
+                )
+                crashlytics.setCustomKey("mixer.channels", device.channelCount)
                 crashlytics.log(
                     "[Mixer] " + DiagnosticPrivacy.redact(
                         "connection=$connection; mixer=$mixerName; " +
@@ -329,6 +337,8 @@ object RemoteDiagnostics {
     @Synchronized
     fun health(key: String, capturedSummary: String? = null) {
         if (!_enabled.value || !initialized) return
+        val level = key.substringBefore(':').trim()
+        silentRecording.onHealth(level)
         val now = android.os.SystemClock.elapsedRealtime()
         val connection = activeConnection
         val mixerName = activeMixerName
@@ -364,7 +374,20 @@ object RemoteDiagnostics {
                     setup.forEach { (name, value) -> putLong(name, value) }
                 })
             }
+            rateMismatch(summary)?.let { qualityIssue("Sample rate mismatch", it) }
         }
+        if (level == RecordingHealthLevel.ERROR.name || level == RecordingHealthLevel.USB_UNSTABLE.name) {
+            qualityIssue("Capture problem", key)
+        }
+    }
+
+    /** The mixer clock runs at another rate than requested: the wrong-speed failure class (see v0.47.1). */
+    internal fun rateMismatch(summary: String): String? {
+        val (requested, opened, cadence) =
+            Regex("sample_rate=requested:(\\d+) opened:(\\d+) packet_cadence:(\\d+)").find(summary)?.destructured
+                ?: return null
+        if (cadence == "0" || requested == "0" || cadence == requested) return null
+        return "requested $requested Hz; mixer delivers $cadence Hz; opened $opened Hz"
     }
 
     internal fun setupTelemetryValues(summary: String): Map<String, Long> {
@@ -465,5 +488,8 @@ object RemoteDiagnostics {
     }
 
     private class DiagnosticIssue(category: String, detail: String) :
+        IllegalStateException("$category: $detail")
+
+    private class RecordingQualityIssue(category: String, detail: String) :
         IllegalStateException("$category: $detail")
 }

@@ -11,3 +11,6 @@
 # Keep R8 builds compatible with our lower compile SDK until API 37 is installed.
 -dontwarn android.os.ProfilingTrigger
 -dontwarn android.os.ProfilingTrigger$Builder
+
+# Crashlytics groups and titles issues by these exception types: keep them unmerged and readable.
+-keep class com.audiopro.djmrec.diagnostics.RemoteDiagnostics$* extends java.lang.Throwable
