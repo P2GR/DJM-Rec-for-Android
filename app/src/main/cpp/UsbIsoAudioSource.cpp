@@ -42,8 +42,8 @@ std::string peakSummary(const std::vector<uint32_t>& pairPeaks) {
     return out.str();
 }
 
-constexpr uint8_t kUac2RequestSetCurrent = 0x01;
-constexpr uint8_t kUac2RequestGetCurrent = 0x81;
+// UAC2 has one CUR request (0x01); bmRequestType direction selects GET or SET. 0x81 is UAC1-only.
+constexpr uint8_t kUac2RequestCurrent = 0x01;
 constexpr uint16_t kUac2ClockFrequencyControl = 0x0100;
 constexpr uint8_t kUac1RequestSetCurrent = 0x01;
 constexpr uint16_t kUac1EndpointSamplingFrequencyControl = 0x0100;
@@ -200,7 +200,7 @@ int readClockFrequency(libusb_device_handle* handle, int interfaceNumber, int cl
     const int rc = libusb_control_transfer(
         handle,
         LIBUSB_ENDPOINT_IN | LIBUSB_REQUEST_TYPE_CLASS | LIBUSB_RECIPIENT_INTERFACE,
-        kUac2RequestGetCurrent,
+        kUac2RequestCurrent,
         kUac2ClockFrequencyControl,
         static_cast<uint16_t>((clockSourceId << 8) | interfaceNumber),
         value,
@@ -227,7 +227,7 @@ bool setClockFrequency(libusb_device_handle* handle, int interfaceNumber, int cl
     const int rc = libusb_control_transfer(
         handle,
         LIBUSB_ENDPOINT_OUT | LIBUSB_REQUEST_TYPE_CLASS | LIBUSB_RECIPIENT_INTERFACE,
-        kUac2RequestSetCurrent,
+        kUac2RequestCurrent,
         kUac2ClockFrequencyControl,
         static_cast<uint16_t>((clockSourceId << 8) | interfaceNumber),
         value,
