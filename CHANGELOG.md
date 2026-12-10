@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.47.2 (2026-12-10)
+
+- Report broken recordings to diagnostics automatically, with the capture details and the
+  mixer's USB descriptors attached: USB audio that stops, drops packets or overruns, an audio
+  stream or file writer that fails, a recording that saved without any signal on the selected
+  channels, and a mixer that runs at a different sample rate than the app asked for. Each shows
+  up in Firebase Crashlytics as its own "recording quality" issue instead of being lost in the
+  logs.
+- Keep the mixer's name on diagnostics after it disconnects, so failures reported afterwards
+  still say which mixer they came from instead of "None". Diagnostic issue types also keep
+  their real names in release builds instead of scrambled ones.
+- Fix sample-rate handling on USB Audio 2.0 devices such as the XDJ-AZ, OPUS-QUAD and
+  OMNIS-DUO: the app now uses the correct USB Audio 2.0 requests to read the supported rates
+  and the active clock rate, so it no longer reports "rates unknown" for these devices.
+
 ## v0.47.1 (2026-10-11)
 
 - Fix recordings on the DJM-750MK2 playing back at double speed. The mixer only streams at
