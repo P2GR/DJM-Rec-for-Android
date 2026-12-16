@@ -38,8 +38,8 @@ class EditorAnalysis internal constructor(
     val sourceChannels: Int,
     val bitsPerSample: Int,
     val totalFrames: Long,
-    /** Peak level (0-1) of every 100 ms hop, for the overview waveform. */
-    val hopPeaks: FloatArray,
+    /** The recorder's 3-band waveform: low, mid and high (0-1) of every 100 ms hop. */
+    val hopBands: FloatArray,
     private val meter: LoudnessMeter,
     /** The phone-mic track, when the set has one the editor could read. */
     val mic: MicAnalysis? = null,
@@ -60,8 +60,8 @@ class EditorAnalysis internal constructor(
         )
 }
 
-/** A recorded track next to the set, with its waveform; null peaks when it cannot be read or runs at another rate. */
-class TrackAnalysis internal constructor(val track: LibraryTrack, val hopPeaks: FloatArray?)
+/** A recorded track next to the set, with its 3-band waveform; null when it cannot be read or runs at another rate. */
+class TrackAnalysis internal constructor(val track: LibraryTrack, val hopBands: FloatArray?)
 
 sealed interface EditorState {
     data object Idle : EditorState
@@ -149,12 +149,12 @@ object SetEditor {
         PcmDecoders.open(context, recording.uri, recording.extension).use { decoder ->
             val rate = decoder.sampleRate
             val meter = LoudnessMeter(rate, 2)
-            val peaks = HopPeaks(rate)
+            val bands = HopBands(rate)
             val expectedFrames = max(1L, recording.duration * rate / 1000)
             val micTrack = PhoneMicTrack.find(recording)
             // The other tracks only need their waveform, so each is read on its own thread while the set is read here.
             val tracks = recording.partTracks.filter { it != micTrack }
-                .map { track -> async { TrackAnalysis(track, trackPeaks(context, track, rate)) } }
+                .map { track -> async { TrackAnalysis(track, trackBands(context, track, rate)) } }
             // The mic file is read in step with the set, so this one pass serves both.
             var mic = micTrack?.let { openMic(context, it, rate, expectedFrames) }
             try {
@@ -168,7 +168,7 @@ object SetEditor {
                     if (frames <= 0) break
                     toStereo(source, decoder.channels, stereo, frames)
                     meter.process(stereo, frames)
-                    peaks.add(stereo, 2, frames)
+                    bands.add(stereo, 2, frames)
                     mic?.let { analyzer ->
                         runCatching { analyzer.feed(stereo, frames) }.onFailure { error ->
                             Log.w(TAG, "Phone mic file unreadable; editing without it", error)
@@ -187,29 +187,31 @@ object SetEditor {
                 val micAnalysis = mic?.let { analyzer -> analyzer.result(lineUp(context, recording, analyzer.windows())) }
                 EditorAnalysis(
                     recording, rate, decoder.channels, decoder.bitsPerSample, total,
-                    peaks.toArray(), meter, micAnalysis, micUnreadable = micTrack != null && micAnalysis == null,
+                    bands.toArray(), meter, micAnalysis, micUnreadable = micTrack != null && micAnalysis == null,
                     tracks = tracks.awaitAll()
                 )
             } finally {
                 mic?.close()
+                bands.close()
             }
         }
     }
 
-    /** Waveform of [track], or null when it cannot be read or does not run at the set's [rate]. */
-    private suspend fun trackPeaks(context: Context, track: LibraryTrack, rate: Int): FloatArray? = try {
+    /** 3-band waveform of [track], or null when it cannot be read or does not run at the set's [rate]. */
+    private suspend fun trackBands(context: Context, track: LibraryTrack, rate: Int): FloatArray? = try {
         PcmDecoders.open(context, track.uri, track.extension).use { decoder ->
             if (decoder.sampleRate != rate) throw java.io.IOException("it runs at ${decoder.sampleRate} Hz, the set at $rate Hz")
             val channels = max(1, decoder.channels)
-            val peaks = HopPeaks(rate)
-            val block = DoubleArray(BLOCK_FRAMES * channels)
-            while (true) {
-                coroutineContext.ensureActive()
-                val frames = decoder.read(block, BLOCK_FRAMES)
-                if (frames <= 0) break
-                peaks.add(block, channels, frames)
+            HopBands(rate).use { bands ->
+                val block = DoubleArray(BLOCK_FRAMES * channels)
+                while (true) {
+                    coroutineContext.ensureActive()
+                    val frames = decoder.read(block, BLOCK_FRAMES)
+                    if (frames <= 0) break
+                    bands.add(block, channels, frames)
+                }
+                bands.toArray()
             }
-            peaks.toArray()
         }
     } catch (error: CancellationException) {
         throw error

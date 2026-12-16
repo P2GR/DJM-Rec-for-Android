@@ -1,6 +1,5 @@
 package com.audiopro.djmrec.storage
 
-import com.audiopro.djmrec.prolink.TrackMetadata
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -18,10 +17,10 @@ class TracklistTest {
     }
 
     @Test
-    fun `cue sheet counts 75 frames a second and splits artist from title`() {
+    fun `cue sheet counts 75 frames a second`() {
         val markers = listOf(
             TrackMarker(0, "Track 1"),
-            TrackMarker(6_001_000, "Björk — Joga", metadata = TrackMetadata("Joga \"live\"", "Björk"))
+            TrackMarker(6_001_000, "Björk — Joga \"live\"")
         )
         assertEquals(
             """
@@ -31,8 +30,7 @@ class TracklistTest {
                 TITLE "Track 1"
                 INDEX 01 00:00:00
               TRACK 02 AUDIO
-                TITLE "Joga 'live'"
-                PERFORMER "Björk"
+                TITLE "Björk — Joga 'live'"
                 INDEX 01 100:01:00
 
             """.trimIndent(),

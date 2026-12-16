@@ -83,35 +83,6 @@
     <string name="settings_auto_stop_detail">Speichert und stoppt eine Aufnahme, die nach dem Ende der Musik weiterläuft, zum Beispiel am Ende der Nacht. Ein Livestream läuft weiter.</string>
     <string name="settings_auto_stop_off">Aus</string>
     <string name="settings_auto_stop_minutes">%1$d Min.</string>
-    <string name="settings_prolink">Pro DJ Link (experimentell)</string>
-    <string name="settings_prolink_detail">Liest aus, welche Tracks die CDJ-2000-Player spielen, für automatische Track-Marker und eine Leiste mit dem aktuellen Track im Livestream. Verbinde dieses Handy per Ethernet-Adapter oder WLAN mit dem Netzwerk der Player; der Mixer bleibt für das Audio an USB. Es werden nur Tracktitel gelesen, die Player werden nie gesteuert.</string>
-    <string name="settings_prolink_no_network">Kein WLAN- oder Ethernet-Netzwerk gefunden.</string>
-    <string name="settings_prolink_refresh">Netzwerke aktualisieren</string>
-    <string name="settings_prolink_mac">MAC-Adresse des Adapters</string>
-    <string name="settings_prolink_mac_label">Adapter-MAC (optional)</string>
-    <string name="settings_prolink_mac_hint">Nur nötig, wenn Android sie verbirgt. Verwende die aktuelle MAC des Adapters, einschließlich WLAN-Randomisierung.</string>
-    <string name="settings_prolink_connect">Mit Pro DJ Link verbinden</string>
-    <string name="settings_prolink_disconnect">Trennen</string>
-    <string name="settings_prolink_deck">Deck %1$d: %2$s / %3$s</string>
-    <string name="settings_prolink_no_track">Kein Track</string>
-    <string name="settings_prolink_playing">spielt</string>
-    <string name="settings_prolink_stopped">gestoppt</string>
-    <string name="settings_prolink_on_air">%1$s, on air</string>
-    <string name="settings_prolink_off_air">%1$s, off air</string>
-    <string name="settings_prolink_markers">Automatische Track-Marker</string>
-    <string name="settings_prolink_markers_detail">Markiert die Aufnahme jedes Mal, wenn auf einem CDJ ein neuer Track startet.</string>
-    <string name="settings_prolink_on_air_only">Nur On-Air-Decks</string>
-    <string name="settings_prolink_on_air_only_detail">Ignoriert Decks, deren Mixerkanal zu ist, etwa einen Track, den du im Kopfhörer vorhörst. Die Player-Nummer jedes CDJ muss zu seinem Mixerkanal passen.</string>
-    <string name="settings_prolink_banner">Aktueller Track im Livestream</string>
-    <string name="settings_prolink_banner_detail">Zeigt den laufenden Track in einer Leiste über dem Streamvideo.</string>
-    <string name="settings_prolink_top">Oben</string>
-    <string name="settings_prolink_bottom">Unten</string>
-    <string name="settings_prolink_prefix">Text vor dem Track</string>
-    <string name="settings_prolink_show_artist">Künstler anzeigen</string>
-    <string name="settings_prolink_show_artist_detail">Künstler und Titel statt nur des Titels.</string>
-    <string name="settings_prolink_light">Heller Hintergrund</string>
-    <string name="settings_prolink_light_detail">Dunkler Text auf heller Leiste.</string>
-    <string name="settings_prolink_banner_hidden">Die Leiste bleibt verborgen, bis ein laufendes Deck einen Tracktitel hat.</string>
 
     <string name="onboarding_welcome_title">Willkommen bei DJM REC</string>
     <string name="onboarding_welcome_detail">Nimm Sets in Studioqualität direkt von deinem DJ-Mixer über USB auf. In ein paar kurzen Schritten erteilst du die Berechtigungen, die DJM REC braucht. Du kannst alle später in den Android-Einstellungen ändern.</string>
@@ -337,7 +308,7 @@
     <string name="library_file_busy">die Datei wird verwendet</string>
     <string name="library_keep">Behalten</string>
     <string name="library_tracklist_title">Tracklist</string>
-    <string name="library_no_markers">Keine Track-Marker. Tippe während der Aufnahme auf Track markieren oder aktiviere automatische Marker unter Pro DJ Link in den Einstellungen.</string>
+    <string name="library_no_markers">Keine Track-Marker. Tippe während der Aufnahme auf Track markieren.</string>
     <string name="library_share_chapters_chooser">YouTube-Kapitel teilen</string>
     <string name="library_share_chapters">Kapitel teilen</string>
     <string name="library_save_cue">Cue-Sheet speichern</string>
@@ -418,37 +389,6 @@
     <string name="diagnostics_unknown_error">unbekannter Fehler</string>
     <string name="diagnostics_export">Stattdessen eine Kopie exportieren</string>
     <string name="diagnostics_share_log">Diagnoseprotokoll teilen</string>
-
-    <string name="prolink_prefix_default">Jetzt läuft</string>
-    <string name="prolink_idle">Verbinde dieses Handy mit dem Netzwerk der Player. Der USB-Anschluss des Mixers allein überträgt kein Pro DJ Link.</string>
-    <string name="prolink_listening">Suche nach Playern in %1$s…</string>
-    <string name="prolink_error_mac">Gib die aktuelle Unicast-MAC-Adresse des Adapters ein</string>
-    <string name="prolink_error_subnet">Das gewählte LAN hat kein IPv4-Broadcast-Subnetz</string>
-    <string name="prolink_error_lan_lost">Das gewählte LAN wurde getrennt. Verbinde neu, aktualisiere die Netzwerke und verbinde dann erneut.</string>
-    <string name="prolink_error_number_conflict">Konflikt bei Player-Nummern. Link gestoppt; verbinde neu, wenn alle Player fertig hochgefahren sind.</string>
-    <string name="prolink_error_duplicate_numbers">Doppelte Player-Nummern erkannt. Vergib eindeutige Player-Nummern und verbinde neu.</string>
-    <string name="prolink_error_no_free_number">Alle Player-Nummern 1–4 sind belegt; für Metadaten wird eine freie Nummer benötigt.</string>
-    <string name="prolink_error_ports">Pro-DJ-Link-Ports sind belegt. Schließe andere Link-Apps und versuche es erneut.</string>
-    <string name="prolink_error_failed">Pro-DJ-Link-Verbindung fehlgeschlagen</string>
-    <string name="prolink_metadata_waiting">Warte auf den Tracktitel</string>
-    <string name="prolink_metadata_media_changed">Medium gewechselt; Metadaten werden aktualisiert</string>
-    <string name="prolink_metadata_unavailable">Metadaten nicht verfügbar; neuer Versuch</string>
-    <string name="prolink_metadata_received">Metadaten empfangen</string>
-    <string name="prolink_metadata_unsupported">Quelle fehlt oder Medientyp nicht unterstützt</string>
-    <plurals name="prolink_mac_hidden">
-        <item quantity="one">%1$d Gerät erkannt. Android verbirgt die Adapter-MAC: trennen, unter Adapter-MAC eintragen, dann neu verbinden.</item>
-        <item quantity="other">%1$d Geräte erkannt. Android verbirgt die Adapter-MAC: trennen, unter Adapter-MAC eintragen, dann neu verbinden.</item>
-    </plurals>
-    <string name="prolink_no_slot">Empfang über %1$s; noch keine Player-Nummer belegt.</string>
-    <string name="prolink_status">Player %1$d · %2$s · %3$s</string>
-    <plurals name="prolink_devices">
-        <item quantity="one">%1$d Gerät</item>
-        <item quantity="other">%1$d Geräte</item>
-    </plurals>
-    <plurals name="prolink_deck_states">
-        <item quantity="one">%1$d Deck-Status</item>
-        <item quantity="other">%1$d Deck-Status</item>
-    </plurals>
 
     <string name="notification_saving">Dein Set wird gespeichert...</string>
     <string name="notification_recording_video">Video wird aufgenommen</string>

@@ -183,6 +183,7 @@ add_library(
     writers/Mp3Writer.cpp
     jni/AudioEngineJNI.cpp
     jni/AudioFileWriterJNI.cpp
+    jni/WaveformJNI.cpp
 )
 
 target_include_directories(

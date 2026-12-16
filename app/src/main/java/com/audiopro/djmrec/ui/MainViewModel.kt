@@ -124,7 +124,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val sessionEvents = (application as DjmRecApplication).sessionEvents
     val lastSaved = sessionEvents.lastSaved.asStateFlow()
     val markerCount = sessionEvents.markerCount.asStateFlow()
-    val djLink = (application as DjmRecApplication).djLink
     fun addTrackMarker() { boundService?.addTrackMarker() }
     /** The phone mic during the set being recorded; Off when it is not part of it. */
     private val _phoneMicState = MutableStateFlow<PhoneMicState>(PhoneMicState.Off)

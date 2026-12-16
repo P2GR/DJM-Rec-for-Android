@@ -86,35 +86,6 @@
     <string name="settings_auto_stop_detail">Salva e para uma gravação que ficou rodando depois que a música acabou, por exemplo no fim da noite. A transmissão ao vivo continua.</string>
     <string name="settings_auto_stop_off">Desligado</string>
     <string name="settings_auto_stop_minutes">%1$d min</string>
-    <string name="settings_prolink">Pro DJ Link (experimental)</string>
-    <string name="settings_prolink_detail">Lê quais faixas os players CDJ-2000 estão tocando, para marcadores de faixa automáticos e uma linha de \"tocando agora\" na transmissão ao vivo. Conecte este celular à rede dos players por adaptador Ethernet ou Wi-Fi; mantenha o mixer no USB para o áudio. Só lê os títulos das faixas e nunca controla os players.</string>
-    <string name="settings_prolink_no_network">Nenhuma rede Wi-Fi ou Ethernet encontrada.</string>
-    <string name="settings_prolink_refresh">Atualizar redes</string>
-    <string name="settings_prolink_mac">Endereço MAC do adaptador</string>
-    <string name="settings_prolink_mac_label">MAC do adaptador (opcional)</string>
-    <string name="settings_prolink_mac_hint">Só é necessário quando o Android o oculta. Use o MAC atual do adaptador, considerando o MAC aleatório do Wi-Fi.</string>
-    <string name="settings_prolink_connect">Conectar ao Pro DJ Link</string>
-    <string name="settings_prolink_disconnect">Desconectar</string>
-    <string name="settings_prolink_deck">Deck %1$d: %2$s / %3$s</string>
-    <string name="settings_prolink_no_track">Sem faixa</string>
-    <string name="settings_prolink_playing">tocando</string>
-    <string name="settings_prolink_stopped">parado</string>
-    <string name="settings_prolink_on_air">%1$s, no ar</string>
-    <string name="settings_prolink_off_air">%1$s, fora do ar</string>
-    <string name="settings_prolink_markers">Marcadores de faixa automáticos</string>
-    <string name="settings_prolink_markers_detail">Marca a gravação sempre que uma nova faixa começa a tocar em um CDJ.</string>
-    <string name="settings_prolink_on_air_only">Só decks no ar</string>
-    <string name="settings_prolink_on_air_only_detail">Ignora decks cujo canal no mixer está fechado, como uma faixa que você está pré-escutando no fone. Requer que o número de player de cada CDJ corresponda ao seu canal no mixer.</string>
-    <string name="settings_prolink_banner">Tocando agora na transmissão</string>
-    <string name="settings_prolink_banner_detail">Mostra a faixa que está tocando em uma linha sobre o vídeo da transmissão.</string>
-    <string name="settings_prolink_top">Topo</string>
-    <string name="settings_prolink_bottom">Base</string>
-    <string name="settings_prolink_prefix">Texto antes da faixa</string>
-    <string name="settings_prolink_show_artist">Mostrar artista</string>
-    <string name="settings_prolink_show_artist_detail">Artista e título em vez de só o título.</string>
-    <string name="settings_prolink_light">Fundo claro</string>
-    <string name="settings_prolink_light_detail">Texto escuro em uma linha clara.</string>
-    <string name="settings_prolink_banner_hidden">A linha fica oculta até que um deck tocando tenha título de faixa.</string>
 
     <string name="onboarding_welcome_title">Boas-vindas ao DJM REC</string>
     <string name="onboarding_welcome_detail">Grave sets com qualidade de estúdio direto do seu mixer de DJ via USB. Alguns passos rápidos concedem as permissões de que o DJM REC precisa. Você pode alterar todas depois nas configurações do Android.</string>
@@ -346,7 +317,7 @@
     <string name="library_file_busy">o arquivo está em uso</string>
     <string name="library_keep">Manter</string>
     <string name="library_tracklist_title">Tracklist</string>
-    <string name="library_no_markers">Nenhum marcador de faixa. Toque em Marcar faixa durante a gravação ou ative os marcadores automáticos em Pro DJ Link nas Configurações.</string>
+    <string name="library_no_markers">Nenhum marcador de faixa. Toque em Marcar faixa durante a gravação.</string>
     <string name="library_share_chapters_chooser">Compartilhar capítulos do YouTube</string>
     <string name="library_share_chapters">Compartilhar capítulos</string>
     <string name="library_save_cue">Salvar cue sheet</string>
@@ -428,40 +399,6 @@
     <string name="diagnostics_unknown_error">erro desconhecido</string>
     <string name="diagnostics_export">Exportar uma cópia</string>
     <string name="diagnostics_share_log">Compartilhar log de diagnóstico</string>
-
-    <string name="prolink_prefix_default">Tocando agora</string>
-    <string name="prolink_idle">Conecte este celular à rede dos players. Só o USB do mixer não transporta o Pro DJ Link.</string>
-    <string name="prolink_listening">Procurando players em %1$s…</string>
-    <string name="prolink_error_mac">Digite o endereço MAC unicast atual do adaptador</string>
-    <string name="prolink_error_subnet">A LAN selecionada não tem sub-rede de broadcast IPv4</string>
-    <string name="prolink_error_lan_lost">A LAN selecionada foi desconectada. Reconecte, atualize as redes e conecte de novo.</string>
-    <string name="prolink_error_number_conflict">Conflito de número de player. Link parado; reconecte depois que todos os players terminarem de iniciar.</string>
-    <string name="prolink_error_duplicate_numbers">Números de player duplicados detectados. Defina números únicos e reconecte.</string>
-    <string name="prolink_error_no_free_number">Todos os números de player 1–4 estão ocupados; os metadados precisam de um número livre.</string>
-    <string name="prolink_error_ports">As portas do Pro DJ Link estão em uso. Feche outros apps de Link e tente de novo.</string>
-    <string name="prolink_error_failed">Falha na conexão do Pro DJ Link</string>
-    <string name="prolink_metadata_waiting">Aguardando o título da faixa</string>
-    <string name="prolink_metadata_media_changed">Mídia trocada; atualizando metadados</string>
-    <string name="prolink_metadata_unavailable">Metadados indisponíveis; tentando de novo</string>
-    <string name="prolink_metadata_received">Metadados recebidos</string>
-    <string name="prolink_metadata_unsupported">Fonte ausente ou tipo de mídia não compatível</string>
-    <plurals name="prolink_mac_hidden">
-        <item quantity="one">%1$d dispositivo detectado. O Android oculta o MAC do adaptador: desconecte, digite-o em MAC do adaptador nas configurações e reconecte.</item>
-        <item quantity="many">%1$d dispositivos detectados. O Android oculta o MAC do adaptador: desconecte, digite-o em MAC do adaptador nas configurações e reconecte.</item>
-        <item quantity="other">%1$d dispositivos detectados. O Android oculta o MAC do adaptador: desconecte, digite-o em MAC do adaptador nas configurações e reconecte.</item>
-    </plurals>
-    <string name="prolink_no_slot">Ouvindo em %1$s; nenhum slot de player ocupado ainda.</string>
-    <string name="prolink_status">Player %1$d · %2$s · %3$s</string>
-    <plurals name="prolink_devices">
-        <item quantity="one">%1$d dispositivo</item>
-        <item quantity="many">%1$d dispositivos</item>
-        <item quantity="other">%1$d dispositivos</item>
-    </plurals>
-    <plurals name="prolink_deck_states">
-        <item quantity="one">%1$d estado de deck</item>
-        <item quantity="many">%1$d estados de deck</item>
-        <item quantity="other">%1$d estados de deck</item>
-    </plurals>
 
     <string name="notification_saving">Salvando seu set...</string>
     <string name="notification_recording_video">Gravando vídeo</string>

@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -45,9 +46,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.storage.TrackMarker
+import com.audiopro.djmrec.ui.components.ThreeBandPaths
 import com.audiopro.djmrec.ui.components.rulerLabel
 import com.audiopro.djmrec.ui.theme.AccentAmber
-import com.audiopro.djmrec.ui.theme.AccentGreen
 import com.audiopro.djmrec.ui.theme.BackgroundDark
 import com.audiopro.djmrec.ui.theme.TextPrimary
 import com.audiopro.djmrec.ui.theme.TextSecondary
@@ -124,6 +125,7 @@ internal fun SessionTimeline(
     val seek by rememberUpdatedState(onSeek)
     val scrub by rememberUpdatedState(onScrub)
     val rows = remember(model) { rowsOf(model.lanes) }
+    val lanePaths = remember(model) { model.lanes.map { LanePaths() } }
     Box(modifier.fillMaxWidth().height(rows.height)) {
         Canvas(
             Modifier.fillMaxWidth().height(rows.height)
@@ -199,7 +201,7 @@ internal fun SessionTimeline(
             drawLanes(rows)
             drawRuler(view, measurer, rulerStyle)
             drawMarkers(view, rows, markers, trackLabels, measurer, tagStyle)
-            drawBars(model, rows, view)
+            drawBars(model, rows, view, lanePaths)
             drawSections(model, rows, view, measurer, gainStyle) { resources.getString(R.string.mic_editor_db, dbText(it)) }
             drawTrim(view, rows, trimStart, trimEnd)
             drawPlayhead(model, view)
@@ -303,12 +305,19 @@ private fun peakIn(hops: FloatArray, from: Double, to: Double): Float {
     return peak
 }
 
+/** A lane's 3-band columns, rebuilt only when the view moves, zooms or resizes. */
+private class LanePaths {
+    val paths = ThreeBandPaths()
+    var builtFor: List<Any>? = null
+}
+
 /**
- * Bars on absolute time buckets, so they slide instead of shimmering; a lane that is not heard
- * is dimmed. The mic is grey outside sections and amber inside, scaled by the section's gain
- * and fades: what the export will hold.
+ * Columns on absolute time buckets, so they slide instead of shimmering; a lane that is not
+ * heard is dimmed. The set and the tracks show the recorder's 3-band waveform. The mic is grey
+ * outside sections and amber inside, scaled by the section's gain and fades: what the export
+ * will hold.
  */
-private fun DrawScope.drawBars(model: SessionModel, rows: Rows, view: View) {
+private fun DrawScope.drawBars(model: SessionModel, rows: Rows, view: View, lanePaths: List<LanePaths>) {
     val slot = BarSlot.toPx()
     val count = max(1, (size.width / slot).toInt())
     val bucket = view.window / count
@@ -319,25 +328,36 @@ private fun DrawScope.drawBars(model: SessionModel, rows: Rows, view: View) {
     val dim = TextSecondary.copy(alpha = 0.35f)
     val first = floor(view.start / bucket).toLong()
     model.lanes.forEachIndexed { index, lane ->
-        val hops = lane.hopPeaks ?: return@forEachIndexed
         val top = rows.tops[index].toPx()
         val height = rows.heights[index].toPx()
         val alpha = if (model.heard(lane)) 1f else 0.3f
+        lane.bands?.let { bands ->
+            val cache = lanePaths[index]
+            val key = listOf(view.start, view.window, size, top, height)
+            if (cache.builtFor != key) {
+                cache.paths.reset()
+                for (k in first..first + count + 1) {
+                    val from = k * bucket
+                    val to = from + bucket
+                    if (to <= 0.0 || from >= view.duration) continue
+                    cache.paths.addHops(bands, from, to, view.x(from), view.x(to) + 0.5f, top + height / 2f, height * 0.45f)
+                }
+                cache.builtFor = key
+            }
+            cache.paths.draw(this, alpha, Rect(0f, top, size.width, top + height))
+            return@forEachIndexed
+        }
+        val hops = lane.hopPeaks ?: return@forEachIndexed
         for (k in first..first + count + 1) {
             val from = k * bucket
             val to = from + bucket
             if (to <= 0.0 || from >= view.duration) continue
             val x = view.x(from)
-            if (lane.kind != Lane.Kind.MIC) {
-                val bar = max(2f, peakIn(hops, from, to) * height * 0.9f)
-                drawRoundRect(lane.color.copy(alpha = alpha), Offset(x, top + (height - bar) / 2f), Size(barWidth, bar), radius)
-            } else {
-                val gain = envelope.gainAt(((from + to) / 2).toLong())
-                val mic = peakIn(hops, from + offset, to + offset) * if (gain > 0.0) gain.toFloat() else 1f
-                val bar = (mic * height * 0.9f).coerceIn(2f, height * 0.95f)
-                drawRoundRect(if (gain > 0.0) lane.color.copy(alpha = alpha) else dim, Offset(x, top + (height - bar) / 2f),
-                    Size(barWidth, bar), radius)
-            }
+            val gain = envelope.gainAt(((from + to) / 2).toLong())
+            val mic = peakIn(hops, from + offset, to + offset) * if (gain > 0.0) gain.toFloat() else 1f
+            val bar = (mic * height * 0.9f).coerceIn(2f, height * 0.95f)
+            drawRoundRect(if (gain > 0.0) lane.color.copy(alpha = alpha) else dim, Offset(x, top + (height - bar) / 2f),
+                Size(barWidth, bar), radius)
         }
     }
 }
@@ -421,25 +441,26 @@ internal fun SessionMinimap(model: SessionModel, onSeek: (Long) -> Unit, onScrub
             }
             .padding(vertical = 6.dp)
             .drawWithCache {
-                val bars = overviewBars(model.analysis.hopPeaks, max(1, (size.width / 3.dp.toPx()).toInt()))
-                onDrawBehind { drawMinimap(model, bars) }
+                val waveHeight = size.height - 10.dp.toPx()
+                val columns = max(1, (size.width / 2.dp.toPx()).toInt())
+                val paths = ThreeBandPaths()
+                for (column in 0 until columns) {
+                    val from = model.durationMillis.toDouble() * column / columns
+                    val to = model.durationMillis.toDouble() * (column + 1) / columns
+                    paths.addHops(model.analysis.hopBands, from, to, size.width * column / columns,
+                        size.width * (column + 1) / columns + 0.5f, waveHeight / 2f + 1.dp.toPx(), waveHeight * 0.4f)
+                }
+                onDrawBehind { drawMinimap(model, paths) }
             }
     )
 }
 
-private fun DrawScope.drawMinimap(model: SessionModel, bars: FloatArray) {
+private fun DrawScope.drawMinimap(model: SessionModel, paths: ThreeBandPaths) {
     val width = size.width
     val duration = model.durationMillis.toFloat().coerceAtLeast(1f)
     fun x(millis: Long) = millis / duration * width
     drawRoundRect(BackgroundDark, cornerRadius = CornerRadius(8.dp.toPx()))
-    val waveHeight = size.height - 10.dp.toPx()
-    val slot = width / bars.size
-    val barWidth = max(1f, slot * 0.7f)
-    bars.forEachIndexed { index, peak ->
-        val height = max(1f, peak * waveHeight * 0.8f)
-        drawRoundRect(AccentGreen.copy(alpha = 0.45f), Offset(index * slot, (waveHeight - height) / 2f + 1.dp.toPx()),
-            Size(barWidth, height), CornerRadius(barWidth / 2f))
-    }
+    paths.draw(this, 0.6f)
     val tickTop = size.height - 8.dp.toPx()
     model.edit.sections.forEach { section ->
         drawRect(AccentAmber, Offset(x(section.startMillis), tickTop),

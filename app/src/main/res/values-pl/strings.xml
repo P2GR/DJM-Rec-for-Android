@@ -89,35 +89,6 @@
     <string name="settings_auto_stop_detail">Zapisuje i zatrzymuje nagranie pozostawione po zakończeniu muzyki, na przykład pod koniec nocy. Transmisja na żywo trwa dalej.</string>
     <string name="settings_auto_stop_off">Wył.</string>
     <string name="settings_auto_stop_minutes">%1$d min</string>
-    <string name="settings_prolink">Pro DJ Link (eksperymentalne)</string>
-    <string name="settings_prolink_detail">Odczytuje, jakie utwory grają odtwarzacze CDJ-2000, aby dodawać automatyczne znaczniki utworów i pasek „Teraz gra” w transmisji na żywo. Podłącz ten telefon do sieci odtwarzaczy przez adapter Ethernet lub Wi-Fi; mikser zostaw podłączony przez USB dla dźwięku. Odczytuje tylko tytuły utworów i nigdy nie steruje odtwarzaczami.</string>
-    <string name="settings_prolink_no_network">Nie znaleziono sieci Wi-Fi ani Ethernet.</string>
-    <string name="settings_prolink_refresh">Odśwież sieci</string>
-    <string name="settings_prolink_mac">Adres MAC adaptera</string>
-    <string name="settings_prolink_mac_label">MAC adaptera (opcjonalnie)</string>
-    <string name="settings_prolink_mac_hint">Potrzebne tylko wtedy, gdy Android go ukrywa. Użyj bieżącego adresu MAC adaptera, z uwzględnieniem losowego adresu MAC w Wi-Fi.</string>
-    <string name="settings_prolink_connect">Połącz z Pro DJ Link</string>
-    <string name="settings_prolink_disconnect">Rozłącz</string>
-    <string name="settings_prolink_deck">Deck %1$d: %2$s / %3$s</string>
-    <string name="settings_prolink_no_track">Brak utworu</string>
-    <string name="settings_prolink_playing">gra</string>
-    <string name="settings_prolink_stopped">zatrzymany</string>
-    <string name="settings_prolink_on_air">%1$s, na antenie</string>
-    <string name="settings_prolink_off_air">%1$s, poza anteną</string>
-    <string name="settings_prolink_markers">Automatyczne znaczniki utworów</string>
-    <string name="settings_prolink_markers_detail">Oznacza nagranie za każdym razem, gdy na CDJ zaczyna grać nowy utwór.</string>
-    <string name="settings_prolink_on_air_only">Tylko decki na antenie</string>
-    <string name="settings_prolink_on_air_only_detail">Pomija decki, których kanał w mikserze jest ściszony, np. utwór odsłuchiwany na słuchawkach. Wymaga, aby numer odtwarzacza każdego CDJ odpowiadał jego kanałowi w mikserze.</string>
-    <string name="settings_prolink_banner">„Teraz gra” w transmisji</string>
-    <string name="settings_prolink_banner_detail">Pokazuje grany utwór na pasku na wideo transmisji.</string>
-    <string name="settings_prolink_top">Góra</string>
-    <string name="settings_prolink_bottom">Dół</string>
-    <string name="settings_prolink_prefix">Tekst przed utworem</string>
-    <string name="settings_prolink_show_artist">Pokaż wykonawcę</string>
-    <string name="settings_prolink_show_artist_detail">Wykonawca i tytuł zamiast samego tytułu.</string>
-    <string name="settings_prolink_light">Jasne tło</string>
-    <string name="settings_prolink_light_detail">Ciemny tekst na jasnym pasku.</string>
-    <string name="settings_prolink_banner_hidden">Pasek pozostaje ukryty, dopóki grający deck nie ma tytułu utworu.</string>
 
     <string name="onboarding_welcome_title">Witaj w DJM REC</string>
     <string name="onboarding_welcome_detail">Nagrywaj sety w jakości studyjnej prosto z miksera DJ-skiego przez USB. Kilka szybkich kroków nada uprawnienia, których potrzebuje DJM REC. Wszystkie możesz później zmienić w ustawieniach Androida.</string>
@@ -355,7 +326,7 @@
     <string name="library_file_busy">plik jest zajęty</string>
     <string name="library_keep">Zachowaj</string>
     <string name="library_tracklist_title">Tracklista</string>
-    <string name="library_no_markers">Brak znaczników utworów. Podczas nagrywania dotknij Oznacz utwór albo włącz automatyczne znaczniki w sekcji Pro DJ Link w Ustawieniach.</string>
+    <string name="library_no_markers">Brak znaczników utworów. Podczas nagrywania dotknij Oznacz utwór.</string>
     <string name="library_share_chapters_chooser">Udostępnij rozdziały YouTube</string>
     <string name="library_share_chapters">Udostępnij rozdziały</string>
     <string name="library_save_cue">Zapisz plik CUE</string>
@@ -438,43 +409,6 @@
     <string name="diagnostics_unknown_error">nieznany błąd</string>
     <string name="diagnostics_export">Zamiast tego wyeksportuj kopię</string>
     <string name="diagnostics_share_log">Udostępnij log diagnostyczny</string>
-
-    <string name="prolink_prefix_default">Teraz gra</string>
-    <string name="prolink_idle">Podłącz ten telefon do sieci odtwarzaczy. Samo USB miksera nie przenosi Pro DJ Link.</string>
-    <string name="prolink_listening">Nasłuchiwanie odtwarzaczy w %1$s…</string>
-    <string name="prolink_error_mac">Wpisz bieżący adres MAC unicast adaptera</string>
-    <string name="prolink_error_subnet">Wybrana sieć LAN nie ma podsieci rozgłoszeniowej IPv4</string>
-    <string name="prolink_error_lan_lost">Wybrana sieć LAN została rozłączona. Połącz ponownie, odśwież sieci i połącz jeszcze raz.</string>
-    <string name="prolink_error_number_conflict">Konflikt numerów odtwarzaczy. Link zatrzymany; połącz ponownie, gdy wszystkie odtwarzacze się uruchomią.</string>
-    <string name="prolink_error_duplicate_numbers">Wykryto zduplikowane numery odtwarzaczy. Ustaw unikalne numery i połącz ponownie.</string>
-    <string name="prolink_error_no_free_number">Wszystkie numery odtwarzaczy 1–4 są zajęte; metadane wymagają wolnego numeru.</string>
-    <string name="prolink_error_ports">Porty Pro DJ Link są zajęte. Zamknij inne aplikacje Link i spróbuj ponownie.</string>
-    <string name="prolink_error_failed">Nie udało się połączyć z Pro DJ Link</string>
-    <string name="prolink_metadata_waiting">Oczekiwanie na tytuł utworu</string>
-    <string name="prolink_metadata_media_changed">Zmieniono nośnik; odświeżanie metadanych</string>
-    <string name="prolink_metadata_unavailable">Metadane niedostępne; ponawianie</string>
-    <string name="prolink_metadata_received">Odebrano metadane</string>
-    <string name="prolink_metadata_unsupported">Brak źródła lub nieobsługiwany typ nośnika</string>
-    <plurals name="prolink_mac_hidden">
-        <item quantity="one">Wykryto %1$d urządzenie. Android ukrywa MAC adaptera: rozłącz, wpisz go w ustawieniu MAC adaptera i połącz ponownie.</item>
-        <item quantity="few">Wykryto %1$d urządzenia. Android ukrywa MAC adaptera: rozłącz, wpisz go w ustawieniu MAC adaptera i połącz ponownie.</item>
-        <item quantity="many">Wykryto %1$d urządzeń. Android ukrywa MAC adaptera: rozłącz, wpisz go w ustawieniu MAC adaptera i połącz ponownie.</item>
-        <item quantity="other">Wykryto %1$d urządzeń. Android ukrywa MAC adaptera: rozłącz, wpisz go w ustawieniu MAC adaptera i połącz ponownie.</item>
-    </plurals>
-    <string name="prolink_no_slot">Nasłuchiwanie w %1$s; nie zajęto jeszcze slotu odtwarzacza.</string>
-    <string name="prolink_status">Odtwarzacz %1$d · %2$s · %3$s</string>
-    <plurals name="prolink_devices">
-        <item quantity="one">%1$d urządzenie</item>
-        <item quantity="few">%1$d urządzenia</item>
-        <item quantity="many">%1$d urządzeń</item>
-        <item quantity="other">%1$d urządzeń</item>
-    </plurals>
-    <plurals name="prolink_deck_states">
-        <item quantity="one">%1$d stan decku</item>
-        <item quantity="few">%1$d stany decków</item>
-        <item quantity="many">%1$d stanów decków</item>
-        <item quantity="other">%1$d stanów decków</item>
-    </plurals>
 
     <string name="notification_saving">Zapisywanie setu...</string>
     <string name="notification_recording_video">Nagrywanie wideo</string>

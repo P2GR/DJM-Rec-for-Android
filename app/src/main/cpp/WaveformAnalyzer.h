@@ -69,6 +69,7 @@ public:
     // Call only while the audio producer is stopped.
     void reset();
     float binDurationMillis() const { return mBinDurationMillis; }
+    int framesPerBin() const { return mFramesPerBin; }
 
     /**
      * rekordbox level of one band: byte / 128 = min(1, gain * envelope^exponent), where the

@@ -19,8 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 class DjmRecApplication : Application() {
     val youtubeCoordinator = com.audiopro.djmrec.streaming.YouTubeBroadcastCoordinator()
     val sessionEvents = com.audiopro.djmrec.audio.SessionEvents()
-    /** Pro DJ Link now-playing; idle until the user connects it in Settings. */
-    val djLink by lazy { com.audiopro.djmrec.prolink.ProLinkClient(this) }
 
     lateinit var usbAudioManager: UsbAudioManager
         private set

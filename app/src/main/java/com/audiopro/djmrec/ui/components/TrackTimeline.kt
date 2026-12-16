@@ -7,13 +7,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
@@ -51,16 +48,7 @@ fun TimelineWaveform(
         val center = size.height / 2f
         drawLine(TextSecondary.copy(alpha = 0.12f), Offset(0f, center), Offset(size.width, center))
         cache.ensureBuilt(history, revision.value, size)
-        if (dimmed) {
-            // Dim the composited regions as one layer, so the nested spans do not show through.
-            drawIntoCanvas { canvas ->
-                canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { alpha = 0.35f })
-                cache.paths.draw(this)
-                canvas.restore()
-            }
-        } else {
-            cache.paths.draw(this)
-        }
+        cache.paths.draw(this, if (dimmed) 0.35f else 1f)
         drawPlayhead(recording)
     }
 }

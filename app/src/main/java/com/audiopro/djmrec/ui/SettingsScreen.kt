@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -141,7 +140,6 @@ fun SettingsScreen(viewModel: MainViewModel) {
         Surface(shape = RoundedCornerShape(20.dp), tonalElevation = 1.dp) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { RecordingSetupControls(viewModel) }
         }
-        ProLinkSettings(viewModel.djLink)
         Text(stringResource(R.string.settings_diagnostics), style = MaterialTheme.typography.titleLarge)
         PreferenceSwitch(stringResource(R.string.settings_auto_diagnostics), stringResource(R.string.settings_auto_diagnostics_detail),
             diagnostics, com.audiopro.djmrec.diagnostics.RemoteDiagnostics::setEnabled)
@@ -234,77 +232,6 @@ private fun SilenceAutoStopPreference(minutes: Int, onChange: (Int) -> Unit) {
                 }
             }
         }
-    }
-}
-
-/** Now-playing from the CDJs, for automatic track markers and the livestream banner. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ProLinkSettings(client: com.audiopro.djmrec.prolink.ProLinkClient) {
-    val state by client.state.collectAsState()
-    val options by client.options.collectAsState()
-    var networks by remember { mutableStateOf(client.networks()) }
-    var selected by remember { mutableStateOf(networks.firstOrNull()?.id) }
-    var mac by rememberSaveable { mutableStateOf("") }
-    var advanced by rememberSaveable { mutableStateOf(false) }
-    val linked = state.status == com.audiopro.djmrec.prolink.LinkStatus.CONNECTED ||
-        state.status == com.audiopro.djmrec.prolink.LinkStatus.DISCOVERING
-    Text(stringResource(R.string.settings_prolink), style = MaterialTheme.typography.titleLarge)
-    Text(stringResource(R.string.settings_prolink_detail),
-        color = TextSecondary)
-    Surface(shape = RoundedCornerShape(20.dp), tonalElevation = 1.dp) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(state.message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
-            if (!linked) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    networks.forEach { network ->
-                        FilterChip(selected == network.id, { selected = network.id }, label = { Text(network.label) })
-                    }
-                }
-                if (networks.isEmpty()) Text(stringResource(R.string.settings_prolink_no_network), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                OutlinedButton(onClick = {
-                    networks = client.networks()
-                    if (networks.none { it.id == selected }) selected = networks.firstOrNull()?.id
-                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_prolink_refresh)) }
-                TextButton(onClick = { advanced = !advanced }) { Text(stringResource(R.string.settings_prolink_mac)) }
-                if (advanced) OutlinedTextField(mac, { mac = it.take(17) }, label = { Text(stringResource(R.string.settings_prolink_mac_label)) },
-                    supportingText = { Text(stringResource(R.string.settings_prolink_mac_hint)) },
-                    singleLine = true, modifier = Modifier.fillMaxWidth())
-                Button(onClick = { networks.find { it.id == selected }?.let { client.connect(it, mac) } },
-                    enabled = networks.any { it.id == selected }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_prolink_connect)) }
-            } else OutlinedButton(onClick = client::disconnect, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_prolink_disconnect)) }
-            state.decks.forEach { deck ->
-                val track = deck.metadata?.label
-                    ?: if (deck.track == null) stringResource(R.string.settings_prolink_no_track) else deck.metadataMessage
-                val motion = stringResource(if (deck.playing) R.string.settings_prolink_playing else R.string.settings_prolink_stopped)
-                val status = when (deck.onAir) {
-                    true -> stringResource(R.string.settings_prolink_on_air, motion)
-                    false -> stringResource(R.string.settings_prolink_off_air, motion)
-                    null -> motion
-                }
-                Text(stringResource(R.string.settings_prolink_deck, deck.number, track, status), style = MaterialTheme.typography.bodySmall)
-            }
-        }
-    }
-    PreferenceSwitch(stringResource(R.string.settings_prolink_markers), stringResource(R.string.settings_prolink_markers_detail),
-        options.automaticMarkers) { client.setOptions(options.copy(automaticMarkers = it)) }
-    PreferenceSwitch(stringResource(R.string.settings_prolink_on_air_only), stringResource(R.string.settings_prolink_on_air_only_detail),
-        options.requireOnAir) { client.setOptions(options.copy(requireOnAir = it)) }
-    PreferenceSwitch(stringResource(R.string.settings_prolink_banner), stringResource(R.string.settings_prolink_banner_detail),
-        options.bannerEnabled) { client.setOptions(options.copy(bannerEnabled = it)) }
-    if (options.bannerEnabled) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            com.audiopro.djmrec.prolink.BannerPosition.entries.forEach { position ->
-                FilterChip(options.position == position, { client.setOptions(options.copy(position = position)) },
-                    label = { Text(stringResource(if (position == com.audiopro.djmrec.prolink.BannerPosition.TOP) R.string.settings_prolink_top else R.string.settings_prolink_bottom)) })
-            }
-        }
-        OutlinedTextField(options.prefix, { client.setOptions(options.copy(prefix = it)) }, label = { Text(stringResource(R.string.settings_prolink_prefix)) },
-            singleLine = true, modifier = Modifier.fillMaxWidth())
-        PreferenceSwitch(stringResource(R.string.settings_prolink_show_artist), stringResource(R.string.settings_prolink_show_artist_detail), options.showArtist) { client.setOptions(options.copy(showArtist = it)) }
-        PreferenceSwitch(stringResource(R.string.settings_prolink_light), stringResource(R.string.settings_prolink_light_detail), options.lightBackground) { client.setOptions(options.copy(lightBackground = it)) }
-        Text(options.text(state).ifEmpty { stringResource(R.string.settings_prolink_banner_hidden) },
-            style = MaterialTheme.typography.bodySmall, color = TextSecondary)
     }
 }
 

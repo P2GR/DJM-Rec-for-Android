@@ -81,7 +81,6 @@ class LiveStreamController(context: Context) : ConnectChecker {
     @Volatile
     private var userStopping = false
     private var storageFuture: ScheduledFuture<*>? = null
-    private var bannerFuture: ScheduledFuture<*>? = null
     /** Open MP4 segments by index; written from RootEncoder's muxer coroutine. */
     private val videoSegments = ConcurrentHashMap<Int, PendingVideoOutput>()
     /** Session and published segments of the video being saved; [finishVideo] hands them to [joinExecutor]. */
@@ -283,7 +282,6 @@ class LiveStreamController(context: Context) : ConnectChecker {
         ))
         runCatching {
             urls.forEachIndexed { index, url -> candidate.startStream(destinations[index].first, destinations[index].second, url) }
-            showNowPlaying(candidate, config.portraitPicture)
             previewView?.let(::startPreviewIfReady)
         }.onFailure { error ->
             Log.e(TAG, "Could not start RTMP stream", error)
@@ -338,20 +336,6 @@ class LiveStreamController(context: Context) : ConnectChecker {
         override fun onDisconnect() = Unit
         override fun onAuthError() = stopHere("stream key refused")
         override fun onAuthSuccess() = Unit
-    }
-
-    /** Keeps the Pro DJ Link now-playing line on the encoded video current. Executor thread only. */
-    private fun showNowPlaying(candidate: MultiStream, portrait: Boolean) {
-        val link = (appContext as com.audiopro.djmrec.DjmRecApplication).djLink
-        var shown: Pair<String, com.audiopro.djmrec.prolink.NowPlayingOptions>? = null
-        bannerFuture = executor.scheduleWithFixedDelay({
-            if (stream !== candidate) return@scheduleWithFixedDelay
-            val options = link.options.value
-            val banner = options.text(link.state.value) to options
-            if (banner != shown) runCatching {
-                candidate.getGlInterface().setFilter(NowPlayingBanner.render(banner.first, options, portrait))
-            }.onSuccess { shown = banner }
-        }, 0, 500, TimeUnit.MILLISECONDS)
     }
 
     /** Starts MP4 segments on the prepared [candidate]. Executor thread only. */
@@ -554,8 +538,6 @@ class LiveStreamController(context: Context) : ConnectChecker {
         progressFuture = null
         storageFuture?.cancel(false)
         storageFuture = null
-        bannerFuture?.cancel(false)
-        bannerFuture = null
         val active = stream
         stream = null
         // Finalize the open MP4 segment first, so a later teardown failure cannot lose it.

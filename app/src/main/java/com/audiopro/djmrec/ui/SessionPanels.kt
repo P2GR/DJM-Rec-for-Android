@@ -146,7 +146,10 @@ internal class Lane(
     /** Short label drawn on the lane. */
     val tag: String,
     val color: Color,
+    /** The mic's peak per 100 ms hop. */
     val hopPeaks: FloatArray?,
+    /** The set's or a track's 3-band waveform (low, mid, high per 100 ms hop). */
+    val bands: FloatArray?,
     val track: LibraryTrack?,
     muted: Boolean
 ) {
@@ -179,14 +182,14 @@ internal class SessionModel(val analysis: EditorAnalysis, setName: String, setTa
 
     /** The set, every readable track (they are already in the set, so they start muted), then the mic. */
     val lanes: List<Lane> = buildList {
-        add(Lane(Lane.Kind.SET, setName, setTag, AccentGreen, analysis.hopPeaks, null, muted = false))
-        analysis.tracks.filter { it.hopPeaks != null }.forEachIndexed { index, track ->
+        add(Lane(Lane.Kind.SET, setName, setTag, AccentGreen, null, analysis.hopBands, null, muted = false))
+        analysis.tracks.filter { it.hopBands != null }.forEachIndexed { index, track ->
             add(Lane(Lane.Kind.TRACK, track.track.title, track.track.title, TrackColors[index % TrackColors.size],
-                track.hopPeaks, track.track, muted = true))
+                null, track.hopBands, track.track, muted = true))
         }
-        mic?.let { add(Lane(Lane.Kind.MIC, micName, micTag, AccentAmber, it.hopPeaks, it.track, muted = false)) }
+        mic?.let { add(Lane(Lane.Kind.MIC, micName, micTag, AccentAmber, it.hopPeaks, null, it.track, muted = false)) }
     }
-    val unreadable: List<LibraryTrack> = analysis.tracks.filter { it.hopPeaks == null }.map { it.track }
+    val unreadable: List<LibraryTrack> = analysis.tracks.filter { it.hopBands == null }.map { it.track }
     private val soloing by derivedStateOf { lanes.any { it.solo } }
 
     fun heard(lane: Lane): Boolean = if (soloing) lane.solo else !lane.muted

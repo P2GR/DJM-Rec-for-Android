@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.48.1 (2026-12-16)
+
+### Improved
+- **Same colours in the set editor as while recording.** The set editor now shows the 3-band
+  waveform the recorder uses: lows, mids and highs in their own colours, so you can spot the
+  kick drops and breakdowns of your set. It is shown for the set, every recorded track, the
+  overview and the trim view, and it is worked out in the same single pass the editor already
+  makes when you open a set.
+
+### Removed
+- **Now playing from your CDJs (Pro DJ Link).** This experimental setting went into 0.48.0 by
+  mistake and is gone again. Track markers you added yourself stay as they are.
+
 ## v0.48.0 (2026-12-16)
 
 A big update: record the crowd with your phone's mic, edit your set with every track on one

@@ -1,7 +1,11 @@
 package com.audiopro.djmrec.ui.components
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import com.audiopro.djmrec.ui.theme.WaveformCdjAll
 import com.audiopro.djmrec.ui.theme.WaveformCdjHi
 import com.audiopro.djmrec.ui.theme.WaveformCdjLow
@@ -10,7 +14,9 @@ import com.audiopro.djmrec.ui.theme.WaveformCdjLowMid
 import com.audiopro.djmrec.ui.theme.WaveformCdjMid
 import com.audiopro.djmrec.ui.theme.WaveformCdjMidHi
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
@@ -78,8 +84,35 @@ internal class ThreeBandPaths {
         span(paths[7], x0, x1, center, a3 * height, b3 * height)
     }
 
-    fun draw(scope: DrawScope) {
-        for (set in DRAW_ORDER) scope.drawPath(paths[set], ThreeBand.colours[set])
+    /**
+     * Adds the column from [x0] to [x1] for the 100 ms hops between [from] and [to] ms of [bands]
+     * (low, mid, high per hop, as the editor's analysis makes them), each band at its loudest.
+     */
+    fun addHops(bands: FloatArray, from: Double, to: Double, x0: Float, x1: Float, center: Float, height: Float) {
+        val first = floor(from / HOP_MILLIS).toInt().coerceAtLeast(0)
+        val last = max(first + 1, ceil(to / HOP_MILLIS).toInt()).coerceAtMost(bands.size / 3)
+        var low = 0f
+        var mid = 0f
+        var high = 0f
+        for (hop in first until last) {
+            low = max(low, bands[hop * 3])
+            mid = max(mid, bands[hop * 3 + 1])
+            high = max(high, bands[hop * 3 + 2])
+        }
+        addColumn(x0, x1, center, height, ThreeBand.lowExtent(low), ThreeBand.midExtent(mid), ThreeBand.highExtent(high))
+    }
+
+    /** Below full [alpha] the regions are dimmed as one layer within [bounds], so the nested spans do not show through. */
+    fun draw(scope: DrawScope, alpha: Float = 1f, bounds: Rect = Rect(Offset.Zero, scope.size)) {
+        if (alpha >= 1f) {
+            for (set in DRAW_ORDER) scope.drawPath(paths[set], ThreeBand.colours[set])
+            return
+        }
+        scope.drawIntoCanvas { canvas ->
+            canvas.saveLayer(bounds, Paint().apply { this.alpha = alpha })
+            for (set in DRAW_ORDER) scope.drawPath(paths[set], ThreeBand.colours[set])
+            canvas.restore()
+        }
     }
 
     private fun span(path: Path, x0: Float, x1: Float, center: Float, left: Float, right: Float) {
@@ -95,5 +128,6 @@ internal class ThreeBandPaths {
         /** Single bands, then pairs, then all three: each layer lies inside the one before. */
         val DRAW_ORDER = intArrayOf(1, 2, 4, 3, 5, 6, 7)
         const val MIN_SPAN = 0.25f
+        const val HOP_MILLIS = 100.0
     }
 }

@@ -83,36 +83,6 @@
     <string name="settings_auto_stop_detail">音楽が終わった後も続いている録音（夜の終わりなど）を保存して停止します。ライブ配信は継続します。</string>
     <string name="settings_auto_stop_off">オフ</string>
     <string name="settings_auto_stop_minutes">%1$d分</string>
-    <string name="settings_prolink">Pro DJ Link（試験的）</string>
-    <string name="settings_prolink_detail">CDJ-2000プレーヤーで再生中のトラックを読み取り、自動トラックマーカーとライブ配信の再生中トラック表示に使います。このスマートフォンをEthernetアダプターまたはWi-Fiでプレーヤーのネットワークに接続し、音声用にミキサーはUSB接続のままにしてください。読み取るのはトラックのタイトルだけで、プレーヤーを操作することはありません。</string>
-    <string name="settings_prolink_no_network">Wi-FiまたはEthernetのネットワークが見つかりません。</string>
-    <string name="settings_prolink_refresh">ネットワークを更新</string>
-    <string name="settings_prolink_mac">アダプターのMACアドレス</string>
-    <string name="settings_prolink_mac_label">アダプターのMAC（任意）</string>
-    <string name="settings_prolink_mac_hint">Androidで表示されない場合にのみ必要です。Wi-Fiのランダム化も含め、アダプターの現在のMACを入力してください。</string>
-    <string name="settings_prolink_connect">Pro DJ Linkに接続</string>
-    <string name="settings_prolink_disconnect">切断</string>
-    <!-- Deck number, track title, then settings_prolink_playing/stopped with an optional on-air state -->
-    <string name="settings_prolink_deck">デッキ%1$d：%2$s / %3$s</string>
-    <string name="settings_prolink_no_track">トラックなし</string>
-    <string name="settings_prolink_playing">再生中</string>
-    <string name="settings_prolink_stopped">停止中</string>
-    <string name="settings_prolink_on_air">%1$s、オンエア</string>
-    <string name="settings_prolink_off_air">%1$s、オフエア</string>
-    <string name="settings_prolink_markers">自動トラックマーカー</string>
-    <string name="settings_prolink_markers_detail">CDJで新しいトラックの再生が始まるたびに、録音にマーカーを付けます。</string>
-    <string name="settings_prolink_on_air_only">オンエア中のデッキのみ</string>
-    <string name="settings_prolink_on_air_only_detail">ヘッドホンでキューしているトラックなど、ミキサーのチャンネルフェーダーが下がっているデッキを無視します。各CDJのプレーヤーナンバーがミキサーのチャンネルと一致している必要があります。</string>
-    <string name="settings_prolink_banner">ライブ配信に再生中のトラックを表示</string>
-    <string name="settings_prolink_banner_detail">再生中のトラックを、配信映像を横切るラインに表示します。</string>
-    <string name="settings_prolink_top">上</string>
-    <string name="settings_prolink_bottom">下</string>
-    <string name="settings_prolink_prefix">トラック名の前のテキスト</string>
-    <string name="settings_prolink_show_artist">アーティストを表示</string>
-    <string name="settings_prolink_show_artist_detail">タイトルだけでなく、アーティストとタイトルを表示します。</string>
-    <string name="settings_prolink_light">明るい背景</string>
-    <string name="settings_prolink_light_detail">明るいラインに暗い文字で表示します。</string>
-    <string name="settings_prolink_banner_hidden">再生中のデッキのトラックタイトルを取得するまで、ラインは表示されません。</string>
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">DJM RECへようこそ</string>
@@ -345,7 +315,7 @@
     <string name="library_file_busy">ファイルが使用中です</string>
     <string name="library_keep">残す</string>
     <string name="library_tracklist_title">トラックリスト</string>
-    <string name="library_no_markers">トラックマーカーがありません。録音中に「トラックをマーク」をタップするか、設定の「Pro DJ Link」で自動マーカーをオンにしてください。</string>
+    <string name="library_no_markers">トラックマーカーがありません。録音中に「トラックをマーク」をタップしてください。</string>
     <string name="library_share_chapters_chooser">YouTubeのチャプターを共有</string>
     <string name="library_share_chapters">チャプターを共有</string>
     <string name="library_save_cue">キューシートを保存</string>
@@ -433,37 +403,6 @@
     <string name="diagnostics_unknown_error">不明なエラー</string>
     <string name="diagnostics_export">代わりにコピーをエクスポート</string>
     <string name="diagnostics_share_log">診断ログを共有</string>
-
-    <!-- Pro DJ Link status -->
-    <string name="prolink_prefix_default">再生中</string>
-    <string name="prolink_idle">このスマートフォンをプレーヤーのネットワークに接続してください。ミキサーのUSB接続だけではPro DJ Linkは使用できません。</string>
-    <!-- %1$s: network name and address -->
-    <string name="prolink_listening">%1$s でプレーヤーを探しています…</string>
-    <string name="prolink_error_mac">アダプターの現在のユニキャストMACアドレスを入力してください</string>
-    <string name="prolink_error_subnet">選択したLANにIPv4ブロードキャストのサブネットがありません</string>
-    <string name="prolink_error_lan_lost">選択したLANが切断されました。再接続してネットワークを更新し、もう一度接続してください。</string>
-    <string name="prolink_error_number_conflict">プレーヤーナンバーが競合しています。Linkを停止しました。すべてのプレーヤーの起動が完了してから再接続してください。</string>
-    <string name="prolink_error_duplicate_numbers">重複したプレーヤーナンバーを検出しました。プレーヤーナンバーが重複しないように設定して再接続してください。</string>
-    <string name="prolink_error_no_free_number">プレーヤーナンバー1–4がすべて使用中です。メタデータの取得には空いているナンバーが必要です。</string>
-    <string name="prolink_error_ports">Pro DJ Linkのポートが使用中です。他のLinkアプリを閉じて再試行してください。</string>
-    <string name="prolink_error_failed">Pro DJ Linkの接続に失敗しました</string>
-    <string name="prolink_metadata_waiting">トラックのタイトルを待っています</string>
-    <string name="prolink_metadata_media_changed">メディアが変更されました。メタデータを更新しています</string>
-    <string name="prolink_metadata_unavailable">メタデータを取得できません。再試行しています</string>
-    <string name="prolink_metadata_received">メタデータを受信しました</string>
-    <string name="prolink_metadata_unsupported">ソースがないか、メディアの種類に対応していません</string>
-    <plurals name="prolink_mac_hidden">
-        <item quantity="other">%1$d台のデバイスを検出しました。Androidがアダプターのアドレスを隠しています：切断して「アダプターのMAC」設定に入力してから、再接続してください。</item>
-    </plurals>
-    <string name="prolink_no_slot">%1$s で待機中。プレーヤースロットはまだ確保されていません。</string>
-    <!-- Player number, then prolink_devices and prolink_deck_states -->
-    <string name="prolink_status">プレーヤー%1$d · %2$s · %3$s</string>
-    <plurals name="prolink_devices">
-        <item quantity="other">%1$d台のデバイス</item>
-    </plurals>
-    <plurals name="prolink_deck_states">
-        <item quantity="other">デッキ状態 %1$d件</item>
-    </plurals>
 
     <!-- Recording notification and saved-set notices -->
     <string name="notification_saving">セットを保存中…</string>

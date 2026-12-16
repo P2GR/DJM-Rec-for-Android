@@ -44,9 +44,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -70,6 +67,7 @@ import com.audiopro.djmrec.editor.EditorState
 import com.audiopro.djmrec.editor.SetEditor
 import com.audiopro.djmrec.storage.LibraryRecording
 import com.audiopro.djmrec.translated
+import com.audiopro.djmrec.ui.components.ThreeBandPaths
 import com.audiopro.djmrec.ui.theme.AccentGreen
 import com.audiopro.djmrec.ui.theme.BackgroundDark
 import com.audiopro.djmrec.ui.theme.SurfaceDark
@@ -409,52 +407,41 @@ private fun ListenButton(label: String, modifier: Modifier, onClick: () -> Unit)
 }
 
 /**
- * Overview of the whole set: bars outside the kept range are dimmed, and the fade ramps are
- * drawn into the bar heights so the result is visible before exporting.
+ * Overview of the whole set in the recorder's 3-band waveform: columns outside the kept range
+ * are dimmed, and the fade ramps are drawn into the column heights so the result is visible
+ * before exporting.
  */
 @Composable
 private fun OverviewWaveform(analysis: EditorAnalysis, start: Float, end: Float, fadeIn: Float, fadeOut: Float) {
-    val bars = remember(analysis) { overviewBars(analysis.hopPeaks, OVERVIEW_BARS) }
     val description = stringResource(R.string.editor_waveform)
-    val dim = TextSecondary.copy(alpha = 0.35f)
+    val kept = remember { ThreeBandPaths() }
+    val cut = remember { ThreeBandPaths() }
     Canvas(
         Modifier.fillMaxWidth().height(96.dp)
             .background(BackgroundDark, RoundedCornerShape(12.dp))
             .semantics { contentDescription = description }
     ) {
-        val slot = size.width / bars.size
-        val barWidth = max(1f, slot * 0.7f)
-        bars.forEachIndexed { index, peak ->
-            val position = (index + 0.5f) / bars.size
+        kept.reset()
+        cut.reset()
+        val slot = size.width / OVERVIEW_COLUMNS
+        val duration = analysis.durationMillis.toDouble()
+        for (index in 0 until OVERVIEW_COLUMNS) {
+            val position = (index + 0.5f) / OVERVIEW_COLUMNS
             val inside = position in start..end
             var factor = 1f
             if (inside && fadeIn > 0f && position < start + fadeIn) factor = (position - start) / fadeIn
             if (inside && fadeOut > 0f && position > end - fadeOut) factor = min(factor, (end - position) / fadeOut)
-            val height = max(2f, peak * factor.coerceIn(0f, 1f) * size.height * 0.9f)
-            drawRoundRect(
-                color = if (inside) AccentGreen else dim,
-                topLeft = Offset(index * slot, (size.height - height) / 2f),
-                size = Size(barWidth, height),
-                cornerRadius = CornerRadius(barWidth / 2f)
-            )
+            (if (inside) kept else cut).addHops(analysis.hopBands, duration * index / OVERVIEW_COLUMNS,
+                duration * (index + 1) / OVERVIEW_COLUMNS, index * slot, (index + 1) * slot + 0.5f, size.height / 2f,
+                size.height * 0.45f * factor.coerceIn(0f, 1f))
         }
+        cut.draw(this, 0.35f)
+        kept.draw(this)
     }
 }
 
 private const val PREVIEW_MILLIS = 8_000L
-private const val OVERVIEW_BARS = 160
-
-/** Max-pools 100 ms hop peaks into [count] bars. */
-internal fun overviewBars(hopPeaks: FloatArray, count: Int): FloatArray {
-    if (hopPeaks.isEmpty()) return FloatArray(count)
-    return FloatArray(count) { bar ->
-        val from = (bar.toLong() * hopPeaks.size / count).toInt()
-        val to = max(from + 1, ((bar + 1).toLong() * hopPeaks.size / count).toInt()).coerceAtMost(hopPeaks.size)
-        var peak = 0f
-        for (i in from until to) peak = max(peak, hopPeaks[i])
-        peak
-    }
-}
+private const val OVERVIEW_COLUMNS = 160
 
 private fun kiloHertz(rate: Int): String = if (rate % 1000 == 0) "${rate / 1000} kHz" else "${rate / 1000.0} kHz"
 

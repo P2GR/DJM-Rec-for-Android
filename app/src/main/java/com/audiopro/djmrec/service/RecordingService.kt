@@ -60,7 +60,6 @@ import com.audiopro.djmrec.streaming.LiveVideoMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -472,7 +471,6 @@ class RecordingService : LifecycleService() {
         monitorThread = HandlerThread("AudioMonitorThread", Process.THREAD_PRIORITY_DEFAULT).apply { start() }
         monitorHandler = Handler(monitorThread.looper)
         liveStreamController = LiveStreamController(this)
-        lifecycleScope.launch { followLinkTracks() }
         lifecycleScope.launch {
             var lastDiagnosticStatus: com.audiopro.djmrec.streaming.LiveStreamStatus? = null
             var lastJoinMessage: String? = null
@@ -1365,7 +1363,7 @@ class RecordingService : LifecycleService() {
 
     /** Marks a track boundary at the current position of the set (and its MP3 copy). */
     fun addTrackMarker() {
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { markTrack(null) }
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { markTrack() }
     }
 
     /** "Mark crowd moment": a phone-mic section around now, on the same clock as [markTrack]. */
@@ -1387,48 +1385,23 @@ class RecordingService : LifecycleService() {
     }
 
     /**
-     * Saves a manual mark ([entry] null) or a Pro DJ Link track change. The position comes from
-     * the encoder's frame count, so it is where the track is in the file, pre-roll included.
-     * Returns false only when the marker could not be saved.
+     * Saves a manual mark. The position comes from the encoder's frame count, so it is where
+     * the track is in the file, pre-roll included.
      */
     @Synchronized
-    private fun markTrack(entry: com.audiopro.djmrec.prolink.TrackTimeline.Entry?): Boolean {
-        val output = currentOutput ?: return true
-        if (entry == null && _state.value !is RecordingState.Recording) return true
+    private fun markTrack() {
+        val output = currentOutput ?: return
+        if (_state.value !is RecordingState.Recording) return
         val elapsed = AudioEngine.getElapsedMillis()
-        return runCatching {
+        runCatching {
             // WAV parts each start at 0; the MP3 copy is one file for the whole set.
-            val added = if (entry == null) {
-                TrackMarkerStore.add(this, output.uri, elapsed - currentPartStartedElapsed).also {
-                    currentCompanion?.let { companion -> TrackMarkerStore.add(this, companion.uri, elapsed) }
-                }
-            } else {
-                TrackMarkerStore.upsert(this, output.uri, entry).also {
-                    currentCompanion?.let { companion ->
-                        TrackMarkerStore.upsert(this, companion.uri, entry.copy(positionMillis = entry.positionMillis + currentPartStartedElapsed))
-                    }
-                }
+            val added = TrackMarkerStore.add(this, output.uri, elapsed - currentPartStartedElapsed).also {
+                currentCompanion?.let { companion -> TrackMarkerStore.add(this, companion.uri, elapsed) }
             }
             if (added) events.markerCount.value++
         }.onFailure {
             _health.value = RecordingHealth(RecordingHealthLevel.ERROR, "Could not save the track marker. Audio is still recording.",
                 textRes = R.string.health_marker_failed)
-        }.isSuccess
-    }
-
-    /** Automatic markers from Pro DJ Link, while the user has them switched on. */
-    private suspend fun followLinkTracks() {
-        val link = (application as DjmRecApplication).djLink
-        val timeline = com.audiopro.djmrec.prolink.TrackTimeline()
-        while (kotlinx.coroutines.currentCoroutineContext().isActive) {
-            val options = link.options.value
-            val entries = synchronized(this) {
-                val output = currentOutput?.uri?.takeIf { options.automaticMarkers }
-                timeline.update(output?.toString(), _state.value is RecordingState.Recording,
-                    AudioEngine.getElapsedMillis() - currentPartStartedElapsed, link.state.value.nowPlaying(options.requireOnAir))
-            }
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { entries.forEach { markTrack(it) } }
-            kotlinx.coroutines.delay(if (options.automaticMarkers) 250 else 1_000)
         }
     }
 

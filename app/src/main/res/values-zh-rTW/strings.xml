@@ -80,35 +80,6 @@
     <string name="settings_auto_stop_detail">音樂結束後（例如整晚演出結束時）仍在進行的錄音會自動儲存並停止。直播會繼續進行。</string>
     <string name="settings_auto_stop_off">關閉</string>
     <string name="settings_auto_stop_minutes">%1$d 分鐘</string>
-    <string name="settings_prolink">Pro DJ Link（實驗性）</string>
-    <string name="settings_prolink_detail">讀取 CDJ-2000 播放器正在播放的曲目，用於自動曲目標記和直播畫面上的「正在播放」字幕。請透過乙太網路轉接器或 Wi-Fi 將這支手機連上播放器所在的網路；混音器仍以 USB 傳輸音訊。它只會讀取曲目標題，絕不會控制播放器。</string>
-    <string name="settings_prolink_no_network">找不到 Wi-Fi 或乙太網路。</string>
-    <string name="settings_prolink_refresh">重新整理網路</string>
-    <string name="settings_prolink_mac">轉接器 MAC 位址</string>
-    <string name="settings_prolink_mac_label">轉接器 MAC（選填）</string>
-    <string name="settings_prolink_mac_hint">只有在 Android 隱藏位址時才需要。請使用轉接器目前的 MAC，包括 Wi-Fi 隨機化後的位址。</string>
-    <string name="settings_prolink_connect">連線至 Pro DJ Link</string>
-    <string name="settings_prolink_disconnect">中斷連線</string>
-    <string name="settings_prolink_deck">碟機 %1$d：%2$s / %3$s</string>
-    <string name="settings_prolink_no_track">無曲目</string>
-    <string name="settings_prolink_playing">播放中</string>
-    <string name="settings_prolink_stopped">已停止</string>
-    <string name="settings_prolink_on_air">%1$s，播出中</string>
-    <string name="settings_prolink_off_air">%1$s，未播出</string>
-    <string name="settings_prolink_markers">自動曲目標記</string>
-    <string name="settings_prolink_markers_detail">每當 CDJ 開始播放新曲目時，就在錄音中加上標記。</string>
-    <string name="settings_prolink_on_air_only">僅限播出中的碟機</string>
-    <string name="settings_prolink_on_air_only_detail">忽略混音器通道推桿已拉下的碟機，例如你正在耳機裡預聽的曲目。每台 CDJ 的播放器編號必須與其混音器通道相符。</string>
-    <string name="settings_prolink_banner">在直播中顯示正在播放</string>
-    <string name="settings_prolink_banner_detail">在直播畫面上以一行字幕顯示正在播放的曲目。</string>
-    <string name="settings_prolink_top">上方</string>
-    <string name="settings_prolink_bottom">下方</string>
-    <string name="settings_prolink_prefix">曲目前的文字</string>
-    <string name="settings_prolink_show_artist">顯示演出者</string>
-    <string name="settings_prolink_show_artist_detail">顯示演出者和標題，而非只顯示標題。</string>
-    <string name="settings_prolink_light">淺色背景</string>
-    <string name="settings_prolink_light_detail">淺色字幕列上的深色文字。</string>
-    <string name="settings_prolink_banner_hidden">在播放中的碟機有曲目標題之前，這行字幕會保持隱藏。</string>
 
     <string name="onboarding_welcome_title">歡迎使用 DJM REC</string>
     <string name="onboarding_welcome_detail">透過 USB 直接從 DJ 混音器錄下錄音室品質的混音。只要幾個簡單步驟，就能授予 DJM REC 所需的權限。日後都可以在 Android 設定中變更。</string>
@@ -328,7 +299,7 @@
     <string name="library_file_busy">檔案正在使用中</string>
     <string name="library_keep">保留</string>
     <string name="library_tracklist_title">曲目清單</string>
-    <string name="library_no_markers">沒有曲目標記。錄音時輕觸「標記曲目」，或在「設定」的 Pro DJ Link 下開啟自動曲目標記。</string>
+    <string name="library_no_markers">沒有曲目標記。錄音時輕觸「標記曲目」。</string>
     <string name="library_share_chapters_chooser">分享 YouTube 章節</string>
     <string name="library_share_chapters">分享章節</string>
     <string name="library_save_cue">儲存 CUE 表</string>
@@ -408,34 +379,6 @@
     <string name="diagnostics_unknown_error">不明錯誤</string>
     <string name="diagnostics_export">改為匯出副本</string>
     <string name="diagnostics_share_log">分享診斷記錄</string>
-
-    <string name="prolink_prefix_default">正在播放</string>
-    <string name="prolink_idle">請將這支手機連上播放器所在的網路。只靠混音器 USB 無法傳輸 Pro DJ Link。</string>
-    <string name="prolink_listening">正在 %1$s 上監聽播放器…</string>
-    <string name="prolink_error_mac">請輸入轉接器目前的單播 MAC 位址</string>
-    <string name="prolink_error_subnet">所選區域網路沒有 IPv4 廣播子網路</string>
-    <string name="prolink_error_lan_lost">所選區域網路已中斷連線。請重新連線、重新整理網路，然後再連線一次。</string>
-    <string name="prolink_error_number_conflict">播放器編號衝突。Link 已停止；請等所有播放器啟動完成後再重新連線。</string>
-    <string name="prolink_error_duplicate_numbers">偵測到重複的播放器編號。請為每台播放器設定不同的編號，然後重新連線。</string>
-    <string name="prolink_error_no_free_number">播放器編號 1–4 都已被占用；讀取中繼資料需要一個空閒的編號。</string>
-    <string name="prolink_error_ports">Pro DJ Link 連接埠正在使用中。請關閉其他 Link 應用程式後再試一次。</string>
-    <string name="prolink_error_failed">Pro DJ Link 連線失敗</string>
-    <string name="prolink_metadata_waiting">正在等待曲目標題</string>
-    <string name="prolink_metadata_media_changed">媒體已更換；正在重新整理中繼資料</string>
-    <string name="prolink_metadata_unavailable">無法取得中繼資料；正在重試</string>
-    <string name="prolink_metadata_received">已收到中繼資料</string>
-    <string name="prolink_metadata_unsupported">沒有音源或不支援此媒體類型</string>
-    <plurals name="prolink_mac_hidden">
-        <item quantity="other">偵測到 %1$d 台裝置。Android 隱藏了轉接器 MAC：請中斷連線，在「轉接器 MAC」設定中輸入位址，然後重新連線。</item>
-    </plurals>
-    <string name="prolink_no_slot">正在 %1$s 上監聽；尚未取得播放器編號。</string>
-    <string name="prolink_status">播放器 %1$d · %2$s · %3$s</string>
-    <plurals name="prolink_devices">
-        <item quantity="other">%1$d 台裝置</item>
-    </plurals>
-    <plurals name="prolink_deck_states">
-        <item quantity="other">%1$d 個碟機狀態</item>
-    </plurals>
 
     <string name="notification_saving">正在儲存你的混音…</string>
     <string name="notification_recording_video">正在錄影</string>

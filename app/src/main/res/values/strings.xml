@@ -90,36 +90,6 @@
     <string name="settings_auto_stop_detail">Saves and stops a recording left running after the music ends, for example at the end of the night. A livestream keeps running.</string>
     <string name="settings_auto_stop_off">Off</string>
     <string name="settings_auto_stop_minutes">%1$d min</string>
-    <string name="settings_prolink">Pro DJ Link (experimental)</string>
-    <string name="settings_prolink_detail">Reads which tracks the CDJ-2000 players are playing, for automatic track markers and a now-playing line on the livestream. Connect this phone to the players\' network by Ethernet adapter or Wi-Fi; keep the mixer on USB for audio. It only reads track titles and never controls the players.</string>
-    <string name="settings_prolink_no_network">No Wi-Fi or Ethernet network found.</string>
-    <string name="settings_prolink_refresh">Refresh networks</string>
-    <string name="settings_prolink_mac">Adapter MAC address</string>
-    <string name="settings_prolink_mac_label">Adapter MAC (optional)</string>
-    <string name="settings_prolink_mac_hint">Only needed when Android hides it. Use the adapter\'s current MAC, including Wi-Fi randomization.</string>
-    <string name="settings_prolink_connect">Connect to Pro DJ Link</string>
-    <string name="settings_prolink_disconnect">Disconnect</string>
-    <!-- Deck number, track title, then settings_prolink_playing/stopped with an optional on-air state -->
-    <string name="settings_prolink_deck">Deck %1$d: %2$s / %3$s</string>
-    <string name="settings_prolink_no_track">No track</string>
-    <string name="settings_prolink_playing">playing</string>
-    <string name="settings_prolink_stopped">stopped</string>
-    <string name="settings_prolink_on_air">%1$s, on air</string>
-    <string name="settings_prolink_off_air">%1$s, off air</string>
-    <string name="settings_prolink_markers">Automatic track markers</string>
-    <string name="settings_prolink_markers_detail">Mark the recording each time a new track starts playing on a CDJ.</string>
-    <string name="settings_prolink_on_air_only">Only on-air decks</string>
-    <string name="settings_prolink_on_air_only_detail">Ignore decks whose mixer channel is down, such as a track you cue in the headphones. Needs each CDJ\'s player number to match its mixer channel.</string>
-    <string name="settings_prolink_banner">Now playing on the livestream</string>
-    <string name="settings_prolink_banner_detail">Show the playing track in a line across the stream video.</string>
-    <string name="settings_prolink_top">Top</string>
-    <string name="settings_prolink_bottom">Bottom</string>
-    <string name="settings_prolink_prefix">Text before the track</string>
-    <string name="settings_prolink_show_artist">Show artist</string>
-    <string name="settings_prolink_show_artist_detail">Artist and title instead of the title alone.</string>
-    <string name="settings_prolink_light">Light background</string>
-    <string name="settings_prolink_light_detail">Dark text on a light line.</string>
-    <string name="settings_prolink_banner_hidden">The line stays hidden until a playing deck has a track title.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Welcome to DJM REC</string>
@@ -358,7 +328,7 @@
     <string name="library_file_busy">the file is busy</string>
     <string name="library_keep">Keep</string>
     <string name="library_tracklist_title">Tracklist</string>
-    <string name="library_no_markers">No track markers. Tap Mark track while recording, or switch on automatic markers under Pro DJ Link in Settings.</string>
+    <string name="library_no_markers">No track markers. Tap Mark track while recording.</string>
     <string name="library_share_chapters_chooser">Share YouTube chapters</string>
     <string name="library_share_chapters">Share chapters</string>
     <string name="library_save_cue">Save cue sheet</string>
@@ -447,40 +417,6 @@
     <string name="diagnostics_unknown_error">unknown error</string>
     <string name="diagnostics_export">Export a copy instead</string>
     <string name="diagnostics_share_log">Share diagnostic log</string>
-
-    <!-- Pro DJ Link status -->
-    <string name="prolink_prefix_default">Now playing</string>
-    <string name="prolink_idle">Connect this phone to the players\' network. Mixer USB alone does not carry Pro DJ Link.</string>
-    <!-- %1$s: network name and address -->
-    <string name="prolink_listening">Listening for players on %1$s…</string>
-    <string name="prolink_error_mac">Enter the adapter\'s current unicast MAC address</string>
-    <string name="prolink_error_subnet">Selected LAN has no IPv4 broadcast subnet</string>
-    <string name="prolink_error_lan_lost">Selected LAN disconnected. Reconnect, refresh networks, then connect again.</string>
-    <string name="prolink_error_number_conflict">Player number conflict. Link stopped; reconnect after all players finish starting.</string>
-    <string name="prolink_error_duplicate_numbers">Duplicate player numbers detected. Set unique player numbers and reconnect.</string>
-    <string name="prolink_error_no_free_number">All player numbers 1–4 are occupied; metadata needs a free number.</string>
-    <string name="prolink_error_ports">Pro DJ Link ports are in use. Close other Link apps and retry.</string>
-    <string name="prolink_error_failed">Pro DJ Link connection failed</string>
-    <string name="prolink_metadata_waiting">Waiting for the track title</string>
-    <string name="prolink_metadata_media_changed">Media changed; refreshing metadata</string>
-    <string name="prolink_metadata_unavailable">Metadata unavailable; retrying</string>
-    <string name="prolink_metadata_received">Metadata received</string>
-    <string name="prolink_metadata_unsupported">Source absent or media type unsupported</string>
-    <plurals name="prolink_mac_hidden">
-        <item quantity="one">%1$d device detected. Android hides the adapter MAC: disconnect, enter it in Adapter MAC settings, then reconnect.</item>
-        <item quantity="other">%1$d devices detected. Android hides the adapter MAC: disconnect, enter it in Adapter MAC settings, then reconnect.</item>
-    </plurals>
-    <string name="prolink_no_slot">Listening on %1$s; no player slot claimed yet.</string>
-    <!-- Player number, then prolink_devices and prolink_deck_states -->
-    <string name="prolink_status">Player %1$d · %2$s · %3$s</string>
-    <plurals name="prolink_devices">
-        <item quantity="one">%1$d device</item>
-        <item quantity="other">%1$d devices</item>
-    </plurals>
-    <plurals name="prolink_deck_states">
-        <item quantity="one">%1$d deck state</item>
-        <item quantity="other">%1$d deck states</item>
-    </plurals>
 
     <!-- Recording notification and saved-set notices -->
     <string name="notification_saving">Saving your set...</string>
