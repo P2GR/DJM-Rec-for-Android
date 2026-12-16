@@ -500,7 +500,7 @@ std::string UsbIsoAudioSource::start(const Config& config, FrameCallback callbac
         }
     }
 
-    if (mMixerProfile == &kDjm450Profile) {
+    if (usesPostSetupMixRoute(mMixerProfile)) {
         // The DJM-450 has a documented SET mapping but no established route GET. Apply the
         // selected MIX route once, after interface/rate setup and before any transfers run.
         // Do not invent readback/restore semantics or block the USB event thread with retries.
@@ -511,10 +511,10 @@ std::string UsbIsoAudioSource::start(const Config& config, FrameCallback callbac
                 mHandle, LIBUSB_ENDPOINT_OUT | LIBUSB_REQUEST_TYPE_VENDOR | LIBUSB_RECIPIENT_DEVICE,
                 0x03, static_cast<uint16_t>(value), kPioneerRouteIndex, nullptr, 0, 1000);
             mDjm450RouteSetResult = result;
-            LOGI("DJM-450 MIX route SET value=0x%04x result=%d; rate SET result=%d",
-                 value, result, mEndpointRateSetResult.load());
+            LOGI("%s MIX route SET value=0x%04x result=%d; rate SET result=%d",
+                 mMixerProfile->name, value, result, mEndpointRateSetResult.load());
             if (result != 0) {
-                const auto error = libusbErrorString("DJM-450 MIX/REC OUT route SET", result);
+                const auto error = libusbErrorString((std::string(mMixerProfile->name) + " MIX/REC OUT route SET").c_str(), result);
                 stop();
                 return error;
             }
@@ -528,13 +528,13 @@ std::string UsbIsoAudioSource::start(const Config& config, FrameCallback callbac
     // traffic alive independently of the endpoint-rate initialization path.
     if (mMixerProfile && mMixerProfile->requiresPlaybackTraffic && mPlaybackTransfers.empty() &&
         !startPioneerPlaybackSilence(mOpenedSampleRate.load(std::memory_order_acquire))) {
-        if (mMixerProfile == &kDjm450Profile) {
+        if (usesPostSetupMixRoute(mMixerProfile)) {
             stop();
-            return "DJM-450 playback keepalive could not be initialized";
+            return std::string(mMixerProfile->name) + " playback keepalive could not be initialized";
         }
         LOGW("%s could not start playback traffic; continuing capture-only", mMixerProfile->name);
     }
-    if (mMixerProfile == &kDjm450Profile) mPioneerFallbackStage = 0;
+    if (usesPostSetupMixRoute(mMixerProfile)) mPioneerFallbackStage = 0;
 
     const std::string channelDescription = config.extractChannelOffset < 0
         ? "auto stereo pair"
@@ -728,6 +728,7 @@ void UsbIsoAudioSource::handleCompletedTransfer(libusb_transfer* transfer) {
         const libusb_iso_packet_descriptor& packet = transfer->iso_packet_desc[i];
         if (packet.status != LIBUSB_TRANSFER_COMPLETED) {
             mPacketsMissed.fetch_add(1, std::memory_order_relaxed);
+            emitMissedPacketSilence();
             continue;
         }
         mPacketsCompleted.fetch_add(1, std::memory_order_relaxed);
@@ -802,7 +803,7 @@ std::string UsbIsoAudioSource::diagnosticSummary() const {
         << " transfers:" << mPlaybackTransfers.size() << '\n'
         << "route_fallback_stage=" << mPioneerFallbackStage.load(std::memory_order_relaxed) << '\n';
 
-    if (mMixerProfile == &kDjm450Profile) {
+    if (usesPostSetupMixRoute(mMixerProfile)) {
         out << "capture_setup=rate_set_result:" << mEndpointRateSetResult.load()
             << " route_value:" << mDjm450RouteValue.load()
             << " route_set_result:" << mDjm450RouteSetResult.load()
@@ -834,11 +835,12 @@ void UsbIsoAudioSource::configurePioneerRecordingRoute() {
         mPioneerOriginalSources.fill(-1);
         mPioneerAppliedSources.fill(-1);
         mPioneerRoutesChanged.fill(false);
+        mPioneerRouteWriteOnly.fill(false);
     }
     if (!mHandle || !mMixerProfile) return;
 
-    // Write-only DJM-450 setup runs once after SET_INTERFACE and sample-rate initialization.
-    if (mMixerProfile == &kDjm450Profile) return;
+    // Write-only DJM-450/250MK2 setup runs once after SET_INTERFACE and sample-rate initialization.
+    if (usesPostSetupMixRoute(mMixerProfile)) return;
 
     int output = mMixerProfile->defaultOutput;
     if (mConfig.extractChannelOffset >= 0) {
@@ -852,8 +854,8 @@ void UsbIsoAudioSource::configurePioneerRecordingRoute() {
                  mMixerProfile->name, requestedOutput + 1);
             return;
         }
-    } else if (mMixerProfile == &kDjmS11Profile) {
-        // Never auto-select a deck input instead of S11's dedicated REC OUT pair.
+    } else if (onlyDefaultOutputCarriesMix(*mMixerProfile)) {
+        // Never auto-select a deck or line input instead of the dedicated REC OUT pair (S11, controllers).
         mResolvedChannelOffset.store(mMixerProfile->defaultOutput * 2, std::memory_order_relaxed);
     }
     routePioneerOutputToMix(output);
@@ -916,11 +918,26 @@ int UsbIsoAudioSource::readPioneerOutputSource(int output) {
     return readPioneerRouteSource(mHandle, *mMixerProfile, output, source) ? source : -1;
 }
 
-int UsbIsoAudioSource::setPioneerOutputSource(int output, int source) {
+int UsbIsoAudioSource::setPioneerOutputSource(int output, int source, int restoreSource) {
     if (!mHandle || !mMixerProfile || !mRunning.load(std::memory_order_acquire) ||
         !mConfig.disableRouteFallback || output < 0 || output >= mMixerProfile->outputCount ||
-        source < 0 || source > 0xFF) {
+        source < 0 || source > 0xFF || restoreSource > 0xFF) {
         return kRouteUnsupported;
+    }
+    if (restoreSource >= 0) {
+        // Write-only mixer (the Linux driver never reads these either): set the route and
+        // put the known default back on stop instead of a read-back original.
+        if (!writePioneerRouteSource(mHandle, *mMixerProfile, output, source)) return kRouteWriteFailed;
+        {
+            std::lock_guard<std::mutex> lock(mDiagnosticMutex);
+            if (!mPioneerRoutesChanged[output]) mPioneerOriginalSources[output] = restoreSource;
+            mPioneerRoutesChanged[output] = true;
+            mPioneerRouteWriteOnly[output] = true;
+            mPioneerAppliedSources[output] = source;
+        }
+        LOGI("%s USB output %d routed to track source 0x%02x (write-only; restores 0x%02x)",
+             mMixerProfile->name, output + 1, source, restoreSource);
+        return 0;
     }
     int currentSource = -1;
     if (!readPioneerRouteSource(mHandle, *mMixerProfile, output, currentSource)) {
@@ -959,8 +976,9 @@ void UsbIsoAudioSource::restorePioneerRecordingRoute() {
     for (int output = 0; output < mMixerProfile->outputCount; ++output) {
         if (!mPioneerRoutesChanged[output] || mPioneerOriginalSources[output] < 0) continue;
         int currentSource = -1;
-        if (!readPioneerRouteSource(mHandle, *mMixerProfile, output, currentSource) ||
-            currentSource != mPioneerAppliedSources[output]) {
+        if (!mPioneerRouteWriteOnly[output] &&
+            (!readPioneerRouteSource(mHandle, *mMixerProfile, output, currentSource) ||
+             currentSource != mPioneerAppliedSources[output])) {
             LOGW("%s USB output %d changed externally; not restoring previous route",
                  mMixerProfile->name, output + 1);
             continue;
@@ -973,6 +991,7 @@ void UsbIsoAudioSource::restorePioneerRecordingRoute() {
         {
             std::lock_guard<std::mutex> lock(mDiagnosticMutex);
             mPioneerRoutesChanged[output] = false;
+            mPioneerRouteWriteOnly[output] = false;
         }
     }
 }
@@ -1018,6 +1037,17 @@ void UsbIsoAudioSource::updateMeasuredSampleRate(size_t payloadBytes) {
         resolved, packetRate, rawWallRate, mConfirmedClockRate, mCapturePacketsPerSecond);
     mRateProbeResolved.store(true, std::memory_order_release);
     mRateProbeReady.notify_all();
+}
+
+void UsbIsoAudioSource::emitMissedPacketSilence() {
+    // Without this a dropped packet shortens the recording and pulls it out of sync with
+    // camera video. Only once the rate is known, so probe-time drops change nothing.
+    const int rate = mOpenedSampleRate.load(std::memory_order_acquire);
+    if (!mRateProbeResolved.load(std::memory_order_acquire) || rate <= 0 || mCapturePacketsPerSecond <= 0) return;
+    const size_t frameSize = static_cast<size_t>(mConfig.subframeSize) * mConfig.totalChannels;
+    const size_t frames = static_cast<size_t>((rate + mCapturePacketsPerSecond / 2) / mCapturePacketsPerSecond);
+    if (mMissedPacketSilence.size() < frames * frameSize) mMissedPacketSilence.assign(frames * frameSize, 0);
+    demuxAndEmit(mMissedPacketSilence.data(), frames * frameSize);
 }
 
 void UsbIsoAudioSource::demuxAndEmit(const uint8_t* data, size_t length) {

@@ -21,16 +21,22 @@ class CaptureFormatPolicyTest {
     }
 
     @Test fun allInOneIdentitiesNeverBecomeDjmVendorRoutingProfiles() {
-        AllInOneProfile.entries.forEach {
-            assertEquals(it, AllInOneProfile.find(0x2B73, it.productId))
-            assertNull(PioneerMixerProfile.find(0x2B73, it.productId))
-            assertNull(AllInOneProfile.find(0x1234, it.productId))
+        AllInOneProfile.entries.forEach { profile ->
+            profile.productIds.forEach {
+                assertEquals(profile, AllInOneProfile.find(0x2B73, it))
+                assertNull(PioneerMixerProfile.find(0x2B73, it))
+                assertNull(AllInOneProfile.find(0x1234, it))
+            }
         }
         assertEquals(4, AllInOneProfile.XDJ_XZ.recordChannelOffset)
         assertEquals(0, AllInOneProfile.XDJ_AZ.recordChannelOffset)
         assertEquals(0, AllInOneProfile.OPUS_QUAD.recordChannelOffset)
         assertEquals(0, AllInOneProfile.OMNIS_DUO.recordChannelOffset)
         assertNull(AllInOneProfile.XDJ_RX3.recordChannelOffset)
+        assertEquals(AllInOneProfile.XDJ_AN, AllInOneProfile.find(0x2B73, 0x006B))
+        assertEquals(0, AllInOneProfile.DDJ_FLX10.recordChannelOffset)
+        assertEquals(0, AllInOneProfile.DDJ_REV5.recordChannelOffset)
+        assertEquals(4, AllInOneProfile.DDJ_REV7.recordChannelOffset)
     }
 
     @Test fun enablesValidatedGenericMultichannelRawCapture() {

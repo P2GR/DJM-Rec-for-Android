@@ -41,8 +41,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
 import com.audiopro.djmrec.DjmRecApplication
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.RecordingState
 import com.audiopro.djmrec.ui.theme.AccentGreen
 import com.audiopro.djmrec.ui.theme.BackgroundDark
@@ -55,12 +58,12 @@ import com.audiopro.djmrec.ui.theme.rememberReducedMotion
 import com.audiopro.djmrec.update.AppUpdate
 import com.audiopro.djmrec.update.UpdateChecker
 
-private enum class Destination(val route: String, val label: String, val icon: ImageVector) {
-    RECORDING("record", "Record", Icons.Filled.FiberManualRecord),
-    LIVE("live", "Go Live", Icons.Filled.LiveTv),
-    RECORDINGS("recordings", "Recordings", Icons.Filled.LibraryMusic),
-    SETTINGS("settings", "Settings", Icons.Filled.Settings),
-    SUPPORT("support", "Support & diagnostics", Icons.Filled.BugReport)
+private enum class Destination(val route: String, @StringRes val label: Int, val icon: ImageVector) {
+    RECORDING("record", R.string.main_nav_record, Icons.Filled.FiberManualRecord),
+    LIVE("live", R.string.main_nav_live, Icons.Filled.LiveTv),
+    RECORDINGS("recordings", R.string.main_nav_recordings, Icons.Filled.LibraryMusic),
+    SETTINGS("settings", R.string.main_nav_settings, Icons.Filled.Settings),
+    SUPPORT("support", R.string.main_nav_support, Icons.Filled.BugReport)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,10 +102,10 @@ fun MainScreen(viewModel: MainViewModel) {
     recoveryNotice?.let { message ->
         AlertDialog(
             onDismissRequest = application::dismissRecoveryNotice,
-            title = { Text("Recording recovered") },
+            title = { Text(stringResource(R.string.recovery_title)) },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = application::dismissRecoveryNotice) { Text("OK") }
+                TextButton(onClick = application::dismissRecoveryNotice) { Text(stringResource(R.string.action_ok)) }
             }
         )
     }
@@ -118,19 +121,19 @@ fun MainScreen(viewModel: MainViewModel) {
                 UpdateChecker.defer(context, update.tag)
                 availableUpdate = null
             },
-            title = { Text("DJM REC ${update.version} available") },
-            text = { Text("A newer release is ready on GitHub. Recording will never be interrupted for an update.") },
+            title = { Text(stringResource(R.string.main_update_title, update.version)) },
+            text = { Text(stringResource(R.string.main_update_detail)) },
             confirmButton = {
                 Button(onClick = {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.releaseUrl)))
                     availableUpdate = null
-                }) { Text("View update") }
+                }) { Text(stringResource(R.string.main_update_view)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     UpdateChecker.defer(context, update.tag)
                     availableUpdate = null
-                }) { Text("Later") }
+                }) { Text(stringResource(R.string.main_update_later)) }
             }
         )
     }
@@ -143,8 +146,8 @@ fun MainScreen(viewModel: MainViewModel) {
                     NavigationBarItem(
                         selected = selectedDestination == dest,
                         onClick = { selectedDestination = dest },
-                        icon = { Icon(dest.icon, contentDescription = dest.label) },
-                        label = { Text(dest.label) },
+                        icon = { Icon(dest.icon, contentDescription = stringResource(dest.label)) },
+                        label = { Text(stringResource(dest.label)) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = BackgroundDark,
                             selectedTextColor = AccentGreen,
@@ -160,25 +163,25 @@ fun MainScreen(viewModel: MainViewModel) {
             if (!chromeless) TopAppBar(
                 title = {
                     Text(
-                        text = if (selectedDestination == Destination.RECORDING) "DJM REC" else selectedDestination.label,
+                        text = stringResource(if (selectedDestination == Destination.RECORDING) R.string.brand_name else selectedDestination.label),
                         color = TextPrimary
                     )
                 },
                 actions = {
                     var menuOpen by remember { mutableStateOf(false) }
                     IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "More options", tint = TextPrimary)
+                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.main_more_options), tint = TextPrimary)
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
                             leadingIcon = { Icon(Icons.Filled.BugReport, contentDescription = null, tint = TextSecondary) },
-                            text = { Text("Support & diagnostics") },
+                            text = { Text(stringResource(R.string.main_nav_support)) },
                             onClick = { menuOpen = false; selectedDestination = Destination.SUPPORT }
                         )
                         HorizontalDivider(color = OutlineSubtle)
                         DropdownMenuItem(
                             leadingIcon = { Icon(Icons.Filled.Coffee, contentDescription = null, tint = TextSecondary) },
-                            text = { Text("Buy me a coffee") },
+                            text = { Text(stringResource(R.string.action_buy_coffee)) },
                             onClick = {
                                 menuOpen = false
                                 context.startActivity(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.RadioButton
 import androidx.compose.foundation.layout.Column
@@ -63,7 +64,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.audiopro.djmrec.R
+import com.audiopro.djmrec.translated
 import com.audiopro.djmrec.audio.ChannelLevel
 import com.audiopro.djmrec.audio.RecordingState
 import com.audiopro.djmrec.audio.StereoLevels
@@ -159,8 +164,7 @@ fun MultitrackContent(
     if (tracks.isEmpty()) {
         Box(modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
             Text(
-                "This input has a single stereo pair, so there is nothing to record next to the master. " +
-                    "Advanced mode needs a mixer or interface with more than 2 channels.",
+                stringResource(R.string.multitrack_single_pair),
                 style = MaterialTheme.typography.bodyMedium, color = TextSecondary
             )
         }
@@ -169,16 +173,16 @@ fun MultitrackContent(
 
     // Master first, then the other pairs in USB order.
     val ordered = remember(tracks) { tracks.sortedByDescending { it.isMaster } }
-    val armedCount = tracks.count { it.armed }
+    val armedCount = tracks.count { it.armed && !it.isMaster }
     BoxWithConstraints(modifier) {
         // Short panels (landscape phones) switch to one-line rows so more lanes stay visible.
         val compact = maxHeight < 420.dp
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().height(32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.width(if (compact) TrackHeaderWidthCompact else TrackHeaderWidth).padding(start = 8.dp)) {
-                    Text("TRACKS", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                    Text(stringResource(R.string.multitrack_tracks), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                         color = TextSecondary)
-                    Text(if (active) "$armedCount armed + master" else "Starting input...",
+                    Text(if (active) pluralStringResource(R.plurals.multitrack_armed, armedCount, armedCount) else stringResource(R.string.multitrack_starting),
                         style = MaterialTheme.typography.labelSmall, color = TextSecondary, maxLines = 1)
                 }
                 TimelineRuler(
@@ -239,8 +243,13 @@ private fun TrackRow(
 ) {
     val number = track.index + 1
     val gainText = if (track.isMaster) formatGain(masterGainDb.toFloat(), decimals = false) else formatGain(track.gainDb)
-    val gainDescription = if (track.isMaster) "Master gain $gainText, change in Recording setup"
-        else "Track $number gain $gainText"
+    val gainDescription = if (track.isMaster) stringResource(R.string.multitrack_master_gain, gainText)
+        else stringResource(R.string.multitrack_track_gain, number, gainText)
+    val subtitle = translated(track.subtitle)
+    val waveformDescription = stringResource(R.string.multitrack_waveform, number, subtitle)
+    val peak = maxOf(levels.left.peakDb, levels.right.peakDb).toInt()
+    val levelDescription = if (levels.left.isClipping || levels.right.isClipping) stringResource(R.string.multitrack_level_clipping, number, peak)
+        else stringResource(R.string.multitrack_level, number, peak)
     Row(Modifier.fillMaxWidth().height(if (compact) TrackRowHeightCompact else TrackRowHeight)) {
         if (compact) {
             // One line: arm, then the title and gain; the header opens the track sheet.
@@ -248,7 +257,7 @@ private fun TrackRow(
                 Modifier.width(TrackHeaderWidthCompact).fillMaxHeight()
                     .background(SurfaceVariantDark.copy(alpha = 0.35f))
                     .clickable(enabled = track.isMaster || !locked, role = Role.Button,
-                        onClickLabel = if (track.isMaster) "Open recording setup" else "Track source and gain") { onOpenTrack() }
+                        onClickLabel = stringResource(if (track.isMaster) R.string.multitrack_open_setup else R.string.multitrack_track_settings)) { onOpenTrack() }
                     .padding(start = 2.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -283,10 +292,10 @@ private fun TrackRow(
                     dimmed = !track.armed && !track.isMaster,
                     recording = recording,
                     modifier = Modifier.fillMaxSize().semantics {
-                        contentDescription = "Track $number waveform, ${track.subtitle}"
+                        contentDescription = waveformDescription
                     }
                 )
-                Text(track.subtitle, style = MaterialTheme.typography.labelSmall, color = TextSecondary,
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = TextSecondary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(4.dp)
                         .background(BackgroundDark.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
@@ -294,33 +303,47 @@ private fun TrackRow(
             }
             Spacer(Modifier.height(4.dp))
             TrackMeter(levels, Modifier.fillMaxWidth().height(if (compact) 6.dp else 8.dp).semantics {
-                contentDescription = "Track $number level, peak ${maxOf(levels.left.peakDb, levels.right.peakDb).toInt()} dBFS" +
-                    if (levels.left.isClipping || levels.right.isClipping) ", clipping" else ""
+                contentDescription = levelDescription
             })
         }
     }
 }
 
-/** Arm toggle for a track; the master is always recorded and shows a badge instead. */
+/**
+ * Arm toggle for a track. The master is always recorded; its badge toggles a raw copy, the
+ * pair as it arrives (0 dB, no limiter) saved as a track next to the set.
+ */
 @Composable
 private fun ArmControl(track: MultitrackTrack, number: Int, recording: Boolean, locked: Boolean, onArm: (Boolean) -> Unit) {
     if (track.isMaster) {
-        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 2.dp), contentAlignment = Alignment.Center) {
-            Surface(shape = RoundedCornerShape(6.dp), color = AccentRed.copy(alpha = 0.16f)) {
-                Text("MASTER", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
-                    color = AccentRed, maxLines = 1, softWrap = false,
+        val rawDescription = stringResource(R.string.multitrack_raw)
+        val rawState = stringResource(if (track.armed) R.string.multitrack_on else R.string.multitrack_off)
+        Box(
+            Modifier.heightIn(min = 48.dp).padding(horizontal = 2.dp)
+                .toggleable(value = track.armed, enabled = !locked, role = Role.Switch, onValueChange = onArm)
+                .semantics {
+                    contentDescription = rawDescription
+                    stateDescription = rawState
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(shape = RoundedCornerShape(6.dp), color = AccentRed.copy(alpha = if (track.armed) 0.32f else 0.16f)) {
+                Text(stringResource(if (track.armed) R.string.multitrack_master_raw else R.string.multitrack_master), style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold, color = AccentRed, maxLines = 1, softWrap = false,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
             }
         }
         return
     }
+    val armDescription = stringResource(R.string.multitrack_record_track, number, translated(track.title))
+    val armState = stringResource(if (track.armed) R.string.multitrack_armed_state else R.string.multitrack_not_armed)
     IconToggleButton(
         checked = track.armed,
         onCheckedChange = onArm,
         enabled = !locked,
         modifier = Modifier.semantics {
-            contentDescription = "Record track $number, ${track.title}"
-            stateDescription = if (track.armed) "Armed" else "Not armed"
+            contentDescription = armDescription
+            stateDescription = armState
         }
     ) {
         Icon(
@@ -340,10 +363,10 @@ private fun TrackTitle(track: MultitrackTrack, number: Int, showDropdown: Boolea
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("$number", style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
             color = TextSecondary, modifier = Modifier.width(16.dp))
-        Text(track.title, style = MaterialTheme.typography.titleSmall, color = TextPrimary,
+        Text(translated(track.title), style = MaterialTheme.typography.titleSmall, color = TextPrimary,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (track.routingError != null) {
-            Icon(Icons.Default.WarningAmber, "Routing problem", Modifier.padding(start = 2.dp).size(16.dp), tint = AccentAmber)
+            Icon(Icons.Default.WarningAmber, stringResource(R.string.multitrack_routing_problem), Modifier.padding(start = 2.dp).size(16.dp), tint = AccentAmber)
         }
         if (showDropdown && track.sourceOptions.isNotEmpty()) {
             Icon(Icons.Default.ArrowDropDown, null, Modifier.size(20.dp),
@@ -360,7 +383,7 @@ private fun SourceSelector(track: MultitrackTrack, number: Int, enabled: Boolean
     Box {
         Box(
             Modifier.fillMaxWidth().heightIn(min = 32.dp)
-                .clickable(enabled = routable && enabled, role = Role.Button, onClickLabel = "Change source") { expanded = true }
+                .clickable(enabled = routable && enabled, role = Role.Button, onClickLabel = stringResource(R.string.multitrack_change_source)) { expanded = true }
                 .padding(start = 4.dp),
             contentAlignment = Alignment.CenterStart
         ) {
@@ -368,7 +391,7 @@ private fun SourceSelector(track: MultitrackTrack, number: Int, enabled: Boolean
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             track.routingError?.let { error ->
-                Text(error, style = MaterialTheme.typography.bodySmall, color = AccentAmber,
+                Text(translated(error), style = MaterialTheme.typography.bodySmall, color = AccentAmber,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).width(240.dp))
             }
             track.sourceOptions.forEach { option ->
@@ -381,7 +404,7 @@ private fun SourceSelector(track: MultitrackTrack, number: Int, enabled: Boolean
                         }
                     },
                     leadingIcon = {
-                        if (selected) Icon(Icons.Default.Check, "Selected") else Spacer(Modifier.size(24.dp))
+                        if (selected) Icon(Icons.Default.Check, stringResource(R.string.multitrack_selected)) else Spacer(Modifier.size(24.dp))
                     },
                     onClick = {
                         expanded = false
@@ -424,12 +447,12 @@ private fun TrackSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Track ${track.index + 1}", style = MaterialTheme.typography.headlineSmall)
-            Text("${track.title} · ${track.channels.usbLabel}", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-            if (!enabled) Text("Track settings are locked while recording.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text(stringResource(R.string.multitrack_track_title, track.index + 1), style = MaterialTheme.typography.headlineSmall)
+            Text("${translated(track.title)} · ${track.channels.usbLabel}", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            if (!enabled) Text(stringResource(R.string.multitrack_locked), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             if (track.sourceOptions.isNotEmpty()) {
-                Text("Mixer source", style = MaterialTheme.typography.titleSmall)
-                track.routingError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = AccentAmber) }
+                Text(stringResource(R.string.multitrack_mixer_source), style = MaterialTheme.typography.titleSmall)
+                track.routingError?.let { Text(translated(it), style = MaterialTheme.typography.bodySmall, color = AccentAmber) }
                 Column(Modifier.selectableGroup()) {
                     track.sourceOptions.forEach { option ->
                         val selected = option.code == track.selectedSource
@@ -450,12 +473,13 @@ private fun TrackSheet(
                 }
                 HorizontalDivider(color = OutlineSubtle)
             }
-            Text("Gain", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.multitrack_gain), style = MaterialTheme.typography.titleSmall)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(formatGain(value), style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
                     modifier = Modifier.weight(1f))
-                TextButton(onClick = { value = 0f; onGain(0f, true) }, enabled = enabled) { Text("Reset to 0 dB") }
+                TextButton(onClick = { value = 0f; onGain(0f, true) }, enabled = enabled) { Text(stringResource(R.string.action_reset_gain)) }
             }
+            val gainDescription = stringResource(R.string.multitrack_gain_description, track.index + 1)
             Slider(
                 value = value,
                 onValueChange = { value = it; onGain(it, false) },
@@ -463,12 +487,12 @@ private fun TrackSheet(
                 valueRange = -24f..12f,
                 steps = 71,
                 enabled = enabled,
-                modifier = Modifier.semantics { contentDescription = "Track ${track.index + 1} gain in decibels" }
+                modifier = Modifier.semantics { contentDescription = gainDescription }
             )
-            Text("0 dB keeps the input level exactly. Above 0 dB this track's own limiter keeps peaks under -1 dBFS; it never affects the other tracks.",
+            Text(stringResource(R.string.multitrack_gain_hint),
                 style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             StereoVuMeter(levels)
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Done") }
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) }
             Spacer(Modifier.height(8.dp))
         }
     }

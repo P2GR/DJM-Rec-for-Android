@@ -1,6 +1,6 @@
 package com.audiopro.djmrec.usb
 
-/** USB identities with known Pioneer mixer USB contracts and optional proprietary routing. */
+/** USB identities with known Pioneer mixer (or mixer-style controller) USB contracts and optional proprietary routing. */
 enum class PioneerMixerProfile(
     val displayName: String,
     val productIds: Set<Int>,
@@ -66,7 +66,9 @@ enum class PioneerMixerProfile(
      * up front means the app's own USB-channel-pair picker (and the auto-pick-loudest-pair
      * fallback) can land on either without a second round of vendor requests.
      */
-    val additionalMixOutputs: List<Int> = emptyList()
+    val additionalMixOutputs: List<Int> = emptyList(),
+    /** AlphaTheta, or Pioneer's own ID on older models (DJM-750, DJM-850). */
+    val vendorId: Int = ALPHATHETA_VENDOR_ID
 ) {
     DJM_A9(
         "DJM-A9", setOf(0x003C), 8, 5, RouteReadMode.SINGLE_OUTPUT_ZERO_BASED,
@@ -119,6 +121,96 @@ enum class PioneerMixerProfile(
         vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
         vendorCaptureChannelCount = 8, vendorCaptureSubframeSize = 3,
         vendorCaptureBitResolution = 24, vendorCaptureSampleRates = listOf(48_000)
+    ),
+    // Linux quirks-table.h / mixer_quirks.c: the DJM-450's wire format and route table, 48 kHz only.
+    DJM_250MK2(
+        "DJM-250MK2", setOf(0x0017), 0, 3, RouteReadMode.NONE,
+        listOf(0x0A, 0x0A, 0x0A),
+        requiresPlaybackTraffic = true, playbackInterface = 0, playbackAlternateSetting = 1,
+        vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
+        vendorCaptureChannelCount = 8, vendorCaptureSubframeSize = 3,
+        vendorCaptureBitResolution = 24, vendorCaptureSampleRates = listOf(48_000)
+    ),
+    // Linux quirks-table.h: Pioneer vendor ID, vendor-class if0/alt1, 8ch S24_3LE at 44.1/48/96 kHz.
+    DJM_750(
+        "DJM-750", setOf(0x017F), 0, 4, RouteReadMode.NONE,
+        List(4) { 0x0A },
+        requiresPlaybackTraffic = true, playbackInterface = 0, playbackAlternateSetting = 1,
+        vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
+        vendorCaptureChannelCount = 8, vendorCaptureSubframeSize = 3,
+        vendorCaptureBitResolution = 24, vendorCaptureSampleRates = listOf(44_100, 48_000, 96_000),
+        vendorId = 0x08E4 // PIONEER_VENDOR_ID: the companion is not initialized yet here
+    ),
+    DJM_850(
+        "DJM-850", setOf(0x0163), 0, 4, RouteReadMode.NONE,
+        List(4) { 0x0A },
+        requiresPlaybackTraffic = true, playbackInterface = 0, playbackAlternateSetting = 1,
+        vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
+        vendorCaptureChannelCount = 8, vendorCaptureSubframeSize = 3,
+        vendorCaptureBitResolution = 24, vendorCaptureSampleRates = listOf(44_100, 48_000, 96_000),
+        vendorId = 0x08E4 // PIONEER_VENDOR_ID: the companion is not initialized yet here
+    ),
+    // The original DJM-900NXS ("DJM-900nexus" over USB): its firmware 1.32 carries the DJM-850's
+    // USB descriptors, so it records the same way.
+    DJM_900NXS(
+        "DJM-900NXS", setOf(0x0158), 0, 4, RouteReadMode.NONE,
+        List(4) { 0x0A },
+        requiresPlaybackTraffic = true, playbackInterface = 0, playbackAlternateSetting = 1,
+        vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
+        vendorCaptureChannelCount = 8, vendorCaptureSubframeSize = 3,
+        vendorCaptureBitResolution = 24, vendorCaptureSampleRates = listOf(44_100, 48_000, 96_000),
+        vendorId = 0x08E4
+    ),
+    // DJM-900SRT (product ID from its Windows driver 1.310): its firmware is encrypted, but that
+    // driver is the same build as the DJM-850's and DJM-900NXS's, with the same four-pair table.
+    DJM_900SRT(
+        "DJM-900SRT", setOf(0x0188), 0, 4, RouteReadMode.NONE,
+        List(4) { 0x0A },
+        requiresPlaybackTraffic = true, playbackInterface = 0, playbackAlternateSetting = 1,
+        vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
+        vendorCaptureChannelCount = 8, vendorCaptureSubframeSize = 3,
+        vendorCaptureBitResolution = 24, vendorCaptureSampleRates = listOf(44_100, 48_000, 96_000),
+        vendorId = 0x08E4
+    ),
+    // DJ controllers with a mixer-style USB interface: vendor-class if0/alt1, 44.1 kHz only, wire
+    // format from Linux quirks-table.h. The master comes back on a fixed record pair (VirtualDJ's
+    // preset audio setups), so no route is written except the DDJ-SZ's.
+    // DDJ-1000: a 2024 kernel patch tested on the hardware (6 out, 12 in); records IN 11/12.
+    DDJ_1000(
+        "DDJ-1000", setOf(0x0020), 10, 6, RouteReadMode.NONE,
+        List(6) { -1 },
+        requiresPlaybackTraffic = true, playbackInterface = 0, playbackAlternateSetting = 1,
+        vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
+        vendorCaptureChannelCount = 12, vendorCaptureSubframeSize = 3,
+        vendorCaptureBitResolution = 24, vendorCaptureSampleRates = listOf(44_100)
+    ),
+    // 32-bit samples (S32_LE); records IN 9/10.
+    DDJ_SX3(
+        "DDJ-SX3", setOf(0x0023), 8, 5, RouteReadMode.NONE,
+        List(5) { -1 },
+        requiresPlaybackTraffic = true, playbackInterface = 0, playbackAlternateSetting = 1,
+        vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
+        vendorCaptureChannelCount = 10, vendorCaptureSubframeSize = 4,
+        vendorCaptureBitResolution = 32, vendorCaptureSampleRates = listOf(44_100)
+    ),
+    // Records USB 9/10, which the kernel's DDJ-SZ "arm" sequence sets to MIX (REC OUT), 0x050A.
+    DDJ_SZ(
+        "DDJ-SZ", setOf(0x0191), 8, 5, RouteReadMode.NONE,
+        listOf(-1, -1, -1, -1, 0x0A),
+        requiresPlaybackTraffic = true, playbackInterface = 0, playbackAlternateSetting = 1,
+        vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
+        vendorCaptureChannelCount = 10, vendorCaptureSubframeSize = 3,
+        vendorCaptureBitResolution = 24, vendorCaptureSampleRates = listOf(44_100),
+        vendorId = 0x08E4
+    ),
+    // Records channels 5/6.
+    DDJ_SR2(
+        "DDJ-SR2", setOf(0x001E), 4, 3, RouteReadMode.NONE,
+        List(3) { -1 },
+        requiresPlaybackTraffic = true, playbackInterface = 0, playbackAlternateSetting = 1,
+        vendorCaptureInterface = 0, vendorCaptureAlternateSetting = 1,
+        vendorCaptureChannelCount = 6, vendorCaptureSubframeSize = 3,
+        vendorCaptureBitResolution = 24, vendorCaptureSampleRates = listOf(44_100)
     );
 
     val hasVendorCaptureOverride: Boolean get() = vendorCaptureInterface >= 0
@@ -159,13 +251,12 @@ enum class PioneerMixerProfile(
 
     companion object {
         const val ALPHATHETA_VENDOR_ID = 0x2B73
+        const val PIONEER_VENDOR_ID = 0x08E4
         const val ROUTE_GET_REQUEST = 0x00
         const val ROUTE_SET_REQUEST = 0x03
         const val ROUTE_INDEX = 0x8002
 
-        fun find(vendorId: Int, productId: Int): PioneerMixerProfile? {
-            if (vendorId != ALPHATHETA_VENDOR_ID) return null
-            return entries.firstOrNull { productId in it.productIds }
-        }
+        fun find(vendorId: Int, productId: Int): PioneerMixerProfile? =
+            entries.firstOrNull { it.vendorId == vendorId && productId in it.productIds }
     }
 }

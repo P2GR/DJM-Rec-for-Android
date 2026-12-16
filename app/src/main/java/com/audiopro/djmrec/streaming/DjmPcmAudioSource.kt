@@ -62,13 +62,10 @@ class DjmPcmAudioSource(
                             intervalPeak = maxOf(intervalPeak, abs(sample).coerceAtMost(32_767))
                             index += 2
                         }
-                        val encodedPcm = converter.convert(buffer, bytesRead)
-                        getMicrophoneData.inputPCMData(
-                            // Encoder queues frames asynchronously. Each owns its PCM until consumed.
-                            Frame(encodedPcm, 0, encodedPcm.size,
-                                clock.next(encodedPcm.size, TimeUtils.getCurrentTimeMicro()))
-                        )
-                        totalBytes += encodedPcm.size
+                        val block = clock.next(converter.convert(buffer, bytesRead), TimeUtils.getCurrentTimeMicro())
+                        // Encoder queues frames asynchronously. Each owns its PCM until consumed.
+                        getMicrophoneData.inputPCMData(Frame(block.pcm, 0, block.pcm.size, block.timeMicros))
+                        totalBytes += block.pcm.size
                         if (android.os.SystemClock.elapsedRealtime() >= nextStatsAt) {
                             val peakDb = if (intervalPeak == 0) -60f
                             else (20.0 * log10(intervalPeak / 32767.0)).toFloat().coerceIn(-60f, 0f)

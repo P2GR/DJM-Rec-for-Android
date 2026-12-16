@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <android/log.h>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <sstream>
@@ -135,7 +136,8 @@ int UsbAudioEngine::open(int32_t audioManagerDeviceId, int32_t sampleRateHint, i
     mAaudioLeftPeakSinceLog = -60.0f;
     mAaudioRightPeakSinceLog = -60.0f;
 
-    const size_t canonicalBytesPerFrame = bytesPerFrameFor(oboe::AudioFormat::I32, mFormat.channelCount);
+    // One extra channel of room for the phone mic.
+    const size_t canonicalBytesPerFrame = bytesPerFrameFor(oboe::AudioFormat::I32, mFormat.channelCount + 1);
     // 4 s of headroom: on Record the encoder first writes up to 15 s of pre-recorded audio.
     const size_t ringBufferFrames = static_cast<size_t>(mFormat.sampleRate) * 4;
     mRingBuffer = std::make_unique<RingBuffer>(ringBufferFrames * canonicalBytesPerFrame);
@@ -220,7 +222,7 @@ int UsbAudioEngine::openUsbIso(const UsbIsoAudioSource::Config& isoConfig, int32
     mFormat.channelCount = 2;
     mFormat.bitsPerSample = isoConfig.bitResolution;
     mRingChannels = mFormat.channelCount + mTrackChannels;
-    const size_t canonicalBytesPerFrame = bytesPerFrameFor(oboe::AudioFormat::I32, mRingChannels);
+    const size_t canonicalBytesPerFrame = bytesPerFrameFor(oboe::AudioFormat::I32, mRingChannels + 1); // + phone mic
     // 4 s of headroom: on Record the encoder first writes up to 15 s of pre-recorded audio.
     const size_t ringBufferFrames = static_cast<size_t>(mFormat.sampleRate) * 4;
     mRingBuffer = std::make_unique<RingBuffer>(ringBufferFrames * canonicalBytesPerFrame);
@@ -408,13 +410,18 @@ void UsbAudioEngine::routeCapturedFrames(const int32_t* interleaved, size_t fram
             mHistoryFrozen.store(true, std::memory_order_release);
         }
         if (!mPaused.load(std::memory_order_relaxed) && mRingBuffer) {
+            if (mMicInRing.load(std::memory_order_relaxed)) {
+                writeRingWithMic(interleaved, frameCount, channelCount);
+                return;
+            }
             const size_t bytesToWrite = frameCount * static_cast<size_t>(channelCount) * sizeof(int32_t);
-            const size_t written =
-                mRingBuffer->write(reinterpret_cast<const uint8_t*>(interleaved), bytesToWrite);
-            if (written < bytesToWrite) {
+            // All or nothing: a partial batch would end mid-frame and shift every channel after it.
+            if (mRingBuffer->availableToWrite() < bytesToWrite) {
                 // Encoder thread fell behind (e.g. slow storage): count it, never block the
                 // audio thread to catch up.
                 mXRunCount.fetch_add(1, std::memory_order_relaxed);
+            } else {
+                mRingBuffer->write(reinterpret_cast<const uint8_t*>(interleaved), bytesToWrite);
             }
         }
         return;
@@ -432,15 +439,47 @@ void UsbAudioEngine::routeCapturedFrames(const int32_t* interleaved, size_t fram
     history->write(interleaved, frameCount);
 }
 
+void UsbAudioEngine::writeRingWithMic(const int32_t* interleaved, size_t frameCount, int32_t channelCount) {
+    const int32_t width = channelCount + 1;
+    const int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    const bool fits = width <= kMaxRingChannels &&
+        mRingBuffer->availableToWrite() >= frameCount * static_cast<size_t>(width) * sizeof(int32_t);
+    if (!fits) mXRunCount.fetch_add(1, std::memory_order_relaxed); // dropped whole, like the plain path
+    for (size_t done = 0; done < frameCount;) {
+        const size_t count = std::min(kMicChunkFrames, frameCount - done);
+        // Pulled even when the batch is dropped, so the mic keeps pace with the set's frames.
+        mPhoneMic.pull(mMicSamples.data(), count, nowNs);
+        if (fits) {
+            const int32_t* src = interleaved + done * static_cast<size_t>(channelCount);
+            int32_t* dst = mMicFrames.data();
+            for (size_t f = 0; f < count; ++f) {
+                std::memcpy(dst, src, static_cast<size_t>(channelCount) * sizeof(int32_t));
+                // Bypasses gain and limiter; double keeps full scale inside int32.
+                dst[channelCount] = static_cast<int32_t>(std::clamp(mMicSamples[f], -1.0f, 1.0f) * 2147483647.0);
+                src += channelCount;
+                dst += width;
+            }
+            mRingBuffer->write(reinterpret_cast<const uint8_t*>(mMicFrames.data()),
+                               count * static_cast<size_t>(width) * sizeof(int32_t));
+        }
+        done += count;
+    }
+}
+
 void UsbAudioEngine::configureCaptureProcessing() {
     auto limiter = std::make_unique<SafetyLimiter>();
     limiter->configure(mFormat.sampleRate, mFormat.channelCount);
     mLimiterStorage = std::move(limiter);
+    mTrackLayout.clear();
     if (mTrackChannels > 0) {
         mTrackBusStorage = std::make_unique<TrackBus>(mFormat.sampleRate, mTrackChannels);
         mTrackLayout = mTrackBusStorage->layout();
         mTrackBus.store(mTrackBusStorage.get(), std::memory_order_release);
     }
+    // The phone mic is the channel after the master and every track (none if that is too wide).
+    mTrackLayout.resize(TrackBus::kMaxTracks, TrackLayout{0, 0});
+    mTrackLayout[kMicTrack] = {mRingChannels - mFormat.channelCount, mRingChannels < kMaxRingChannels ? 1 : 0};
     // History frames match recording-ring frames (master plus every track channel).
     mHistoryStorage = std::make_unique<PreRecordHistory>(
         mFormat.sampleRate, mRingChannels, kPreRecordSeconds);
@@ -463,21 +502,19 @@ void UsbAudioEngine::releaseCaptureProcessing() {
     for (auto& writer : mPendingTrackRolls) writer.reset();
 }
 
-bool UsbAudioEngine::takePreRecordedAudio(std::vector<int32_t>& out) {
-    out.clear();
-    PreRecordHistory* history = mHistory.load(std::memory_order_acquire);
-    if (!history) return false;
+const PreRecordHistory* UsbAudioEngine::frozenPreRecordHistory() {
+    const PreRecordHistory* history = mHistory.load(std::memory_order_acquire);
+    if (!history) return nullptr;
     // The capture thread freezes the history on its first callback after Record; if the
     // stream stalls instead, skip the pre-roll rather than race a late history write.
     for (int waited = 0; !mHistoryFrozen.load(std::memory_order_acquire); waited += 2) {
         if (waited >= 1000 || mStopRequested.load(std::memory_order_acquire)) {
             LOGW("Pre-record buffer skipped: capture did not confirm the Record start");
-            return false;
+            return nullptr;
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
     }
-    history->copyOldestFirst(out);
-    return !out.empty();
+    return history;
 }
 
 void UsbAudioEngine::onErrorAfterClose(oboe::AudioStream* /*stream*/, oboe::Result error) {
@@ -512,6 +549,10 @@ bool UsbAudioEngine::startRecording(const std::string& path, ContainerFormat for
     mStopRequested.store(false, std::memory_order_relaxed);
     mPaused.store(false, std::memory_order_relaxed);
     mRingBuffer->reset();
+    // The phone mic joins the ring only when its file is open; a set without it is unchanged.
+    const bool mic = mPendingTrackWriters[kMicTrack] != nullptr;
+    mMicInRing.store(mic, std::memory_order_relaxed);
+    mRecordChannels = mRingChannels + (mic ? 1 : 0);
     resetSilenceGate();
     mPreRecordAtStart = mPreRecordEnabled.load(std::memory_order_acquire);
     mPreRecordedMillis.store(0, std::memory_order_relaxed);
@@ -555,6 +596,10 @@ bool UsbAudioEngine::startRecordingFd(int fd, ContainerFormat format) {
     mStopRequested.store(false, std::memory_order_relaxed);
     mPaused.store(false, std::memory_order_relaxed);
     mRingBuffer->reset();
+    // The phone mic joins the ring only when its file is open; a set without it is unchanged.
+    const bool mic = mPendingTrackWriters[kMicTrack] != nullptr;
+    mMicInRing.store(mic, std::memory_order_relaxed);
+    mRecordChannels = mRingChannels + (mic ? 1 : 0);
     resetSilenceGate();
     mPreRecordAtStart = mPreRecordEnabled.load(std::memory_order_acquire);
     mPreRecordedMillis.store(0, std::memory_order_relaxed);
@@ -733,6 +778,7 @@ int64_t UsbAudioEngine::stopRecording() {
     mPaused.store(false, std::memory_order_release);
     mStopRequested.store(true, std::memory_order_release);
     if (mEncoderThread.joinable()) mEncoderThread.join();
+    mPhoneMic.end();
 
     const int64_t duration = mElapsedMillis.load(std::memory_order_relaxed);
     {
@@ -794,9 +840,10 @@ void UsbAudioEngine::closeEngine() {
 
 void UsbAudioEngine::encoderThreadLoop() {
     constexpr size_t kChunkFrames = 960; // ~20ms chunks @48kHz; small enough for low file-write latency
-    // Ring frames hold the master channels, then (multitrack only) every track channel.
+    // Ring frames hold the master channels, then (multitrack only) every track channel, then
+    // (phone mic only) the mic.
     const int masterChannels = mFormat.channelCount;
-    const int ringChannels = mRingChannels;
+    const int ringChannels = mRecordChannels;
     std::vector<int32_t> chunk(kChunkFrames * ringChannels);
     std::vector<int32_t> masterScratch;
     std::vector<int32_t> trackScratch;
@@ -837,26 +884,40 @@ void UsbAudioEngine::encoderThreadLoop() {
     };
 
     // Pre-roll: the last seconds before Record, through the same silence gate as live audio.
-    if (mPreRecordAtStart) {
-        std::vector<int32_t> preRecorded;
-        if (takePreRecordedAudio(preRecorded)) {
-            const size_t totalFrames = preRecorded.size() / ringChannels;
-            for (size_t offset = 0; offset < totalFrames; offset += kChunkFrames) {
-                const size_t count = std::min(kChunkFrames, totalFrames - offset);
-                const bool wasAwaiting = mSilenceGate.awaiting();
-                if (!mSilenceGate.process(preRecorded.data() + offset * ringChannels,
-                                          count, writeEncoded)) {
-                    LOGE("Encoder write failed while writing the pre-record buffer");
-                    mRecordingErrorCode.store(1, std::memory_order_release);
-                    return;
+    // Written straight from the frozen history: in multitrack it holds every wire channel,
+    // tens of MB that a copy would duplicate at the moment Record is pressed.
+    const PreRecordHistory* history = mPreRecordAtStart ? frozenPreRecordHistory() : nullptr;
+    if (history && history->storedFrames() > 0) {
+        bool ok = true;
+        const size_t totalFrames = history->storedFrames();
+        const int historyChannels = history->channelCount();
+        std::vector<int32_t> widened;
+        history->visitOldestFirst([&](const int32_t* frames, size_t frameCount) {
+            for (size_t offset = 0; ok && offset < frameCount; offset += kChunkFrames) {
+                const size_t count = std::min(kChunkFrames, frameCount - offset);
+                const int32_t* batch = frames + offset * historyChannels;
+                if (historyChannels != ringChannels) {
+                    // Audio from before Record: the phone mic was not open, so its channel is silence.
+                    widened.assign(count * ringChannels, 0);
+                    for (size_t f = 0; f < count; ++f) {
+                        std::memcpy(widened.data() + f * ringChannels, batch + f * historyChannels,
+                                    static_cast<size_t>(historyChannels) * sizeof(int32_t));
+                    }
+                    batch = widened.data();
                 }
-                if (wasAwaiting) publishSilenceGateState();
+                const bool wasAwaiting = mSilenceGate.awaiting();
+                ok = mSilenceGate.process(batch, count, writeEncoded);
+                if (ok && wasAwaiting) publishSilenceGateState();
             }
-            mPreRecordedMillis.store(
-                static_cast<int64_t>(totalFrames * 1000 / mFormat.sampleRate),
-                std::memory_order_relaxed);
-            LOGI("Pre-record buffer: %zu frames prepended", totalFrames);
+        });
+        if (!ok) {
+            LOGE("Encoder write failed while writing the pre-record buffer");
+            mRecordingErrorCode.store(1, std::memory_order_release);
+            return;
         }
+        mPreRecordedMillis.store(
+            static_cast<int64_t>(totalFrames * 1000 / mFormat.sampleRate), std::memory_order_relaxed);
+        LOGI("Pre-record buffer: %zu frames prepended", totalFrames);
     }
 
     while (true) {
@@ -904,7 +965,7 @@ void UsbAudioEngine::encoderThreadLoop() {
 void UsbAudioEngine::resetSilenceGate() {
     // Only the master decides when audio starts; tracks are trimmed on the same frame.
     mSilenceGate.reset(mTrimLeadingSilence.load(std::memory_order_acquire),
-                       mRingChannels, mFormat.sampleRate, mFormat.channelCount);
+                       mRecordChannels, mFormat.sampleRate, mFormat.channelCount);
     mTrimmedLeadingMillis.store(0, std::memory_order_relaxed);
     mAwaitingAudio.store(mSilenceGate.awaiting(), std::memory_order_release);
 }
@@ -987,6 +1048,10 @@ std::string UsbAudioEngine::getDiagnosticSummary() {
         << "companion_error_code=" << mCompanionErrorCode.load(std::memory_order_relaxed) << '\n'
         << "multitrack_channels=" << mTrackChannels << " ring_channels=" << mRingChannels
         << " track_error_mask=" << mTrackErrorMask.load(std::memory_order_relaxed) << '\n'
+        << "phone_mic=" << (mMicInRing.load(std::memory_order_relaxed) ? "in_recording" : "off")
+        << " active=" << (mPhoneMic.active() ? "true" : "false")
+        << " underruns=" << mPhoneMic.underruns() << " overruns=" << mPhoneMic.overruns()
+        << " ppm=" << mPhoneMic.ppm() << '\n'
         << "levels_db=peak_l:" << mLeftPeakDb.load(std::memory_order_relaxed)
         << " rms_l:" << mLeftRmsDb.load(std::memory_order_relaxed)
         << " peak_r:" << mRightPeakDb.load(std::memory_order_relaxed)
@@ -1079,7 +1144,7 @@ bool UsbAudioEngine::isAwaitingAudio() const {
 void UsbAudioEngine::writeTrackFrames(const int32_t* combined, size_t frameCount,
                                       std::vector<int32_t>& scratch) {
     const int masterChannels = mFormat.channelCount;
-    const int ringChannels = mRingChannels;
+    const int ringChannels = mRecordChannels;
     const uint32_t failed = mTrackErrorMask.load(std::memory_order_relaxed);
     for (size_t t = 0; t < mTrackLayout.size() && t < mTrackWriters.size(); ++t) {
         AudioWriter* writer = mTrackWriters[t].get();
@@ -1100,7 +1165,8 @@ void UsbAudioEngine::writeTrackFrames(const int32_t* combined, size_t frameCount
 }
 
 std::unique_ptr<AudioWriter> UsbAudioEngine::makeTrackWriter(int track, int fd, ContainerFormat format) {
-    if (fd < 0 || track < 0 || track >= static_cast<int>(mTrackLayout.size())) return nullptr;
+    if (fd < 0 || track < 0 || track >= static_cast<int>(mTrackLayout.size()) ||
+        mTrackLayout[track].width <= 0) return nullptr;
     std::unique_ptr<AudioWriter> writer;
     switch (format) {
         case ContainerFormat::Wav: writer = std::make_unique<WavWriter>(); break;
@@ -1181,12 +1247,27 @@ int UsbAudioEngine::getMasterChannelOffset() const {
     return mSourceMode == SourceMode::Oboe ? 0 : -1;
 }
 
-int UsbAudioEngine::setPioneerTrackSource(int output, int source) {
+int UsbAudioEngine::setPioneerTrackSource(int output, int source, int restoreSource) {
     std::lock_guard<std::mutex> lock(mControlMutex);
     if (mSourceMode != SourceMode::UsbIso || !mUsbIsoSource || mTrackChannels == 0) {
         return UsbIsoAudioSource::kRouteUnsupported;
     }
-    return mUsbIsoSource->setPioneerOutputSource(output, source);
+    return mUsbIsoSource->setPioneerOutputSource(output, source, restoreSource);
+}
+
+void UsbAudioEngine::beginMic(int micRate, bool newRecording) {
+    // No control lock: the format only changes on open, never while a set records.
+    mPhoneMic.begin(micRate, mFormat.sampleRate, newRecording);
+}
+
+void UsbAudioEngine::endMic() {
+    mPhoneMic.end();
+}
+
+void UsbAudioEngine::pushMicSamples(const int16_t* samples, size_t count) {
+    const int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    mPhoneMic.push(samples, count, nowNs);
 }
 
 int UsbAudioEngine::getPioneerTrackSource(int output) {

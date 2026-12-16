@@ -74,7 +74,8 @@ FetchContent_MakeAvailable(flac)
 FetchContent_Declare(
     libusb_src
     GIT_REPOSITORY https://github.com/libusb/libusb.git
-    GIT_TAG        master
+    # Pinned: the master commit the v0.46/v0.47 releases were built and tested against.
+    GIT_TAG        abba63ed3cad642cc2540ad407b5304109c0ca45
 )
 FetchContent_Populate(libusb_src)
 
@@ -123,23 +124,53 @@ endif ()
 
 
 # ---------------------------------------------------------------------------
-# shine: fixed-point MPEG Layer III (MP3) encoder used by Mp3Writer for 320 kbps
-# CBR stereo output. Licensed under the GNU Library GPL v2 (see
-# THIRD_PARTY_NOTICES.md). Like libusb above it only ships autotools, so its
-# small src/lib/*.c set is compiled directly here; the public API is an
-# interleaved-int16 frame interface (src/lib/layer3.h).
+# LAME 3.100: MP3 encoder used by Mp3Writer (320 kbps CBR, joint stereo). Licensed
+# under the GNU Library GPL v2 (see THIRD_PARTY_NOTICES.md). Pinned by hash to the
+# official release tarball. It only ships autotools, so libmp3lame/*.c is compiled
+# here with a minimal config.h (the SSE code in libmp3lame/vector is x86-only, and
+# mpglib_interface.c is the decoder, which the app does not use).
 # ---------------------------------------------------------------------------
 FetchContent_Declare(
-    shine_src
-    GIT_REPOSITORY https://github.com/toots/shine.git
-    GIT_TAG        main
+    lame_src
+    URL      https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz
+    URL_HASH SHA256=ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e
 )
-FetchContent_Populate(shine_src)
+FetchContent_Populate(lame_src)
 
-file(GLOB SHINE_SOURCES ${shine_src_SOURCE_DIR}/src/lib/*.c)
-add_library(mp3shine STATIC ${SHINE_SOURCES})
-target_include_directories(mp3shine PUBLIC ${shine_src_SOURCE_DIR}/src)
-target_compile_options(mp3shine PRIVATE -Wno-unused-parameter -Wno-unused-function)
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/lame_config/config.h" [=[
+#ifndef LAME_CONFIG_H
+#define LAME_CONFIG_H
+#include <stdint.h>
+#define STDC_HEADERS 1
+#define HAVE_ERRNO_H 1
+#define HAVE_FCNTL_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_LIMITS_H 1
+#define HAVE_STDINT_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRING_H 1
+#define HAVE_UNISTD_H 1
+#define HAVE_STRCHR 1
+#define HAVE_MEMCPY 1
+#define PROTOTYPES 1
+#define USE_FAST_LOG 1
+#define LAME_LIBRARY_BUILD 1
+typedef float ieee754_float32_t;
+typedef double ieee754_float64_t;
+typedef long double ieee854_float80_t;
+#endif
+]=])
+
+file(GLOB LAME_SOURCES ${lame_src_SOURCE_DIR}/libmp3lame/*.c)
+list(FILTER LAME_SOURCES EXCLUDE REGEX ".*/mpglib_interface\\.c$")
+add_library(mp3lame STATIC ${LAME_SOURCES})
+target_include_directories(
+    mp3lame
+    PUBLIC ${lame_src_SOURCE_DIR}/include
+    PRIVATE ${lame_src_SOURCE_DIR}/libmp3lame "${CMAKE_CURRENT_BINARY_DIR}/lame_config"
+)
+target_compile_definitions(mp3lame PRIVATE HAVE_CONFIG_H=1)
+target_compile_options(mp3lame PRIVATE -w)
 
 add_library(
     djmrec_audio
@@ -166,7 +197,7 @@ target_link_libraries(
     PRIVATE
     oboe::oboe
     FLAC
-    mp3shine
+    mp3lame
     usb::usb
     android
     log

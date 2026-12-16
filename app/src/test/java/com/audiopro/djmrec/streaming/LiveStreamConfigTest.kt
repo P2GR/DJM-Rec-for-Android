@@ -34,6 +34,29 @@ class LiveStreamConfigTest {
     }
 
     @Test
+    fun srtPutsTheKeyInTheStreamIdAndNeedsAPort() {
+        assertEquals("srt://example.com:9000?streamid=live/set",
+            config(serverUrl = "srt://example.com:9000", streamKey = "live/set").endpoint())
+        assertEquals("srt://example.com:9000?passphrase=abcdefghijk&streamid=k",
+            config(serverUrl = "srt://example.com:9000?passphrase=abcdefghijk", streamKey = "k").endpoint())
+        assertEquals("srt://example.com:9000?streamid=in-url", config(serverUrl = "srt://example.com:9000?streamid=in-url", streamKey = "").endpoint())
+        assertFailsWith<IllegalArgumentException> { config(serverUrl = "srt://example.com", streamKey = "k").endpoint() }
+    }
+
+    @Test
+    fun extraDestinationsNeedAKeyAndSayWhichOneIsWrong() {
+        val twitch = "rtmp://live.twitch.tv/app/key-1"
+        assertEquals(listOf(twitch, "srt://relay.example:9000"),
+            config().copy(extraDestinations = listOf(" $twitch ", "", "srt://relay.example:9000")).extraEndpoints())
+        val missingKey = assertFailsWith<IllegalArgumentException> {
+            config().copy(extraDestinations = listOf(twitch, "rtmp://live.twitch.tv/app")).extraEndpoints()
+        }
+        assertEquals(true, missingKey.message?.startsWith("Extra destination 2:"))
+        assertFailsWith<IllegalArgumentException> { config().copy(extraDestinations = List(4) { twitch }).extraEndpoints() }
+        assertFailsWith<IllegalArgumentException> { config().copy(extraDestinations = listOf("https://x.example/a/b")).extraEndpoints() }
+    }
+
+    @Test
     fun mixcloudUsesMusicAudioBitrate() {
         assertEquals(320_000, config(platform = LivePlatform.MIXCLOUD).audioBitrate)
         assertEquals(128_000, config(platform = LivePlatform.YOUTUBE).audioBitrate)

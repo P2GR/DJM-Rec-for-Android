@@ -52,7 +52,8 @@ inline std::vector<TrackLayout> makeTrackLayout(int channels, int maxTracks) {
 class TrackBus {
 public:
     static constexpr int kMaxChannels = 32;
-    static constexpr int kMaxTracks = kMaxChannels / 2;
+    /** Writer slots: every stereo pair, plus the last one for the phone mic (UsbAudioEngine::kMicTrack). */
+    static constexpr int kMaxTracks = kMaxChannels / 2 + 1;
     /** Floats per channel returned by readLevels(): peak dBFS, RMS dBFS, clip flag. */
     static constexpr int kLevelStride = 3;
 

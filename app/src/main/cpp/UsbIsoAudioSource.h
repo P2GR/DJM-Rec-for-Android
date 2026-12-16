@@ -118,11 +118,12 @@ public:
     /**
      * Multitrack only: routes Pioneer USB output @p output (0-based pair) to vendor source
      * @p source. The previous route is read first and the change verified by reading it back,
-     * so stop() can restore it; outputs whose route cannot be read are refused. Blocking
-     * control transfers -- call from a control thread, never the audio callback. Returns 0 on
-     * success or a negative kRoute* error.
+     * so stop() can restore it; outputs whose route cannot be read are refused. Mixers that
+     * cannot report routes pass @p restoreSource (>= 0): the route is written without a read
+     * and stop() writes @p restoreSource back. Blocking control transfers -- call from a
+     * control thread, never the audio callback. Returns 0 on success or a negative kRoute* error.
      */
-    int setPioneerOutputSource(int output, int source);
+    int setPioneerOutputSource(int output, int source, int restoreSource = -1);
     /** Current vendor source of Pioneer USB output @p output, or -1 when it cannot be read. */
     int readPioneerOutputSource(int output);
 
@@ -139,6 +140,8 @@ private:
     void handleCompletedTransfer(libusb_transfer* transfer);
     void handlePlaybackTransfer(libusb_transfer* transfer);
     void demuxAndEmit(const uint8_t* data, size_t length);
+    /** A missed packet becomes the silence it would have carried, so the timeline keeps its length. */
+    void emitMissedPacketSilence();
     void updateMeasuredSampleRate(size_t payloadBytes);
     bool submitTransfer(libusb_transfer* transfer);
     bool submitPlaybackTransfer(libusb_transfer* transfer);
@@ -165,6 +168,7 @@ private:
     std::array<int, 6> mPioneerOriginalSources{{-1, -1, -1, -1, -1, -1}};
     std::array<int, 6> mPioneerAppliedSources{{-1, -1, -1, -1, -1, -1}};
     std::array<bool, 6> mPioneerRoutesChanged{{false, false, false, false, false, false}};
+    std::array<bool, 6> mPioneerRouteWriteOnly{{false, false, false, false, false, false}};
     mutable std::mutex mDiagnosticMutex;
     std::vector<libusb_transfer*> mTransfers;
     std::vector<libusb_transfer*> mPlaybackTransfers;
@@ -193,6 +197,7 @@ private:
     std::vector<uint8_t> mWorking;   // scratch: carryover + newest packet, reused per call
     std::vector<int32_t> mScratch;   // reusable decode buffer, grown as needed
     std::vector<int32_t> mWideScratch; // every decoded wire channel (Config::emitAllChannels)
+    std::vector<uint8_t> mMissedPacketSilence; // libusb event thread only
     std::vector<uint32_t> mPairPeaks;
     ChannelActivity mChannelActivity;
     std::atomic<int> mResolvedChannelOffset{-1};

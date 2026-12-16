@@ -30,7 +30,7 @@ or stream them yourself.
 | Permission | Why the app needs it |
 | --- | --- |
 | USB host access | To receive audio from your mixer over USB. |
-| Microphone (`RECORD_AUDIO`) | Android requires this permission to capture any audio input, including USB audio from your mixer. |
+| Microphone (`RECORD_AUDIO`) | Android requires this permission to capture any audio input, including USB audio from your mixer. The phone's own microphone is only recorded when you turn on **Also record the phone mic**, and only from the moment you press Record until you save the set; it is saved as a track next to your set on your phone. |
 | Camera (optional) | Only for video recording and video livestreams, when you turn them on. |
 | Notifications | To show the recording status while recording in the background. |
 | Do Not Disturb access (optional) | To silence notifications during a set, if you enable it. |

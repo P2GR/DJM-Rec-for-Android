@@ -66,4 +66,17 @@ class WavPcmDecoderTest {
     fun rejectsNonWav() {
         assertFailsWith<java.io.IOException> { WavPcmDecoder(ByteArrayInputStream("fLaC0000000000000000".toByteArray())) }
     }
+
+    @Test
+    fun skipFramesStartsReadingLater() {
+        val data = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN)
+            .putShort(1).putShort(2).putShort(3).putShort(4).putShort(16384).putShort(-16384).array()
+        val decoder = WavPcmDecoder(ByteArrayInputStream(wav(1, 16, 2, 48_000, data)))
+        decoder.skipFrames(2)
+        val out = DoubleArray(4)
+        assertEquals(1, decoder.read(out, 2))
+        assertEquals(0.5, out[0], 1e-12)
+        assertEquals(-0.5, out[1], 1e-12)
+        assertEquals(0, decoder.read(out, 2))
+    }
 }

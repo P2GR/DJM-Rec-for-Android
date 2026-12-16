@@ -32,6 +32,48 @@ class PioneerMixerProfileTest {
     }
 
     @Test
+    fun `recognizes kernel-documented mixers including Pioneer's older vendor id`() {
+        assertEquals(PioneerMixerProfile.DJM_250MK2, PioneerMixerProfile.find(0x2B73, 0x0017))
+        assertEquals(PioneerMixerProfile.DJM_750, PioneerMixerProfile.find(0x08E4, 0x017F))
+        assertEquals(PioneerMixerProfile.DJM_850, PioneerMixerProfile.find(0x08E4, 0x0163))
+        assertEquals(PioneerMixerProfile.DJM_900NXS, PioneerMixerProfile.find(0x08E4, 0x0158))
+        assertEquals(PioneerMixerProfile.DJM_900SRT, PioneerMixerProfile.find(0x08E4, 0x0188))
+        assertNull(PioneerMixerProfile.find(0x2B73, 0x017F))
+        listOf(PioneerMixerProfile.DJM_250MK2, PioneerMixerProfile.DJM_750, PioneerMixerProfile.DJM_850,
+            PioneerMixerProfile.DJM_900NXS, PioneerMixerProfile.DJM_900SRT).forEach {
+            assertEquals(8, it.vendorCaptureChannelCount)
+            assertEquals(3, it.vendorCaptureSubframeSize)
+            assertEquals(false, it.isHardwareConfirmed)
+        }
+        assertEquals(listOf(48_000), PioneerMixerProfile.DJM_250MK2.vendorCaptureSampleRates)
+        assertEquals(listOf(44_100, 48_000, 96_000), PioneerMixerProfile.DJM_850.vendorCaptureSampleRates)
+    }
+
+    @Test
+    fun `controllers record their fixed pair at 44_1 kHz and route nothing but the DDJ-SZ's REC OUT`() {
+        assertEquals(PioneerMixerProfile.DDJ_1000, PioneerMixerProfile.find(0x2B73, 0x0020))
+        assertEquals(PioneerMixerProfile.DDJ_SX3, PioneerMixerProfile.find(0x2B73, 0x0023))
+        assertEquals(PioneerMixerProfile.DDJ_SZ, PioneerMixerProfile.find(0x08E4, 0x0191))
+        assertEquals(PioneerMixerProfile.DDJ_SR2, PioneerMixerProfile.find(0x2B73, 0x001E))
+        assertEquals(10, PioneerMixerProfile.DDJ_1000.defaultCaptureChannelOffset)
+        assertEquals(12, PioneerMixerProfile.DDJ_1000.vendorCaptureChannelCount)
+        assertEquals(8, PioneerMixerProfile.DDJ_SX3.defaultCaptureChannelOffset)
+        assertEquals(4, PioneerMixerProfile.DDJ_SX3.vendorCaptureSubframeSize)
+        assertEquals(32, PioneerMixerProfile.DDJ_SX3.vendorCaptureBitResolution)
+        assertEquals(8, PioneerMixerProfile.DDJ_SZ.defaultCaptureChannelOffset)
+        assertEquals(4, PioneerMixerProfile.DDJ_SR2.defaultCaptureChannelOffset)
+        assertEquals(6, PioneerMixerProfile.DDJ_SR2.vendorCaptureChannelCount)
+        listOf(PioneerMixerProfile.DDJ_1000, PioneerMixerProfile.DDJ_SX3, PioneerMixerProfile.DDJ_SZ,
+            PioneerMixerProfile.DDJ_SR2).forEach {
+            assertEquals(listOf(44_100), it.vendorCaptureSampleRates)
+            assertEquals(it.vendorCaptureChannelCount / 2, it.outputCount)
+            val routed = it.mixWithoutMicSources.withIndex().filter { (_, source) -> source >= 0 }
+            assertEquals(if (it == PioneerMixerProfile.DDJ_SZ) listOf(IndexedValue(4, 0x0A)) else emptyList(), routed)
+            assertEquals(false, it.isHardwareConfirmed)
+        }
+    }
+
+    @Test
     fun `rejects unknown products and vendors`() {
         assertNull(PioneerMixerProfile.find(PioneerMixerProfile.ALPHATHETA_VENDOR_ID, 0xFFFF))
         assertNull(PioneerMixerProfile.find(0x08E4, 0x003C))

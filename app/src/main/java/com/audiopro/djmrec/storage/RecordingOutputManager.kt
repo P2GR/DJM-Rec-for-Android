@@ -9,6 +9,7 @@ import android.os.ParcelFileDescriptor
 import android.os.StatFs
 import android.provider.MediaStore
 import android.system.Os
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.RecordingFormat
 
 data class PendingRecordingOutput(
@@ -29,17 +30,16 @@ data class PendingRecordingOutput(
 
 data class RecoverySummary(val recovered: Int, val removed: Int, val failed: Int) {
     val hasWork: Boolean get() = recovered + removed + failed > 0
-    val message: String
-        get() = buildString {
-            append("Interrupted recording recovery finished.")
-            if (recovered > 0) append(" Recovered $recovered file(s).")
-            if (removed > 0) append(" Removed $removed empty file(s).")
-            if (failed > 0) append(" $failed file(s) need manual inspection.")
-        }
+    fun text(context: Context): String = listOfNotNull(
+        context.getString(R.string.recovery_finished),
+        recovered.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.recovery_recovered, it, it) },
+        removed.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.recovery_removed, it, it) },
+        failed.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.recovery_failed, it, it) }
+    ).joinToString(" ")
 }
 
 object RecordingOutputManager {
-    private const val RELATIVE_PATH = "Music/DJMRec"
+    const val RELATIVE_PATH = "Music/DJMRec"
     private const val MIN_RECOVERABLE_WAV_BYTES = 44L
     private const val MIN_RECOVERABLE_FLAC_BYTES = 42L
 

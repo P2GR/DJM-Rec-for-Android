@@ -11,6 +11,7 @@ import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
 import com.audiopro.djmrec.BuildConfig
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.AudioEngine
 import com.audiopro.djmrec.storage.RecordingOutputManager
 import com.audiopro.djmrec.storage.RecordingSessionStore
@@ -241,6 +242,6 @@ object LogExporter {
             putExtra(Intent.EXTRA_SUBJECT, "djmrec diagnostic log")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "Share diagnostic log"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.diagnostics_share_log)))
     }
 }

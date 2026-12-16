@@ -1,0 +1,97 @@
+package com.audiopro.djmrec.editor
+
+import android.content.Context
+import com.audiopro.djmrec.storage.LibraryTrack
+import com.audiopro.djmrec.storage.MicSection
+import java.io.Closeable
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToLong
+
+/**
+ * How loud the phone mic is at each frame of the set: the section's gain with raised-cosine
+ * fades of its fadeMillis at both ends, and silence outside sections. The export and the
+ * player both mix through this, so what plays is what gets exported.
+ */
+internal class MicEnvelope(sections: List<MicSection>, sampleRate: Int) {
+    private val sorted = sections.sortedBy { it.startMillis }
+    private val starts = LongArray(sorted.size) { EditMath.millisToFrames(sorted[it].startMillis, sampleRate) }
+    private val ends = LongArray(sorted.size) { EditMath.millisToFrames(sorted[it].endMillis, sampleRate) }
+    private val gains = DoubleArray(sorted.size) { EditMath.dbToLinear(sorted[it].gainDb.toDouble()) }
+    private val fades = LongArray(sorted.size) {
+        min(EditMath.millisToFrames(sorted[it].fadeMillis, sampleRate), (ends[it] - starts[it]) / 2)
+    }
+
+    /** First frame after the last section: the mic adds nothing from here on. */
+    val endFrame: Long = ends.maxOrNull() ?: 0L
+
+    /** Linear mic gain at set [frame]. */
+    fun gainAt(frame: Long): Double {
+        for (i in starts.indices) if (frame >= starts[i] && frame < ends[i]) return gain(i, frame)
+        return 0.0
+    }
+
+    private fun gain(i: Int, frame: Long): Double =
+        gains[i] * EditMath.fadeCurve(frame - starts[i], fades[i]) * EditMath.fadeCurve(ends[i] - 1 - frame, fades[i])
+
+    /**
+     * Adds [mic] (mono, already lined up with the set) at the envelope's gain to both channels of
+     * the interleaved stereo block [stereo], whose first frame is set frame [startFrame].
+     */
+    fun mixInto(stereo: DoubleArray, mic: DoubleArray, frames: Int, startFrame: Long) {
+        val blockEnd = startFrame + frames
+        // Overlapping sections (never made by the editor) count once, through the first.
+        var covered = startFrame
+        for (i in starts.indices) {
+            val from = max(starts[i], covered)
+            val to = min(ends[i], blockEnd)
+            if (to <= from) continue
+            for (frame in from until to) {
+                val index = (frame - startFrame).toInt()
+                val value = mic[index] * gain(i, frame)
+                stereo[index * 2] += value
+                stereo[index * 2 + 1] += value
+            }
+            covered = to
+        }
+    }
+}
+
+/**
+ * The phone-mic track lined up with the set: frame n of what it reads is set frame
+ * startFrame + n, shifted by the mic's offset. Silence where the mic file has no audio.
+ */
+internal class MicFeed(private val decoder: PcmDecoder, private var leadingSilence: Long = 0) : Closeable {
+    private var raw = DoubleArray(0)
+
+    /** Fills [mono] with the next [frames] frames (the first channel of the mic file). */
+    fun read(mono: DoubleArray, frames: Int) {
+        var filled = 0
+        while (filled < frames && leadingSilence > 0) {
+            mono[filled++] = 0.0
+            leadingSilence--
+        }
+        if (raw.size < frames * 2) raw = DoubleArray(frames * 2)
+        while (filled < frames) {
+            val read = decoder.read(raw, min(frames - filled, raw.size / max(1, decoder.channels)))
+            if (read <= 0) break
+            val channels = max(1, decoder.channels)
+            for (i in 0 until read) mono[filled + i] = raw[i * channels]
+            filled += read
+        }
+        java.util.Arrays.fill(mono, filled, frames, 0.0)
+    }
+
+    override fun close() = decoder.close()
+
+    companion object {
+        fun offsetFrames(offsetMicros: Long?, sampleRate: Int): Long =
+            ((offsetMicros ?: 0L) * sampleRate / 1_000_000.0).roundToLong()
+
+        /** The mic of [track] from set frame [setFrame] on; the mic hears the set [offsetFrames] late. */
+        fun open(context: Context, track: LibraryTrack, setFrame: Long, offsetFrames: Long): MicFeed {
+            val micFrame = setFrame + offsetFrames
+            return MicFeed(PcmDecoders.open(context, track.uri, track.extension, max(0L, micFrame)), max(0L, -micFrame))
+        }
+    }
+}

@@ -1,6 +1,7 @@
 package com.audiopro.djmrec
 
 import android.app.Application
+import android.content.res.Configuration
 import com.audiopro.djmrec.diagnostics.RemoteDiagnostics
 import kotlinx.coroutines.*
 import com.audiopro.djmrec.storage.RecordingOutputManager
@@ -18,6 +19,8 @@ import kotlinx.coroutines.flow.asStateFlow
 class DjmRecApplication : Application() {
     val youtubeCoordinator = com.audiopro.djmrec.streaming.YouTubeBroadcastCoordinator()
     val sessionEvents = com.audiopro.djmrec.audio.SessionEvents()
+    /** Pro DJ Link now-playing; idle until the user connects it in Settings. */
+    val djLink by lazy { com.audiopro.djmrec.prolink.ProLinkClient(this) }
 
     lateinit var usbAudioManager: UsbAudioManager
         private set
@@ -27,26 +30,34 @@ class DjmRecApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppLanguage.applyToProcess(this)
         RemoteDiagnostics.start(this)
         val recovery = RecordingOutputManager.recoverInterrupted(this)
-        if (recovery.hasWork) _recoveryNotice.value = recovery.message
+        if (recovery.hasWork) _recoveryNotice.value = recovery.text(this)
         // A crash mid-video leaves the open MP4 segment without its index; earlier parts are saved.
-        val unplayableVideo = com.audiopro.djmrec.storage.VideoOutputManager.removeInterrupted(this)
-        if (unplayableVideo > 0) {
-            val notice = "An interrupted video recording lost its last unfinished part; earlier parts are in Movies/DJMRec."
-            _recoveryNotice.value = listOfNotNull(_recoveryNotice.value, notice).joinToString(" ")
+        // A crash mid-join leaves a half-written joined file; all its parts are still saved.
+        val video = com.audiopro.djmrec.storage.VideoOutputManager
+        val interrupted = video.removeInterrupted(this)
+        val notices = listOfNotNull(
+            R.string.recovery_video_part_lost.takeIf { interrupted.any(video::isSegment) },
+            R.string.recovery_video_join_interrupted.takeIf { interrupted.any { !video.isSegment(it) } }
+        ).map(::getString)
+        if (notices.isNotEmpty()) {
+            _recoveryNotice.value = (listOfNotNull(_recoveryNotice.value) + notices).joinToString(" ")
         }
         usbAudioManager = UsbAudioManager(this)
         usbAudioManager.start()
         val diagnosticsScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         diagnosticsScope.launch { usbAudioManager.deviceState.collect { RemoteDiagnostics.device(it) } }
-        diagnosticsScope.launch { usbAudioManager.connectionNotice.collect { notice ->
-            notice?.let { RemoteDiagnostics.event("UsbConnection", it) }
-        } }
         diagnosticsScope.launch { sessionEvents.lastSaved.collect { saved ->
             saved?.let { RemoteDiagnostics.event("RecordingSaved", "Published successfully; duration_ms=${it.durationMillis}") }
         } }
-        if (recovery.hasWork) RemoteDiagnostics.event("Recovery", recovery.message)
+        if (recovery.hasWork) RemoteDiagnostics.event("Recovery", recovery.text(AppLanguage.english(this)))
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguage.applyToProcess(this)
     }
 
     fun dismissRecoveryNotice() {

@@ -2,6 +2,7 @@ package com.audiopro.djmrec.update
 
 import android.content.Context
 import com.audiopro.djmrec.BuildConfig
+import com.audiopro.djmrec.R
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
@@ -63,7 +64,7 @@ object UpdateChecker {
                 }
             },
             onFailure = { error ->
-                UpdateCheckResult.Failed(error.message ?: "Could not check for updates")
+                UpdateCheckResult.Failed(error.message ?: context.getString(R.string.settings_update_check_failed))
             }
         )
     }

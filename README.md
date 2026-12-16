@@ -19,14 +19,21 @@ Install the **release APK**; the debug APK is for testing.
 
 | Device | Support |
 | --- | --- |
-| **DJM-450, DJM-750MK2, DJM-900NXS2, DJM-A9, DJM-V5, DJM-V10, DJM-S11** | ✅ Supported |
-| XDJ-XZ, XDJ-AZ, OPUS-QUAD, OMNIS-DUO | 🧪 Experimental |
-| XDJ-RX3 | ⚠️ Not possible — USB audio is playback-only |
-| Other USB audio interfaces | May work with a compatible USB audio input |
+| **DJM-450, DJM-750, DJM-750MK2, DJM-900NXS, DJM-900NXS2, DJM-900SRT, DJM-A9, DJM-V5, DJM-V10, DJM-S11** | ✅ Supported |
+| XDJ-XZ, XDJ-AZ, XDJ-AN, OPUS-QUAD, OMNIS-DUO, DJM-250MK2, DJM-850, DJM-2000, DJM-2000NXS | 🧪 Experimental |
+| DDJ-1000, DDJ-SX3, DDJ-SZ, DDJ-SR2, DDJ-FLX10, DDJ-REV5, DDJ-REV7 | 🧪 Experimental |
+| DJM-T1, DJM-5000, DJM-S9, DJM-TOUR1, DDJ-1000SRT, DDJ-RZ, DDJ-RZX, DDJ-SZ2 | ❓ Not supported yet — their USB audio format is unknown |
+| XDJ-RX3, XDJ-RX2, XDJ-RX, XDJ-AERO | ⚠️ Not possible — USB audio is playback-only |
+| DDJ-800, DDJ-RR, DDJ-RB | ⚠️ Not possible — their USB inputs don't carry the master |
+| DJM-800, DJM-700, DJM-400, DJM-350, DJM-250 and older DJMs | ⚠️ Not possible — no USB audio interface |
+| Other USB audio interfaces, and class-compliant controllers with a record input such as the DDJ-FLX4 and DDJ-GRV6 | May work with a compatible USB audio input |
 
-Use the mixer's **PC/Mac USB audio port** with a USB data cable. Experimental support is not a
-guarantee. On the XDJ-RX3, use MASTER REC to USB storage instead. Pro DJ Link and USB protocol
-research live on the separate
+Use the mixer's or controller's **PC/Mac USB audio port** with a USB data cable. Experimental
+support is not a guarantee. The DDJ-1000, DDJ-SX3, DDJ-SZ and DDJ-SR2 record at 44.1 kHz only.
+On the XDJ-RX3, use MASTER REC to USB storage instead. The DJM-2000 and DJM-2000NXS
+send only their master, in 16-bit, and only when **Input/Output** is set to *3 outputs 1 input*
+in the DJM-2000 Setting Utility on a computer; open DJM Rec before you connect them. USB
+protocol research lives on the separate
 [`experimental` branch](https://github.com/P2GR/DJM-Rec-for-Android/tree/experimental).
 
 ## Start recording
@@ -51,11 +58,27 @@ track next to the master, for example each deck post-fader, ready to mix again i
   own gain. The master keeps its gain, safety limiter, MP3 copy and livestream feed.
 - Tracks are saved lossless (an MP3 set records its tracks as FLAC) in
   `Music/DJMRec/mix_<date> tracks/` and start and stop on the same sample as the master.
-- On the **DJM-A9** and **DJM-750MK2** you can choose what each USB pair carries (a channel post- or
-  pre-fader, Mic, Rec Out) from the track's source menu; the original routing is restored when
-  capture stops. Other mixers and USB interfaces record their pairs as they are routed on the
-  device.
+- On the **DJM-A9, DJM-750MK2, DJM-900NXS2, DJM-V10, DJM-450, DJM-250MK2, DJM-750, DJM-850,
+  DJM-900NXS** and **DJM-900SRT** you can choose what each USB pair carries (a channel post- or pre-fader, Mic, Rec
+  Out) from the track's source menu. When capture stops, the A9 and 750MK2 get their original
+  routing back; the others, which cannot report it, get the routing the mixer starts with.
+  Other mixers and USB interfaces record their pairs as they are routed on the device.
+- Tap **MASTER** to also save the master as it arrives, without gain or limiter.
+- In **Sets**, a set's tracks are shared, exported, renamed and deleted with it, and the set
+  editor trims them with the set.
 - Needs an input with more than 2 channels. A stereo-only input has nothing extra to record.
+
+## Phone mic
+
+Turn on **Also record the phone mic** in Recording setup to record the room and the crowd with
+the phone's built-in mic, on its own track next to the set.
+
+- The mic opens when you press **Record** and stays out of your set. Tap **Mark crowd moment**
+  while you play to mark the moments worth keeping.
+- In the set editor, choose the parts of the mic that sound through the set, each with its own
+  volume and fades. The mic is lined up with the set automatically.
+- The mic is saved as `99 Phone mic` in the set's tracks folder, kept in time with the mixer for
+  the whole set. If Android does not let the app use the mic, the set records without it.
 
 ## Features
 
@@ -67,11 +90,11 @@ track next to the master, for example each deck post-fader, ready to mix again i
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Safe capture</h3><p>-1 dBFS safety limiter, 15-second pre-record buffer, leading-silence trim and auto-stop.</p></td>
-    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Trim, fades and loudness normalization (BS.1770 LUFS); export to MP3, WAV or FLAC.</p></td>
-    <td width="33%" valign="top"><h3>🔴 Livestream &amp; video</h3><p>YouTube, Mixcloud and RTMP streaming with local recording and MP4 video.</p></td>
+    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Every track in its own lane with mute, solo and a listening level; trim, fades and loudness normalization (BS.1770 LUFS); bring in parts of the phone mic; export to MP3, WAV or FLAC at the original rate or 48/44.1 kHz, 24- or 16-bit. Track markers become a cue sheet or YouTube chapters.</p></td>
+    <td width="33%" valign="top"><h3>🔴 Livestream &amp; video</h3><p>YouTube, Mixcloud, RTMP and SRT streaming, several destinations at once, with local recording and one MP4 video per set.</p></td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><h3>📱 Long-set ready</h3><p>Background recording, persistent notification, set library, battery and heat warnings.</p></td>
+    <td width="33%" valign="top"><h3>📱 Long-set ready</h3><p>Background recording, persistent notification, set library, battery and heat warnings. In 13 languages, or the phone's own.</p></td>
     <td width="33%" valign="top"><h3>🔌 Plug and record</h3><p>Plug in an AlphaTheta/Pioneer mixer and DJM Rec offers to open with monitoring armed.</p></td>
     <td width="33%" valign="top"><h3>🔓 Open source</h3><p>MIT licensed, no ads, no account. Recordings never leave your phone unless you share them.</p></td>
   </tr>

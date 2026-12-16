@@ -212,9 +212,30 @@ object AudioEngine {
     /** First channel of the pair recorded as the master; -1 while AUTO is still choosing. */
     external fun getMasterChannelOffset(): Int
 
-    /** Routes Pioneer USB output [output] to vendor [source]; 0 or a negative error code. */
-    external fun setPioneerTrackSource(output: Int, source: Int): Int
+    /**
+     * Routes Pioneer USB output [output] to vendor [source]; 0 or a negative error code.
+     * [restoreSource] >= 0 for mixers that cannot report routes: written back on stop.
+     */
+    external fun setPioneerTrackSource(output: Int, source: Int, restoreSource: Int): Int
 
     /** Current vendor source of Pioneer USB output [output], or -1 when unreadable. */
     external fun getPioneerTrackSource(output: Int): Int
+
+    // --- Phone mic (see MicCapture) ---
+
+    /**
+     * Writer slot of the phone-mic file for [prepareTrackFd], [prepareTrackRollFd] and
+     * [getTrackErrorMask]; mirrors native UsbAudioEngine::kMicTrack. A recording whose mic file
+     * is prepared carries the mic as one more channel, lined up with the master from frame 0.
+     */
+    const val PHONE_MIC_SLOT = 16
+
+    /** Mic samples at [micSampleRate] start arriving: on Record, or on resume with [newRecording] false. */
+    external fun beginPhoneMic(micSampleRate: Int, newRecording: Boolean)
+
+    /** The mic stopped (pause, failure or close); its channel records silence. */
+    external fun endPhoneMic()
+
+    /** Mono PCM16 from the mic's reader thread; dropped when the native mic buffer is full. */
+    external fun pushPhoneMic(samples: ShortArray, count: Int)
 }

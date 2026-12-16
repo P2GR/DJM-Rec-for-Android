@@ -11,6 +11,7 @@
 #include <oboe/Oboe.h>
 
 #include "LeadingSilenceGate.h"
+#include "PhoneMicInput.h"
 #include "PreRecordHistory.h"
 #include "RingBuffer.h"
 #include "SafetyLimiter.h"
@@ -53,6 +54,11 @@ enum class SourceMode { None, Oboe, UsbIso };
  * every processed wire channel. Pre-record history, the leading-silence gate and the encoder
  * therefore handle master and tracks as one stream, so each armed track's file starts and
  * stops on exactly the same frame as the master file.
+ *
+ * Phone mic (either path): while a recording has a mic file (writer slot kMicTrack), each ring
+ * frame also carries one mic sample last, resampled onto the capture clock by PhoneMicInput.
+ * The pre-record history and the frames before Record carry no mic channel; the encoder adds
+ * silence for it, so the mic file lines up with the master from frame 0.
  */
 class UsbAudioEngine : public oboe::AudioStreamDataCallback, public oboe::AudioStreamErrorCallback {
 public:
@@ -86,8 +92,19 @@ public:
     void getTrackWaveformBins(int track, float* outBins) const;
     /** First channel of the pair recorded as the master; -1 while AUTO is still choosing. */
     int getMasterChannelOffset() const;
-    int setPioneerTrackSource(int output, int source);
+    /** @p restoreSource >= 0 for mixers that cannot report routes; see UsbIsoAudioSource. */
+    int setPioneerTrackSource(int output, int source, int restoreSource);
     int getPioneerTrackSource(int output);
+
+    // --- Phone mic ---
+    /** Writer slot of the phone-mic file in prepareTrackFd()/prepareTrackRollFd()/getTrackErrorMask(). */
+    static constexpr int kMicTrack = TrackBus::kMaxTracks - 1;
+    /** Mic samples at @p micRate start arriving (Record, or resume with @p newRecording false). */
+    void beginMic(int micRate, bool newRecording);
+    /** The mic stopped; the mic channel records silence. */
+    void endMic();
+    /** MicCapture's reader thread only. Drops the block when the mic ring is full. */
+    void pushMicSamples(const int16_t* samples, size_t count);
 
     bool startRecording(const std::string& path, ContainerFormat format);
     bool startRecordingFd(int fd, ContainerFormat format);
@@ -162,8 +179,10 @@ private:
     void applyGainAndLimit(int32_t* interleaved, size_t frameCount, int32_t channelCount);
     /** Capture thread: sends processed frames to the recording ring or the pre-record history. */
     void routeCapturedFrames(const int32_t* interleaved, size_t frameCount, int32_t channelCount);
-    /** Encoder thread: waits for the capture thread to stop filling history, then copies it. */
-    bool takePreRecordedAudio(std::vector<int32_t>& out);
+    /** Capture thread: writes the frames to the recording ring with a phone-mic sample appended. */
+    void writeRingWithMic(const int32_t* interleaved, size_t frameCount, int32_t channelCount);
+    /** Encoder thread: waits for the capture thread to stop filling history; null if it never does. */
+    const PreRecordHistory* frozenPreRecordHistory();
     static size_t bytesPerFrameFor(oboe::AudioFormat format, int32_t channelCount);
 
     /** Shared tail of both capture paths once a canonical stereo I32 frame batch is in hand:
@@ -193,8 +212,16 @@ private:
     std::atomic<bool> mTrackWaveformsEnabled{false};
     std::array<std::atomic<float>, TrackBus::kMaxTracks> mTrackGainLinear{};
     int mTrackChannels = 0;   // wire channels in the track bus; fixed while a stream is open
-    int mRingChannels = 2;    // master channels + mTrackChannels, per recording-ring frame
-    std::vector<TrackLayout> mTrackLayout;
+    int mRingChannels = 2;    // master channels + mTrackChannels, per captured (and history) frame
+    // Phone mic. mMicInRing and mRecordChannels are set before mRecording and fixed while it lasts.
+    static constexpr size_t kMicChunkFrames = 256;
+    static constexpr int kMaxRingChannels = 2 + TrackBus::kMaxChannels + 1;
+    PhoneMicInput mPhoneMic;
+    std::atomic<bool> mMicInRing{false};
+    int mRecordChannels = 2;  // recording-ring frame: mRingChannels, plus 1 with the mic
+    std::array<int32_t, kMicChunkFrames * kMaxRingChannels> mMicFrames{}; // capture thread
+    std::array<float, kMicChunkFrames> mMicSamples{};                     // capture thread
+    std::vector<TrackLayout> mTrackLayout; // per writer slot; width 0 = no track in that slot
     std::array<std::unique_ptr<AudioWriter>, TrackBus::kMaxTracks> mTrackWriters;        // mWriterMutex
     std::array<std::unique_ptr<AudioWriter>, TrackBus::kMaxTracks> mPendingTrackWriters; // mControlMutex
     std::array<std::unique_ptr<AudioWriter>, TrackBus::kMaxTracks> mPendingTrackRolls;   // mControlMutex

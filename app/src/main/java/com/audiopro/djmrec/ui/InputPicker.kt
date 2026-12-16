@@ -13,9 +13,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.RecordingState
+import com.audiopro.djmrec.usb.UsbAudioDeviceInfo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,16 +37,15 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Audio inputs", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-                    IconButton(onClick = viewModel::refreshInputs) { Icon(Icons.Default.Refresh, "Refresh USB devices") }
+                    Text(stringResource(R.string.input_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                    IconButton(onClick = viewModel::refreshInputs) { Icon(Icons.Default.Refresh, stringResource(R.string.input_refresh)) }
                 }
-                Text(if (locked) "Input stays locked while recording, connecting or streaming."
-                    else "Choose your mixer or audio interface. USB permission may be requested.",
+                Text(stringResource(if (locked) R.string.input_locked else R.string.input_choose),
                     style = MaterialTheme.typography.bodyMedium)
             }
             notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
             if (inputs.isEmpty()) item {
-                Text("No USB devices detected. Connect the PC/Mac audio port using a data cable and enable USB host/OTG if your phone requires it.")
+                Text(stringResource(R.string.input_none))
             }
             items(inputs, key = { it.deviceName }) { input ->
                 val selected = input.deviceName == device?.deviceName
@@ -57,21 +59,30 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
                         Column(Modifier.weight(1f)) {
                             Text(input.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(when {
-                                selected -> device!!.profileDescription
-                                !input.captureCandidate -> "No USB audio input advertised"
-                                !input.hasPermission -> "Tap to allow USB access"
-                                else -> "Tap to inspect audio input"
+                                selected -> profileText(device!!)
+                                !input.captureCandidate -> stringResource(R.string.input_no_audio)
+                                !input.hasPermission -> stringResource(R.string.input_tap_allow)
+                                else -> stringResource(R.string.input_tap_inspect)
                             }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
             device?.let { input -> item {
-                Text(input.profileDescription, style = MaterialTheme.typography.titleSmall)
-                Text(input.allInOneProfile?.setupHint ?: "Check both stereo meters and listen to a short saved test before a full set. Automatic detection cannot identify an undocumented proprietary format.",
+                Text(profileText(input), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(input.allInOneProfile?.setupHint ?: R.string.input_generic_hint),
                     style = MaterialTheme.typography.bodySmall)
             } }
-            item { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Done") } }
+            item { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) } }
         }
     }
+}
+
+/** [UsbAudioDeviceInfo.profileDescription] in the app language; diagnostics keep the English one. */
+@Composable
+private fun profileText(device: UsbAudioDeviceInfo): String = when {
+    device.pioneerMixerProfile?.isHardwareConfirmed == true -> stringResource(R.string.input_profile_confirmed)
+    device.pioneerMixerProfile != null -> stringResource(R.string.input_profile_pending)
+    else -> device.allInOneProfile?.let { stringResource(R.string.input_profile_all_in_one, it.displayName) }
+        ?: stringResource(R.string.input_profile_automatic)
 }

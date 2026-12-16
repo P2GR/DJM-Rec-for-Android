@@ -26,15 +26,23 @@ internal interface PcmDecoder : Closeable {
 }
 
 internal object PcmDecoders {
-    fun open(context: Context, uri: Uri, extension: String): PcmDecoder {
+    /** Opens [uri] for reading from [startFrame] on (WAV skips bytes; FLAC/MP3 seek the extractor). */
+    fun open(context: Context, uri: Uri, extension: String, startFrame: Long = 0): PcmDecoder {
         if (!extension.equals("wav", ignoreCase = true)) {
-            return MediaCodecPcmDecoder(context, uri, if (extension.equals("mp3", ignoreCase = true)) 16 else 24)
+            return MediaCodecPcmDecoder(context, uri, if (extension.equals("mp3", ignoreCase = true)) 16 else 24, startFrame)
         }
         val descriptor: ParcelFileDescriptor =
             context.contentResolver.openFileDescriptor(uri, "r") ?: throw IOException("Cannot open recording")
         return try {
             WavPcmDecoder(BufferedInputStream(FileInputStream(descriptor.fileDescriptor), 1 shl 16)) {
                 runCatching { descriptor.close() }
+            }.apply {
+                try {
+                    skipFrames(startFrame)
+                } catch (error: Throwable) {
+                    close()
+                    throw error
+                }
             }
         } catch (error: Throwable) {
             runCatching { descriptor.close() }
@@ -99,6 +107,14 @@ internal class WavPcmDecoder(
         }
     }
 
+    /** Skips [frames] frames (an lseek on files), so playback can start anywhere. */
+    fun skipFrames(frames: Long) {
+        if (frames <= 0) return
+        val count = minOf(frames * bytesPerSample * channels, remainingBytes)
+        input.skipFully(count)
+        if (remainingBytes != Long.MAX_VALUE) remainingBytes -= count
+    }
+
     override fun read(destination: DoubleArray, maxFrames: Int): Int {
         val frameBytes = bytesPerSample * channels
         val wanted = minOf(maxFrames.toLong() * frameBytes, remainingBytes).toInt() / frameBytes * frameBytes
@@ -159,20 +175,28 @@ internal class WavPcmDecoder(
     }
 }
 
-/** FLAC/MP3 through Android's decoders, asking for float output to keep 24-bit detail. */
-internal class MediaCodecPcmDecoder(context: Context, uri: Uri, override val bitsPerSample: Int) : PcmDecoder {
+/**
+ * FLAC/MP3 through Android's decoders, asking for float output to keep 24-bit detail. A
+ * [startFrame] seeks to the sync frame before it and drops decoded frames up to it by timestamp.
+ */
+internal class MediaCodecPcmDecoder(
+    context: Context,
+    uri: Uri,
+    override val bitsPerSample: Int,
+    private var startFrame: Long = 0
+) : PcmDecoder {
     private val extractor = MediaExtractor()
     override var sampleRate: Int = 0
         private set
     override var channels: Int = 0
         private set
+    private var floatOutput = false
     private val codec: MediaCodec = try {
         startDecoder(context, uri)
     } catch (error: Throwable) {
         runCatching { extractor.release() }
         throw error
     }
-    private var floatOutput = false
     private var inputDone = false
     private var outputDone = false
     private var pending = DoubleArray(0)
@@ -189,12 +213,18 @@ internal class MediaCodecPcmDecoder(context: Context, uri: Uri, override val bit
         val format = extractor.getTrackFormat(track)
         sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
         channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-        // Float keeps 24-bit FLAC detail; decoders that ignore it report 16-bit output instead.
-        format.setInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_FLOAT)
+        if (startFrame > 0) extractor.seekTo(startFrame * 1_000_000 / sampleRate, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+        // Android's FLAC extractor already hands out PCM (audio/raw) in an encoding of its own choosing;
+        // asking that pass-through for float would only relabel 16-bit samples as float.
+        if (format.getString(MediaFormat.KEY_MIME) != MediaFormat.MIMETYPE_AUDIO_RAW) {
+            // Float keeps 24-bit FLAC detail; decoders that ignore it report 16-bit output instead.
+            format.setInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_FLOAT)
+        }
         val decoder = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME) ?: throw IOException("Unknown audio type"))
         try {
             decoder.configure(format, null, null, 0)
             decoder.start()
+            floatOutput = isFloat(decoder.outputFormat)
         } catch (error: Throwable) {
             decoder.release()
             throw error
@@ -233,21 +263,28 @@ internal class MediaCodecPcmDecoder(context: Context, uri: Uri, override val bit
                 val format = codec.outputFormat
                 sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                 channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                floatOutput = format.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
-                    format.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
+                floatOutput = isFloat(format)
             }
             outputIndex >= 0 -> {
                 val buffer = codec.getOutputBuffer(outputIndex)!!.order(ByteOrder.LITTLE_ENDIAN)
                 buffer.position(info.offset)
                 buffer.limit(info.offset + info.size)
                 val samples = if (floatOutput) info.size / 4 else info.size / 2
-                compactPending(samples)
+                // After a seek, drop what lies before the start frame (this buffer's frame comes from its timestamp).
+                var first = 0
+                if (startFrame > 0 && channels > 0) {
+                    val frames = samples / channels
+                    val at = Math.round(info.presentationTimeUs * sampleRate / 1_000_000.0)
+                    first = (startFrame - at).coerceIn(0L, frames.toLong()).toInt() * channels
+                    if (at + frames > startFrame) startFrame = 0
+                }
+                compactPending(samples - first)
                 if (floatOutput) {
                     val floats = buffer.asFloatBuffer()
-                    for (i in 0 until samples) pending[pendingEnd++] = floats.get(i).toDouble()
+                    for (i in first until samples) pending[pendingEnd++] = floats.get(i).toDouble()
                 } else {
                     val shorts = buffer.asShortBuffer()
-                    for (i in 0 until samples) pending[pendingEnd++] = shorts.get(i) / 32768.0
+                    for (i in first until samples) pending[pendingEnd++] = shorts.get(i) / 32768.0
                 }
                 codec.releaseOutputBuffer(outputIndex, false)
                 if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) outputDone = true
@@ -274,5 +311,19 @@ internal class MediaCodecPcmDecoder(context: Context, uri: Uri, override val bit
 
     private companion object {
         const val TIMEOUT_US = 10_000L
+
+        /** Float or 16-bit output; any other PCM would be read as noise, so it is refused. */
+        fun isFloat(format: MediaFormat): Boolean {
+            val encoding = if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                format.getInteger(MediaFormat.KEY_PCM_ENCODING)
+            } else {
+                AudioFormat.ENCODING_PCM_16BIT
+            }
+            return when (encoding) {
+                AudioFormat.ENCODING_PCM_FLOAT -> true
+                AudioFormat.ENCODING_PCM_16BIT -> false
+                else -> throw IOException("Unsupported PCM encoding $encoding")
+            }
+        }
     }
 }

@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.ui.theme.AccentRed
 import com.audiopro.djmrec.ui.theme.TextPrimary
 import com.audiopro.djmrec.ui.theme.TextSecondary
@@ -110,11 +112,11 @@ fun PowerSaveOverlay(
                 color = TextPrimary
             )
             Text(
-                when {
-                    saving -> "Saving..."
-                    recording -> "Recording live"
-                    else -> "Monitoring - not recording"
-                },
+                stringResource(when {
+                    saving -> R.string.power_save_saving
+                    recording -> R.string.power_save_recording
+                    else -> R.string.power_save_monitoring
+                }),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
@@ -128,13 +130,13 @@ fun PowerSaveOverlay(
             OutlinedButton(
                 onClick = onClose,
                 modifier = Modifier.weight(1f).heightIn(min = 56.dp)
-            ) { Text("Close") }
+            ) { Text(stringResource(R.string.action_close)) }
             Button(
                 onClick = onStop,
                 enabled = recording && !saving,
                 modifier = Modifier.weight(1f).heightIn(min = 56.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = AccentRed)
-            ) { Text(if (saving) "Saving" else "Stop recording") }
+            ) { Text(stringResource(if (saving) R.string.recorder_saving else R.string.power_save_stop)) }
         }
     }
 }

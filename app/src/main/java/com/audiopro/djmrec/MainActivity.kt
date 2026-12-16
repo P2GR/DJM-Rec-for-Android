@@ -3,6 +3,7 @@ package com.audiopro.djmrec
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.content.Context
 import android.content.Intent
 import android.view.WindowManager
 import androidx.lifecycle.lifecycleScope
@@ -27,6 +28,10 @@ class MainActivity : ComponentActivity() {
     private val requestPermissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { viewModel.ensureLiveMonitoring() }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

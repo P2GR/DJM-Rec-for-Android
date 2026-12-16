@@ -33,7 +33,7 @@ class MultitrackRowsTest {
         assertTrue(master.isMaster)
         assertEquals("Master", master.title)
         assertEquals("USB 1/2 · Rec Out", master.subtitle)
-        assertFalse(master.armed)
+        assertFalse(master.armed) // raw copy is opt-in
         assertTrue(master.sourceOptions.isEmpty())
         assertEquals("CH1 Post-fader", rows[1].title)
         assertEquals("CH1 Post-fader", rows[1].fileLabel)
@@ -41,6 +41,10 @@ class MultitrackRowsTest {
         assertEquals(PioneerTrackRouting.POST_FADER, rows[1].selectedSource)
         assertTrue(rows[1].armed)
         assertTrue(rows[4].sourceOptions.isNotEmpty())
+
+        val raw = MultitrackRows.build(a9, 10, masterOffset = 0, settings = MultitrackSettings(rawMaster = true))[0]
+        assertTrue(raw.armed)
+        assertEquals("Master (raw)", raw.fileLabel)
     }
 
     @Test

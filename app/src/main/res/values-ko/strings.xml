@@ -1,0 +1,981 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_name">녹음</string>
+    <string name="notification_channel_desc">USB 믹서에서 오디오를 캡처하는 동안 표시되는 상태 알림</string>
+
+
+    <string name="action_pause">일시정지</string>
+    <string name="action_resume">재개</string>
+    <string name="action_stop">중지</string>
+    <string name="action_stop_save">중지 및 저장</string>
+    <string name="action_stop_close">중지 및 닫기</string>
+    <string name="action_done">완료</string>
+    <string name="action_ok">확인</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_close">닫기</string>
+    <string name="action_buy_coffee">커피 한 잔 사주기</string>
+
+
+    <string name="notification_title_recording">%1$s에서 녹음 중</string>
+    <string name="notification_title_paused">녹음 일시정지됨</string>
+    <string name="notification_text_elapsed">경과 시간 %1$s</string>
+
+    <!-- Language picker (Settings and the first onboarding step) -->
+    <string name="language_title">언어</string>
+    <string name="language_system_default">시스템 기본값</string>
+
+    <!-- Recovery after a crash, shown once at the next launch -->
+    <string name="recovery_title">녹음 복구됨</string>
+    <string name="recovery_finished">중단된 녹음의 복구를 마쳤어요.</string>
+    <plurals name="recovery_recovered">
+        <item quantity="other">파일 %1$d개를 복구했어요.</item>
+    </plurals>
+    <plurals name="recovery_removed">
+        <item quantity="other">빈 파일 %1$d개를 삭제했어요.</item>
+    </plurals>
+    <plurals name="recovery_failed">
+        <item quantity="other">파일 %1$d개는 직접 확인해야 해요.</item>
+    </plurals>
+    <string name="recovery_video_part_lost">중단된 동영상 녹화의 마지막 미완성 파트가 손실되었어요. 이전 파트는 Movies/DJMRec에 있어요.</string>
+
+    <!-- Settings -->
+    <string name="settings_update_permission_denied">설치 권한이 허용되지 않았어요.</string>
+    <string name="settings_update_downloading">DJM REC %1$s 다운로드 중...</string>
+    <string name="settings_update_verified">다운로드를 검증했어요. Android 설치 프로그램을 여는 중...</string>
+    <string name="settings_update_installer_failed">Android 설치 프로그램을 열 수 없어요</string>
+    <string name="settings_update_download_failed">업데이트 다운로드에 실패했어요</string>
+    <string name="settings_update_checking">GitHub에서 업데이트 확인 중...</string>
+    <string name="settings_update_available">DJM REC %1$s 버전을 사용할 수 있어요.</string>
+    <string name="settings_update_current">DJM REC가 최신 버전이에요.</string>
+    <string name="settings_update_allow_install">DJM REC의 업데이트 설치를 허용한 다음 여기로 돌아오세요.</string>
+    <string name="settings_capture">캡처</string>
+    <string name="settings_capture_detail">USB를 연결하고 권한을 허용하면 모니터링이 자동으로 시작돼요. 녹음은 ‘녹음’을 눌러야만 시작돼요.</string>
+    <string name="settings_limiter">안전 리미터</string>
+    <string name="settings_limiter_detail">큰 피크를 클리핑하지 않고 -1 dBFS에서 잡아 주므로, 음량이 큰 믹스나 +12 dB 게인에서도 녹음과 라이브 스트림이 깨끗하게 유지돼요.</string>
+    <string name="settings_pre_record">프리레코드 버퍼</string>
+    <string name="settings_pre_record_detail">믹서가 연결되어 있는 동안 마지막 15초를 보관하므로, ‘녹음’을 늦게 눌러도 믹스의 시작 부분이 녹음돼요.</string>
+    <string name="settings_trim_silence">앞부분 무음 자르기</string>
+    <string name="settings_trim_silence_detail">첫 소리가 나는 지점에서 파일을 시작하고 0.5초의 여유를 남겨요. 믹서 오디오가 들어오기 전의 몇 초간의 무음을 없애요. 다음 녹음부터 적용돼요.</string>
+    <string name="settings_confirm_stop">중지 전 확인</string>
+    <string name="settings_confirm_stop_detail">녹음 화면에서 중지하기 전에 확인해요. 알림의 ‘중지 및 저장’은 항상 바로 실행돼요.</string>
+    <string name="settings_diagnostics">진단 및 개인정보</string>
+    <string name="settings_auto_diagnostics">자동 진단</string>
+    <string name="settings_auto_diagnostics_detail">제한된 범위의 믹서 연결 및 녹음 상태 이벤트를 Firebase Analytics로, 치명적이지 않은 오류와 비정상 종료를 Crashlytics로 보내요. 녹음된 오디오나 파일 이름은 보내지 않아요. 정식 빌드에서는 기본으로 켜져 있어요.</string>
+    <string name="settings_display">화면</string>
+    <string name="settings_live_waveform">실시간 파형</string>
+    <string name="settings_live_waveform_detail">CDJ 스타일의 겹친 밴드: 파란색 = 저음, 주황색 = 중음, 흰색 = 고음.</string>
+    <string name="settings_smooth_waveform">부드러운 파형</string>
+    <string name="settings_smooth_waveform_detail">화면 주사율에 맞춰 스크롤해요. 그래픽 작업을 줄이려면 끄세요.</string>
+    <string name="settings_keep_awake">녹음 화면 켜두기</string>
+    <string name="settings_keep_awake_detail">녹음 중에는 항상 기기가 절전 상태로 들어가지 않아요. 이 옵션은 모니터링 중에도 화면을 켜 둬요. 화면이 잠겨도 캡처는 계속돼요.</string>
+    <string name="settings_background">백그라운드 녹음</string>
+    <string name="settings_background_detail">상태 알림을 켜 두세요. 긴 세트를 녹음하려면 Android 설정에서 백그라운드 배터리 사용을 허용하세요. 강제 종료, 재부팅, USB 연결 해제 시에는 캡처가 끝나요.</string>
+    <string name="settings_android_app_settings">Android 앱 설정</string>
+    <string name="settings_updates">앱 업데이트</string>
+    <string name="settings_installed_version">설치된 버전 %1$s (%2$d)</string>
+    <string name="settings_please_wait">잠시 기다려 주세요</string>
+    <string name="settings_check_updates">업데이트 확인</string>
+    <string name="settings_download_install">%1$s 다운로드 및 설치</string>
+    <string name="settings_download_verified_note">Android가 설치 확인을 요청하기 전에 다운로드한 파일을 검증해요.</string>
+    <string name="settings_support">DJM REC 후원하기</string>
+    <string name="settings_support_detail">DJM REC는 DJ를 위해 만든 무료 앱이에요. 세트를 지키는 데 도움이 되었다면 커피 한 잔 사주세요.</string>
+    <string name="settings_auto_stop">무음 후 자동 중지</string>
+    <string name="settings_auto_stop_detail">음악이 끝난 뒤에도 계속 실행 중인 녹음(예: 밤 공연이 끝난 뒤)을 저장하고 중지해요. 라이브 스트림은 계속돼요.</string>
+    <string name="settings_auto_stop_off">끄기</string>
+    <string name="settings_auto_stop_minutes">%1$d분</string>
+    <string name="settings_prolink">Pro DJ Link (실험적 기능)</string>
+    <string name="settings_prolink_detail">CDJ-2000 플레이어에서 재생 중인 트랙을 읽어 자동 트랙 마커와 라이브 스트림의 현재 재생 곡 표시에 사용해요. 이 휴대폰을 이더넷 어댑터나 Wi-Fi로 플레이어 네트워크에 연결하고, 오디오를 위해 믹서는 USB로 연결된 상태로 두세요. 트랙 제목만 읽으며 플레이어를 제어하지 않아요.</string>
+    <string name="settings_prolink_no_network">Wi-Fi 또는 이더넷 네트워크를 찾을 수 없어요.</string>
+    <string name="settings_prolink_refresh">네트워크 새로고침</string>
+    <string name="settings_prolink_mac">어댑터 MAC 주소</string>
+    <string name="settings_prolink_mac_label">어댑터 MAC (선택 사항)</string>
+    <string name="settings_prolink_mac_hint">Android가 MAC을 숨길 때만 필요해요. Wi-Fi 무작위 MAC을 포함해 어댑터의 현재 MAC을 입력하세요.</string>
+    <string name="settings_prolink_connect">Pro DJ Link에 연결</string>
+    <string name="settings_prolink_disconnect">연결 해제</string>
+    <!-- Deck number, track title, then settings_prolink_playing/stopped with an optional on-air state -->
+    <string name="settings_prolink_deck">덱 %1$d: %2$s / %3$s</string>
+    <string name="settings_prolink_no_track">트랙 없음</string>
+    <string name="settings_prolink_playing">재생 중</string>
+    <string name="settings_prolink_stopped">정지됨</string>
+    <string name="settings_prolink_on_air">%1$s, 온에어</string>
+    <string name="settings_prolink_off_air">%1$s, 오프에어</string>
+    <string name="settings_prolink_markers">자동 트랙 마커</string>
+    <string name="settings_prolink_markers_detail">CDJ에서 새 트랙이 재생될 때마다 녹음에 마커를 추가해요.</string>
+    <string name="settings_prolink_on_air_only">온에어 덱만</string>
+    <string name="settings_prolink_on_air_only_detail">헤드폰으로 큐잉 중인 트랙처럼 믹서 채널 페이더가 내려가 있는 덱은 무시해요. 각 CDJ의 플레이어 번호가 믹서 채널과 일치해야 해요.</string>
+    <string name="settings_prolink_banner">라이브 스트림에 현재 재생 곡 표시</string>
+    <string name="settings_prolink_banner_detail">재생 중인 트랙을 스트림 영상을 가로지르는 띠에 표시해요.</string>
+    <string name="settings_prolink_top">위</string>
+    <string name="settings_prolink_bottom">아래</string>
+    <string name="settings_prolink_prefix">트랙 앞에 표시할 텍스트</string>
+    <string name="settings_prolink_show_artist">아티스트 표시</string>
+    <string name="settings_prolink_show_artist_detail">제목만이 아니라 아티스트와 제목을 함께 표시해요.</string>
+    <string name="settings_prolink_light">밝은 배경</string>
+    <string name="settings_prolink_light_detail">밝은 띠에 어두운 글자로 표시해요.</string>
+    <string name="settings_prolink_banner_hidden">재생 중인 덱에 트랙 제목이 있을 때까지 띠는 숨겨져 있어요.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">DJM REC에 오신 걸 환영해요</string>
+    <string name="onboarding_welcome_detail">DJ 믹서에서 USB로 스튜디오 품질의 세트를 바로 녹음하세요. 몇 가지 간단한 단계로 DJM REC에 필요한 권한을 허용해요. 모든 권한은 나중에 Android 설정에서 변경할 수 있어요.</string>
+    <string name="onboarding_microphone_title">마이크 및 오디오 접근</string>
+    <string name="onboarding_microphone_detail">Android에서 USB 오디오 인터페이스의 오디오를 캡처하고 실시간 레벨을 표시하려면 마이크 접근 권한이 필요해요. ‘녹음’을 누르기 전에는 아무것도 녹음되지 않으며, 녹음한 테이크는 기기 밖으로 나가지 않아요.</string>
+    <string name="onboarding_microphone_action">마이크 허용</string>
+    <string name="onboarding_notifications_title">녹음 알림</string>
+    <string name="onboarding_notifications_detail">상태 알림이 있어야 화면이 꺼져 있어도 캡처가 유지되고, 녹음 상태와 ‘중지 및 저장’ 버튼이 표시돼요. 알림이 없으면 Android 13 이상에서는 긴 세트 도중에 녹음이 조용히 멈출 수 있어요.</string>
+    <string name="onboarding_notifications_action">알림 허용</string>
+    <string name="onboarding_notifications_not_needed">이 Android 버전에서는 알림에 런타임 권한이 필요하지 않아요.</string>
+    <string name="onboarding_camera_title">라이브 영상용 카메라</string>
+    <string name="onboarding_camera_detail">선택 사항이에요. 라이브 중에 카메라 화면을 스트리밍할 때만 사용해요. 건너뛰어도 녹음에는 영향이 없어요.</string>
+    <string name="onboarding_camera_action">카메라 허용</string>
+    <string name="onboarding_dnd_title">방해 금지 모드 접근</string>
+    <string name="onboarding_dnd_detail">녹음하는 동안 DJM REC가 휴대폰을 방해 금지 모드로 전환해 알림음이 세트에 섞이지 않게 할 수 있어요. Android에서는 ‘방해 금지 모드 접근’이라는 특별 접근 권한으로만 이를 허용해요.</string>
+    <string name="onboarding_dnd_action">방해 금지 모드 접근 설정 열기</string>
+    <string name="onboarding_background_title">끊김 없는 백그라운드 캡처</string>
+    <string name="onboarding_background_detail">긴 세트는 화면이 꺼진 상태로 녹음돼요. 녹음 도중 Android가 캡처를 절전 상태로 만들지 않도록 백그라운드 사용(배터리 최적화 제외)을 허용하세요.</string>
+    <string name="onboarding_background_action">백그라운드 사용 허용</string>
+    <string name="onboarding_usb_title">USB 믹서 접근</string>
+    <string name="onboarding_usb_detail">DJM REC는 믹서의 USB 인터페이스(로컬 USB 오디오 기기)에서 오디오를 읽어요. 믹서를 연결하면 Android가 USB 접근 요청을 표시해요. ‘허용’을 선택하고 ‘항상 사용’에 체크하면 다음부터 요청이 표시되지 않아요.</string>
+    <string name="onboarding_usb_action">USB 접근 허용</string>
+    <string name="onboarding_back">뒤로</string>
+    <string name="onboarding_skip">나중에 하기</string>
+    <string name="onboarding_start">DJM REC 시작하기</string>
+    <string name="onboarding_continue">계속</string>
+    <string name="onboarding_setup_header">DJM REC 설정</string>
+    <string name="onboarding_step_of">%2$d단계 중 %1$d단계</string>
+    <string name="onboarding_granted">허용됨</string>
+    <string name="onboarding_not_required">필요 없음</string>
+    <string name="onboarding_required">필수 — 계속하려면 허용하거나 건너뛰세요</string>
+    <string name="onboarding_recommended">권장</string>
+    <string name="onboarding_usb_diagram">Pioneer DJM-A9 상단 패널 그림: USB-B 포트는 왼쪽 위에 있어요. 오른쪽 위의 MULTI I/O 포트에는 X 표시가 되어 있으며 녹음에 사용할 수 없어요.</string>
+    <string name="onboarding_usb_connect">USB 케이블을 믹서 왼쪽 위의 USB-B 포트(또는 믹서 뒷면의 USB 포트)에 연결하세요.</string>
+    <string name="onboarding_usb_multi_io">오른쪽 위의 MULTI I/O 포트는 사용하지 마세요. 이 S/PDIF 광 및 동축 포트로는 USB 오디오 믹스가 전달되지 않아요.</string>
+    <string name="onboarding_usb_none">지금 연결된 USB 기기가 없어요. 충전 전용이 아닌 데이터 케이블로 믹서를 연결하세요. 믹서가 인식되면 Android가 USB 접근을 요청해요.</string>
+    <string name="onboarding_usb_allowed">USB 접근 허용됨</string>
+    <string name="onboarding_usb_waiting">USB 접근 대기 중</string>
+    <string name="onboarding_usb_no_input">연결되었지만 오디오 입력이 없어요</string>
+    <string name="onboarding_usb_check">믹서 확인</string>
+    <string name="onboarding_pending_title">아직 허용되지 않음</string>
+    <string name="onboarding_pending_microphone">마이크</string>
+    <string name="onboarding_pending_notifications">알림</string>
+    <string name="onboarding_pending_dnd">방해 금지 모드 접근</string>
+    <string name="onboarding_pending_background">백그라운드 사용</string>
+    <!-- %1$s: the items above joined with " · " -->
+    <string name="onboarding_pending_detail">%1$s. 모든 기능을 사용하려면 나중에 Android 설정에서 허용하세요.</string>
+
+    <!-- Diagnostics status line in Settings -->
+    <string name="diagnostics_status_starting">진단 시작 중</string>
+    <string name="diagnostics_status_unavailable">진단을 사용할 수 없어요. 녹음에는 영향이 없어요</string>
+    <string name="diagnostics_status_off">자동 진단 꺼짐</string>
+    <string name="diagnostics_status_save_failed">진단 설정을 저장할 수 없어요. 다시 시도하세요</string>
+    <string name="diagnostics_status_on">Firebase 원격 분석 켜짐 · 전송하려면 인터넷 연결 필요</string>
+    <string name="diagnostics_status_build_disabled">이 빌드에서는 Firebase 원격 분석이 꺼져 있어요</string>
+
+    <!-- Main navigation -->
+    <string name="main_nav_record">녹음</string>
+    <string name="main_nav_live">라이브</string>
+    <string name="main_nav_recordings">녹음 목록</string>
+    <string name="main_nav_settings">설정</string>
+    <string name="main_nav_support">지원 및 진단</string>
+    <string name="main_more_options">옵션 더보기</string>
+    <string name="main_update_title">DJM REC %1$s 사용 가능</string>
+    <string name="main_update_detail">GitHub에 새 릴리스가 준비되어 있어요. 업데이트 때문에 녹음이 중단되는 일은 없어요.</string>
+    <string name="main_update_view">업데이트 보기</string>
+    <string name="main_update_later">나중에</string>
+
+    <!-- Recorder -->
+    <string name="action_reset_gain">0 dB로 재설정</string>
+    <string name="recorder_setup_title">녹음 설정</string>
+    <string name="recorder_stop_title">이 세트를 저장할까요?</string>
+    <string name="recorder_stop_detail">녹음이 종료돼요. 입력 모니터링은 다음 세트를 위해 대기 상태로 유지돼요.</string>
+    <string name="recorder_keep_recording">계속 녹음</string>
+    <string name="recorder_input_status">입력 상태</string>
+    <string name="recorder_confirmed_on">%1$s에서 녹음이 확인되었어요.</string>
+    <string name="recorder_validation_pending">%1$s: 프로필 구현됨, 실기기 검증 대기 중.</string>
+    <string name="recorder_cable_hint">USB 오디오 데이터 케이블을 사용하세요. 요청이 표시되면 오디오 및 USB 권한을 허용하세요.</string>
+    <string name="recorder_free_space">%1$.1f GB 사용 가능</string>
+    <string name="recorder_connect_mixer">믹서를 연결하세요</string>
+    <string name="recorder_usb_audio_input">USB 오디오 입력</string>
+    <string name="recorder_power_saving">절전 모드</string>
+    <string name="recorder_choose_input">오디오 입력 선택</string>
+    <string name="recorder_status_saving">저장 중</string>
+    <string name="recorder_status_rec">REC</string>
+    <string name="recorder_status_paused">일시정지</string>
+    <string name="recorder_status_arming">준비 중</string>
+    <string name="recorder_status_input_live">입력 신호 있음</string>
+    <string name="recorder_status_no_signal">준비됨 / 신호 없음</string>
+    <string name="recorder_status_standby">스탠바이</string>
+    <string name="recorder_mode_multitrack">멀티트랙</string>
+    <string name="recorder_mode_3band">3밴드</string>
+    <string name="recorder_mode_meters">미터</string>
+    <string name="recorder_finalizing">녹음을 마무리하는 중...</string>
+    <string name="recorder_clipping">클리핑: 믹서 출력을 낮추세요</string>
+    <string name="recorder_limiter">리미터가 피크를 잡는 중(-%1$.0f dB): 믹서 출력이나 게인을 낮추세요</string>
+    <string name="recorder_waiting_audio">오디오를 기다리는 중이에요. 첫 소리 이전의 무음은 파일에서 잘려요.</string>
+    <string name="recorder_connect_hint">믹서를 연결하고 USB 접근을 허용한 뒤 신호를 확인하세요</string>
+    <plurals name="recorder_extra_tracks">
+        <item quantity="other">+%1$d개 트랙</item>
+    </plurals>
+    <string name="recorder_mark_track">트랙 마크</string>
+    <string name="recorder_mark_track_count">트랙 마크 (%1$d)</string>
+    <string name="recorder_saving">저장 중</string>
+    <string name="recorder_save_set">세트 저장</string>
+    <string name="recorder_arming">입력 준비 중</string>
+    <string name="recorder_record_set">세트 녹음</string>
+    <string name="recorder_stopped_title">녹음 중지됨</string>
+    <string name="recorder_saved_title">세트 저장됨</string>
+    <string name="recorder_mp3_copy">MP3 사본: %1$s</string>
+    <!-- %2$s: the folder holding the track files -->
+    <plurals name="recorder_track_files">
+        <item quantity="other">트랙 파일 %1$d개: %2$s</item>
+    </plurals>
+    <string name="recorder_open_sets">세트 열기</string>
+    <string name="recorder_settings_locked">녹음 또는 스트리밍 중에는 캡처 설정이 잠겨요.</string>
+    <string name="recorder_file_format">파일 형식</string>
+    <string name="recorder_mp3_copy_title">MP3 사본도 저장</string>
+    <string name="recorder_mp3_copy_detail">공유하기 좋은 320 kbps 사본이며, %1$s 마스터는 무손실로 유지돼요.</string>
+    <!-- %1$s: signed gain such as +12 -->
+    <string name="recorder_gain">게인: %1$s dB</string>
+    <string name="recorder_gain_description">녹음 게인(데시벨)</string>
+    <string name="recorder_gain_hint">0 dB는 입력 레벨을 그대로 유지해요. 피크는 0 dBFS 아래로 유지하세요.</string>
+    <string name="recorder_advanced">고급 모드</string>
+    <string name="recorder_advanced_single_pair">이 입력에는 스테레오 페어가 하나뿐이라 녹음할 추가 트랙이 없어요.</string>
+    <string name="recorder_advanced_detail">모든 입력 페어를 마스터와 함께 각각 별도 트랙으로 녹음하고, 트랙별 게인과 파형을 제공해요.</string>
+    <string name="recorder_advanced_description">고급 모드: 멀티트랙 녹음</string>
+    <string name="recorder_track_files_note">트랙 파일은 세트 옆 폴더에 무손실로 저장되며(MP3 세트는 트랙을 FLAC으로 녹음), 마스터와 같은 샘플에서 시작하고 끝나요.</string>
+    <string name="recorder_master_pair">마스터 페어</string>
+    <string name="recorder_stereo_pair">스테레오 입력 페어</string>
+    <string name="recorder_pair_auto_advanced">‘자동’은 마스터를 믹서의 마스터 슬롯(다른 기기에서는 USB 1/2)에 배치해요. 나머지 페어는 트랙이 돼요.</string>
+    <string name="recorder_pair_auto_return">자동: USB %1$d/%2$d의 마스터 리턴.</string>
+    <string name="recorder_pair_auto_default">‘자동’은 USB 1/2를 사용해요. 다른 페어를 선택하면 녹음 전에 들어볼 수 있어요.</string>
+    <string name="recorder_pair_auto_pioneer">‘자동’은 소리가 나는 페어로 고정해요. S11은 전용 REC OUT을 사용해요. 선택은 믹서별로 기억돼요.</string>
+
+    <!-- Recording health; mirrors the English text RecordingHealthEvaluator reports to diagnostics -->
+    <string name="health_waiting">녹음 대기 중</string>
+    <string name="health_stream_closed">오디오 스트림이 예기치 않게 닫혔어요</string>
+    <string name="health_writer_failed">저장소 쓰기 실패(코드 %1$d)</string>
+    <string name="health_low_storage">남은 저장 공간이 1분 미만이에요</string>
+    <string name="health_usb_stopped">USB 오디오 패킷이 멈췄어요</string>
+    <string name="health_usb_packet_loss">USB 패킷 손실이 감지되었어요</string>
+    <string name="health_overrun">오디오 버퍼 오버런이 감지되었어요</string>
+    <string name="health_overheating">휴대폰이 과열되었어요: 동영상 프레임 레이트와 비트레이트를 낮췄어요. 휴대폰을 그늘에 두거나 식혀 주세요</string>
+    <string name="health_silence">USB 연결됨. 선택한 채널에 들리는 신호가 없어요</string>
+    <string name="health_recording">녹음 정상</string>
+    <string name="health_signal_ready">USB 신호 준비됨</string>
+    <string name="health_low_battery">배터리 %1$d%%, 충전 중 아님: 전원을 연결하세요</string>
+    <string name="health_saved">Music/DJMRec에 저장됨</string>
+
+    <!-- USB connection notices -->
+    <string name="usb_notice_disconnected">USB 입력 연결이 끊겼어요. 계속하려면 다시 연결하세요.</string>
+    <string name="usb_notice_connect">데이터 케이블로 믹서나 USB 오디오 인터페이스를 연결하세요.</string>
+    <string name="usb_notice_no_capture_input">연결된 USB 기기에 오디오 캡처 입력이 없어요. 저장소나 Link Export 연결이 아닌 PC/Mac 오디오 포트를 사용하세요.</string>
+    <string name="usb_notice_checking">%1$s 확인 중...</string>
+    <string name="usb_notice_checking_unnamed">USB 입력 확인 중...</string>
+    <string name="usb_notice_allow">%1$s에 대한 USB 접근을 허용하세요.</string>
+    <string name="usb_notice_allow_unnamed">입력 기기에 대한 USB 접근을 허용하세요.</string>
+    <string name="usb_notice_denied">USB 접근이 거부되었어요. 다시 시도하려면 ‘오디오 입력’을 열고 기기를 선택하세요.</string>
+    <string name="usb_notice_open_failed">USB 입력을 열 수 없어요. 권한을 확인하고 다시 연결하세요.</string>
+    <string name="usb_notice_no_format">%1$s에서 지원되는 PCM 캡처 형식을 찾을 수 없어요. PC/Mac 오디오 모드를 사용해 보세요. 제조사 전용 형식에는 검증된 드라이버 프로필이 필요해요.</string>
+    <string name="usb_notice_no_format_unnamed">이 기기에서 지원되는 PCM 캡처 형식을 찾을 수 없어요. PC/Mac 오디오 모드를 사용해 보세요. 제조사 전용 형식에는 검증된 드라이버 프로필이 필요해요.</string>
+    <string name="usb_hint_rx3">RX3의 공식 USB 구성에는 녹음 입력이 없어요. MASTER REC로 USB 저장 장치에 녹음하거나, 아날로그 출력을 USB 오디오 인터페이스로 연결하세요.</string>
+    <string name="usb_hint_all_in_one">뒷면의 PC/Mac USB 포트와 데이터 케이블을 사용하세요. ‘자동’은 공식 문서에 나온 마스터 리턴 페어를 선택해요. 녹음 전에 신호를 확인하세요. Android 하드웨어 검증은 아직 진행 중이에요. USB-A 저장 장치와 Link Export는 오디오 입력이 아니에요.</string>
+
+    <!-- Audio input picker -->
+    <string name="input_title">오디오 입력</string>
+    <string name="input_refresh">USB 기기 새로고침</string>
+    <string name="input_locked">녹음, 연결 또는 스트리밍 중에는 입력이 잠겨요.</string>
+    <string name="input_choose">믹서나 오디오 인터페이스를 선택하세요. USB 권한을 요청할 수 있어요.</string>
+    <string name="input_none">감지된 USB 기기가 없어요. 데이터 케이블로 PC/Mac 오디오 포트에 연결하고, 휴대폰에서 필요하면 USB 호스트/OTG를 켜세요.</string>
+    <string name="input_no_audio">제공되는 USB 오디오 입력 없음</string>
+    <string name="input_tap_allow">탭하여 USB 접근 허용</string>
+    <string name="input_tap_inspect">탭하여 오디오 입력 확인</string>
+    <string name="input_generic_hint">본 세트 전에 두 스테레오 미터를 모두 확인하고, 짧은 테스트를 저장해서 들어 보세요. 자동 감지로는 문서화되지 않은 독자 형식을 식별할 수 없어요.</string>
+    <string name="input_profile_confirmed">하드웨어 확인됨</string>
+    <string name="input_profile_pending">드라이버 프로필 · 검증 대기 중</string>
+    <string name="input_profile_all_in_one">%1$s · USB 디스크립터 프로필</string>
+    <string name="input_profile_automatic">자동 USB PCM 프로필</string>
+
+    <!-- Library -->
+    <string name="library_exported">‘%1$s’을(를) 내보냈어요</string>
+    <string name="library_export_failed">사본을 내보낼 수 없어요. 저장 공간을 확인하고 다른 위치를 선택하세요.</string>
+    <string name="library_cue_saved">큐 시트를 저장했어요. ‘%1$s’ 옆에 함께 두세요.</string>
+    <string name="library_cue_failed">큐 시트를 저장할 수 없어요. 다른 위치를 선택하세요.</string>
+    <!-- %2$s: the new folder's name -->
+    <plurals name="library_tracks_exported">
+        <item quantity="other">트랙 %1$d개를 ‘%2$s’(으)로 내보냈어요</item>
+    </plurals>
+    <string name="library_tracks_export_failed">트랙을 내보낼 수 없어요. 저장 공간을 확인하고 다른 폴더를 선택하세요.</string>
+    <string name="library_share_set">세트 공유</string>
+    <string name="library_no_share_app">공유할 수 있는 앱이 없어요</string>
+    <string name="library_load_failed">녹음을 불러올 수 없어요. 저장소 권한을 확인하고 새로고침하세요.</string>
+    <string name="library_title">내 녹음</string>
+    <plurals name="library_count">
+        <item quantity="other">녹음 %1$d개</item>
+    </plurals>
+    <string name="library_refresh">세트 새로고침</string>
+    <string name="library_search">녹음 검색</string>
+    <string name="library_empty">저장한 녹음이 여기에 표시돼요.\n진행 중인 녹음은 표시되지 않아요.</string>
+    <string name="library_no_match">일치하는 녹음이 없어요</string>
+    <plurals name="library_tracks">
+        <item quantity="other">트랙 %1$d개</item>
+    </plurals>
+    <string name="library_actions_for">%1$s 작업</string>
+    <string name="library_play">재생</string>
+    <string name="library_edit">편집: 트림, 페이드, 라우드니스</string>
+    <string name="library_share">공유</string>
+    <string name="library_tracklist">트랙리스트 및 챕터</string>
+    <string name="library_export_copy">사본 내보내기</string>
+    <string name="library_export_tracks">트랙을 폴더로 내보내기</string>
+    <string name="library_rename">이름 변경</string>
+    <string name="library_delete">삭제</string>
+    <string name="library_rename_title">세트 이름 변경</string>
+    <string name="library_name_label">녹음 이름</string>
+    <string name="library_renamed">‘%1$s’(으)로 이름을 변경했어요</string>
+    <string name="library_rename_failed">이 녹음의 이름을 변경할 수 없어요. 다른 이름을 사용해 보세요.</string>
+    <string name="library_save">저장</string>
+    <string name="library_delete_title">이 녹음을 삭제할까요?</string>
+    <plurals name="library_delete_tracks">
+        <item quantity="other">멀티트랙 파일 %1$d개도 함께 삭제돼요.</item>
+    </plurals>
+    <string name="library_delete_undo">삭제 직후에는 실행 취소할 수 있어요. 이전 방식의 파일 기반 녹음은 영구적으로 삭제돼요.</string>
+    <string name="library_moved_to_trash">휴지통으로 이동했어요</string>
+    <string name="library_undo">실행 취소</string>
+    <string name="library_deleted">녹음을 삭제했어요</string>
+    <!-- %1$s: file name, %2$s: the reason, e.g. library_file_busy -->
+    <string name="library_delete_failed">‘%1$s’을(를) 삭제할 수 없어요: %2$s. 이 파일을 사용 중인 다른 앱을 닫고 다시 시도하세요.</string>
+    <string name="library_file_busy">파일이 사용 중이에요</string>
+    <string name="library_keep">유지</string>
+    <string name="library_tracklist_title">트랙리스트</string>
+    <string name="library_no_markers">트랙 마커가 없어요. 녹음 중에 ‘트랙 마크’를 탭하거나, 설정의 Pro DJ Link에서 자동 마커를 켜세요.</string>
+    <string name="library_share_chapters_chooser">YouTube 챕터 공유</string>
+    <string name="library_share_chapters">챕터 공유</string>
+    <string name="library_save_cue">큐 시트 저장</string>
+    <string name="library_error_title">작업을 완료할 수 없어요</string>
+    <string name="library_play_failed">이 녹음을 재생할 수 없어요</string>
+    <string name="library_open_failed">녹음을 열 수 없어요</string>
+    <string name="library_pause_playback">재생 일시정지</string>
+    <string name="library_play_recording">녹음 재생</string>
+    <string name="library_close_player">플레이어 닫기</string>
+
+    <string name="library_error_name_taken">같은 이름의 세트가 이미 있어요</string>
+    <string name="library_error_set_name_taken">다른 세트가 이미 이 이름을 사용하고 있어요</string>
+    <string name="library_error_rename">이 세트의 이름을 변경할 수 없어요</string>
+    <!-- %1$s: the tracks folder's name -->
+    <string name="library_error_tracks_not_moved">세트 이름은 변경했지만 트랙을 옮기지 못했어요. 트랙은 아직 ‘%1$s’에 있어요.</string>
+    <string name="library_error_delete">이 녹음을 삭제할 수 없어요. 이 파일을 사용 중인 다른 앱을 닫고 다시 시도하세요.</string>
+    <string name="library_error_create_folder">그 위치에 폴더를 만들 수 없어요</string>
+    <string name="library_error_create_file">%1$s을(를) 만들 수 없어요</string>
+    <string name="library_error_open_file">%1$s을(를) 열 수 없어요</string>
+    <string name="library_error_write_file">%1$s에 쓸 수 없어요</string>
+    <string name="library_error_same_destination">다른 저장 위치를 선택하세요</string>
+    <string name="library_error_open_recording">녹음을 열 수 없어요</string>
+    <string name="library_error_open_destination">저장 위치를 열 수 없어요</string>
+
+    <!-- Multitrack (advanced mode) -->
+    <string name="multitrack_single_pair">이 입력에는 스테레오 페어가 하나뿐이라 마스터와 함께 녹음할 것이 없어요. 고급 모드에는 2채널보다 많은 믹서나 인터페이스가 필요해요.</string>
+    <string name="multitrack_tracks">트랙</string>
+    <plurals name="multitrack_armed">
+        <item quantity="other">녹음 대기 %1$d개 + 마스터</item>
+    </plurals>
+    <string name="multitrack_starting">입력 시작 중...</string>
+    <!-- %1$s: gain such as +3.0 dB -->
+    <string name="multitrack_master_gain">마스터 게인 %1$s, ‘녹음 설정’에서 변경</string>
+    <string name="multitrack_track_gain">트랙 %1$d 게인 %2$s</string>
+    <string name="multitrack_open_setup">녹음 설정 열기</string>
+    <string name="multitrack_track_settings">트랙 소스 및 게인</string>
+    <string name="multitrack_waveform">트랙 %1$d 파형, %2$s</string>
+    <string name="multitrack_level">트랙 %1$d 레벨, 피크 %2$d dBFS</string>
+    <string name="multitrack_level_clipping">트랙 %1$d 레벨, 피크 %2$d dBFS, 클리핑</string>
+    <string name="multitrack_raw">마스터를 처리하지 않은 RAW 트랙으로도 저장</string>
+    <string name="multitrack_on">켜짐</string>
+    <string name="multitrack_off">꺼짐</string>
+    <string name="multitrack_master_raw">MASTER +RAW</string>
+    <string name="multitrack_master">MASTER</string>
+    <string name="multitrack_record_track">트랙 %1$d 녹음, %2$s</string>
+    <string name="multitrack_armed_state">녹음 대기</string>
+    <string name="multitrack_not_armed">녹음 대기 안 함</string>
+    <string name="multitrack_routing_problem">라우팅 문제</string>
+    <string name="multitrack_change_source">소스 변경</string>
+    <string name="multitrack_selected">선택됨</string>
+    <string name="multitrack_track_title">트랙 %1$d</string>
+    <string name="multitrack_locked">녹음 중에는 트랙 설정이 잠겨요.</string>
+    <string name="multitrack_mixer_source">믹서 소스</string>
+    <string name="multitrack_gain">게인</string>
+    <string name="multitrack_gain_description">트랙 %1$d 게인(데시벨)</string>
+    <string name="multitrack_gain_hint">0 dB에서는 입력 레벨이 정확히 유지돼요. 0 dB를 넘으면 이 트랙 전용 리미터가 피크를 -1 dBFS 아래로 유지하며, 다른 트랙에는 영향을 주지 않아요.</string>
+
+    <!-- Power saving overlay -->
+    <string name="power_save_saving">저장 중...</string>
+    <string name="power_save_recording">녹음 중</string>
+    <string name="power_save_monitoring">모니터링 중 - 녹음하지 않음</string>
+    <string name="power_save_stop">녹음 중지</string>
+
+    <!-- Meters, waveform and capture controls -->
+    <string name="waveform_description">CDJ 3밴드 스타일의 실시간 파형. 파란색 = 저음, 주황색 = 중음, 흰색 = 고음이며, 밴드가 겹치는 부분은 섞여서 표시돼요. 새 오디오는 오른쪽에서 들어와요.</string>
+    <!-- %1$s: channel, L or R -->
+    <string name="meter_description">%1$s 입력, 피크 %2$d dBFS</string>
+    <string name="meter_description_clipping">%1$s 입력, 피크 %2$d dBFS, 클리핑</string>
+    <string name="format_lossless">무손실</string>
+    <string name="channel_pair_auto">자동</string>
+
+    <!-- Support & diagnostics screen -->
+    <string name="diagnostics_intro">버그나 제대로 작동하지 않는 믹서를 발견하셨나요? 보고서를 보내 주시면 더 많은 기기를 지원하는 데 활용할게요.</string>
+    <string name="diagnostics_bug_report">버그 신고</string>
+    <string name="diagnostics_what_went_wrong">어떤 문제가 있었나요?</string>
+    <string name="diagnostics_required">필수 - 한두 문장이면 문제를 재현하는 데 도움이 돼요.</string>
+    <string name="diagnostics_include">예상한 동작과 실제로 일어난 일을 적어 주세요.</string>
+    <string name="diagnostics_report_contents">보고서에는 이 휴대폰과 Android 버전, 연결된 믹서와 USB 디스크립터, 오디오 기기, 앱 설정, 최근 로그가 포함돼요. 녹음된 오디오나 파일 이름은 포함되지 않아요. 보고서를 전달할 수 있도록 보내면 비정상 종료 보고도 켜져요.</string>
+    <string name="diagnostics_send_failed">보고서를 보낼 수 없어요. 인터넷 연결을 확인하고 다시 시도하세요.</string>
+    <string name="diagnostics_send">보고서 보내기</string>
+    <string name="diagnostics_sending">진단 정보를 수집해서 보내는 중...</string>
+    <string name="diagnostics_sent">보고서를 보냈어요 - 감사합니다!</string>
+    <!-- %1$s: the reason, e.g. diagnostics_unknown_error -->
+    <string name="diagnostics_export_failed">사본을 내보낼 수 없어요: %1$s</string>
+    <string name="diagnostics_unknown_error">알 수 없는 오류</string>
+    <string name="diagnostics_export">대신 사본 내보내기</string>
+    <string name="diagnostics_share_log">진단 로그 공유</string>
+
+    <!-- Pro DJ Link status -->
+    <string name="prolink_prefix_default">지금 재생 중</string>
+    <string name="prolink_idle">이 휴대폰을 플레이어 네트워크에 연결하세요. 믹서 USB만으로는 Pro DJ Link가 전달되지 않아요.</string>
+    <!-- %1$s: network name and address -->
+    <string name="prolink_listening">%1$s에서 플레이어를 찾는 중…</string>
+    <string name="prolink_error_mac">어댑터의 현재 유니캐스트 MAC 주소를 입력하세요</string>
+    <string name="prolink_error_subnet">선택한 LAN에 IPv4 브로드캐스트 서브넷이 없어요</string>
+    <string name="prolink_error_lan_lost">선택한 LAN 연결이 끊겼어요. 다시 연결하고 네트워크를 새로고침한 다음 다시 연결하세요.</string>
+    <string name="prolink_error_number_conflict">플레이어 번호가 충돌해요. Link가 중지되었어요. 모든 플레이어가 시작을 마친 뒤 다시 연결하세요.</string>
+    <string name="prolink_error_duplicate_numbers">중복된 플레이어 번호가 감지되었어요. 플레이어 번호를 서로 다르게 설정하고 다시 연결하세요.</string>
+    <string name="prolink_error_no_free_number">플레이어 번호 1–4가 모두 사용 중이에요. 메타데이터를 받으려면 빈 번호가 필요해요.</string>
+    <string name="prolink_error_ports">Pro DJ Link 포트가 사용 중이에요. 다른 Link 앱을 닫고 다시 시도하세요.</string>
+    <string name="prolink_error_failed">Pro DJ Link 연결에 실패했어요</string>
+    <string name="prolink_metadata_waiting">트랙 제목을 기다리는 중</string>
+    <string name="prolink_metadata_media_changed">미디어가 변경되었어요. 메타데이터를 새로고침하는 중</string>
+    <string name="prolink_metadata_unavailable">메타데이터를 사용할 수 없어요. 다시 시도하는 중</string>
+    <string name="prolink_metadata_received">메타데이터 수신됨</string>
+    <string name="prolink_metadata_unsupported">소스가 없거나 지원되지 않는 미디어 유형이에요</string>
+    <plurals name="prolink_mac_hidden">
+        <item quantity="other">기기 %1$d대가 감지되었어요. Android가 어댑터 MAC을 숨기고 있어요: 연결을 해제하고 ‘어댑터 MAC’ 설정에 입력한 다음 다시 연결하세요.</item>
+    </plurals>
+    <string name="prolink_no_slot">%1$s에서 수신 중이에요. 아직 플레이어 슬롯을 확보하지 못했어요.</string>
+    <!-- Player number, then prolink_devices and prolink_deck_states -->
+    <string name="prolink_status">플레이어 %1$d · %2$s · %3$s</string>
+    <plurals name="prolink_devices">
+        <item quantity="other">기기 %1$d대</item>
+    </plurals>
+    <plurals name="prolink_deck_states">
+        <item quantity="other">덱 상태 %1$d개</item>
+    </plurals>
+
+    <!-- Recording notification and saved-set notices -->
+    <string name="notification_saving">세트 저장 중...</string>
+    <string name="notification_recording_video">동영상 녹화 중</string>
+    <!-- %1$s: streaming platform, e.g. YouTube -->
+    <string name="notification_live_on">%1$s에서 라이브 중</string>
+    <string name="notification_device_connected">%1$s 연결됨</string>
+    <!-- %1$s: elapsed time, e.g. 01:02:03 -->
+    <string name="notification_rec_elapsed">REC %1$s</string>
+    <string name="notification_streaming">스트리밍 %1$.1f Mbps</string>
+    <string name="notification_waiting_audio">오디오 대기 중: 앞부분 무음은 잘려요</string>
+    <string name="notification_signal">신호 있음</string>
+    <string name="notification_waiting_signal">믹서 신호 대기 중</string>
+    <string name="notification_stop_live">라이브 중지</string>
+    <string name="health_marker_failed">트랙 마커를 저장할 수 없어요. 오디오는 계속 녹음 중이에요.</string>
+    <plurals name="recording_notice_silence_stop">
+        <item quantity="other">%1$d분 동안 무음이 이어져 자동으로 중지했어요. 편집기에서 끝부분의 무음을 트림하세요.</item>
+    </plurals>
+    <!-- %1$s: track numbers, e.g. 2, 3 -->
+    <plurals name="recording_notice_tracks_failed">
+        <item quantity="other">트랙 %1$s이(가) 저장소 오류로 일찍 중지되었어요. 마스터와 다른 트랙은 온전해요.</item>
+    </plurals>
+    <!-- %1$s: why the recording stopped -->
+    <string name="recording_notice_livestream_running">%1$s 라이브 스트림은 계속 진행 중이에요.</string>
+
+    <string name="settings_update_check_failed">업데이트를 확인할 수 없어요</string>
+
+    <string name="action_back">뒤로</string>
+    <string name="action_continue">계속</string>
+    <string name="action_share">공유</string>
+
+    <!-- Livestream screen -->
+    <string name="live_platform_custom">사용자 지정</string>
+    <string name="live_platform_local">휴대폰에만 저장(동영상 녹화)</string>
+    <string name="live_mode_artwork">사용자 지정 아트워크</string>
+    <string name="live_mode_rear">후면 카메라</string>
+    <string name="live_mode_front">전면 카메라</string>
+    <string name="live_privacy_private">비공개</string>
+    <string name="live_privacy_unlisted">일부 공개</string>
+    <string name="live_privacy_public">공개</string>
+    <string name="live_quality_custom">사용자 지정</string>
+    <!-- %1$d: picture height, as in 1080p; %2$d: video bitrate in Mbps -->
+    <string name="live_quality_custom_detail">사용자 지정 · %1$dp · %2$d Mbps</string>
+    <string name="live_status_idle">대기</string>
+    <string name="live_status_preparing">준비 중</string>
+    <string name="live_status_connecting">연결 중</string>
+    <string name="live_status_reconnecting">재연결 중</string>
+    <string name="live_status_live">라이브</string>
+    <string name="live_status_error">오류</string>
+    <string name="live_orientation_portrait">세로 (9:16)</string>
+    <string name="live_orientation_portrait_centred">세로, 16:9 화면 가운데 배치</string>
+    <string name="live_orientation_landscape">가로 (16:9)</string>
+    <!-- Default YouTube broadcast title; %1$s: today's date -->
+    <string name="live_youtube_title_default">DJ 세트 %1$s</string>
+    <string name="live_error_no_browser">사용할 수 있는 브라우저가 없어요</string>
+    <string name="live_share_text">제 DJ 세트를 라이브로 시청하세요: %1$s</string>
+    <string name="live_share_broadcast">방송 공유</string>
+    <string name="live_error_no_share_app">공유할 수 있는 앱이 없어요</string>
+    <string name="live_google_no_token">Google에서 액세스 토큰을 반환하지 않았어요</string>
+    <string name="live_youtube_auth_unavailable">YouTube 인증을 사용할 수 없어요</string>
+    <string name="live_google_signin_failed">Google 로그인을 열 수 없어요. 다시 시도하세요.</string>
+    <string name="live_google_auth_failed">Google 인증에 실패했어요</string>
+    <string name="live_camera_denied">카메라 권한이 거부되었어요. ‘사용자 지정 아트워크’를 선택하거나 카메라를 허용하세요.</string>
+    <string name="live_active_local">카메라 영상과 믹서 오디오를 Movies/DJMRec에 저장하고 있어요.</string>
+    <string name="live_active_camera">카메라와 믹서 오디오를 시청자에게 스트리밍하고 있어요.</string>
+    <string name="live_active_artwork">아트워크와 믹서 오디오를 스트리밍하고 있어요. 로컬 녹음도 계속할 수 있어요.</string>
+    <string name="live_overheating">휴대폰이 과열되었어요: 식을 때까지 프레임 레이트와 동영상 비트레이트를 낮춰요.</string>
+    <string name="live_stop_saving_video">동영상 저장 중지</string>
+    <string name="live_return_to_camera">카메라로 돌아가기</string>
+    <!-- %1$s: viewer count, such as 1.2K -->
+    <string name="live_watching_now">%1$s명 시청 중</string>
+    <string name="live_open_studio">YouTube Studio 열기</string>
+    <string name="live_broadcast_still_open">YouTube 방송이 아직 열려 있어요</string>
+    <string name="live_resume_broadcast">방송 재개</string>
+    <string name="live_end_broadcast">방송 종료</string>
+    <string name="live_share_title">세트 공유</string>
+    <string name="live_intro">송출 대상과 화면을 선택한 뒤 라이브를 시작하세요. USB 믹서는 자동으로 준비돼요.</string>
+    <string name="live_step_connect">연결</string>
+    <string name="live_step_picture">화면</string>
+    <string name="live_step_go_live">라이브 시작</string>
+    <!-- %1$d: step number; %2$s: step name -->
+    <string name="live_step">%1$d %2$s</string>
+    <string name="live_where">어디로 스트리밍하나요?</string>
+    <string name="live_youtube_ready">YouTube 송출 대상 준비됨</string>
+    <string name="live_open_broadcast">방송 열기</string>
+    <string name="live_broadcast_title">방송 제목</string>
+    <string name="live_required">필수</string>
+    <string name="live_title_hint">YouTube에서 시청자에게 표시돼요.</string>
+    <string name="live_mixcloud_hint">Mixcloud를 열어 로그인한 다음 스트림 키를 여기에 복사하세요. Mixcloud Pro가 필요해요.</string>
+    <string name="live_open_mixcloud">Mixcloud 설정 열기</string>
+    <string name="live_mixcloud_key">Mixcloud 스트림 키</string>
+    <string name="live_custom_hint">스트리밍 서비스에서 서버와 스트림 키를 복사하세요.</string>
+    <string name="live_server_label">RTMP, RTMPS 또는 SRT 서버</string>
+    <string name="live_stream_key">스트림 키</string>
+    <string name="live_also_stream">추가 송출 대상(선택 사항)</string>
+    <string name="live_extra_hint">각 주소를 키와 함께 붙여 넣으세요(예: rtmp://live.twitch.tv/app/YOUR-KEY). 대상마다 전체 스트림을 다시 업로드하므로 먼저 업로드 속도를 확인하세요.</string>
+    <string name="live_extra_destination">추가 송출 대상 %1$d</string>
+    <string name="live_connecting_google">Google에 연결 중...</string>
+    <string name="live_which_camera">어떤 카메라를 사용할까요?</string>
+    <string name="live_what_viewers_see">시청자에게 무엇을 보여줄까요?</string>
+    <string name="live_artwork_power">정지 아트워크는 카메라보다 전력을 적게 사용해요.</string>
+    <string name="live_orientation">스트림 방향: %1$s</string>
+    <string name="live_orientation_hint">라이브를 시작할 때 휴대폰을 든 방향에 맞춰요. 스트림은 이 형태를 유지하고, 화면의 컨트롤은 휴대폰에 따라 회전해요.</string>
+    <string name="live_mixcloud_pillarbox">Mixcloud 플레이어는 16:9만 지원하므로, 세로 카메라 영상은 양옆에 검은 띠가 있는 상태로 가운데에 배치돼요. 화면을 꽉 채우려면 휴대폰을 가로로 돌리세요.</string>
+    <string name="live_video_quality">동영상 화질</string>
+    <string name="live_stream_quality">스트림 화질</string>
+    <string name="live_resolution">해상도</string>
+    <string name="live_bitrate">비트레이트: %1$d Mbps</string>
+    <string name="live_mixcloud_cap">Mixcloud에는 버퍼링 방지를 위해 권장되는 3.5 Mbps보다 낮은 최대 %1$d Mbps의 동영상과 320 kbps 오디오를 보내요.</string>
+    <string name="live_bandwidth_hint">해상도와 비트레이트가 높을수록 빠른 업로드 연결이 필요해요. 시청자 화면이 끊기거나 스트림이 끊어지면 720p를 선택하거나 비트레이트를 낮추세요.</string>
+    <string name="live_private_overlay">미터, 타이머, 컨트롤은 내 휴대폰에만 표시돼요. 시청자에게는 카메라 영상이나 아트워크만 보여요.</string>
+    <string name="live_ready_record">녹화할 준비가 되었나요?</string>
+    <string name="live_ready_audience">시청자를 만날 준비가 되었나요?</string>
+    <!-- %1$s: quality, such as 1080p · 8 Mbps; %2$d: Mbps actually sent; %3$s: platform -->
+    <string name="live_quality_capped">%1$s(%3$s에서는 %2$d Mbps)</string>
+    <string name="live_no_mixer">선택된 믹서 없음</string>
+    <string name="live_connect_mixer">라이브를 시작하기 전에 USB 믹서를 연결하세요.</string>
+    <string name="live_monitoring_auto">라이브를 시작하면 믹서 모니터링이 자동으로 시작돼요.</string>
+    <string name="live_also_record">세트도 녹음</string>
+    <string name="live_also_record_stream">스트리밍하는 동안 무손실 오디오(선택한 형식)를 저장해요. 스트림은 압축되고 플랫폼에서 DJ 세트를 음소거할 수도 있으므로, 이 파일이 안전한 사본이 돼요.</string>
+    <string name="live_also_record_film">촬영하는 동안 무손실 오디오(선택한 형식)를 저장해요. 스트림은 압축되고 플랫폼에서 DJ 세트를 음소거할 수도 있으므로, 이 파일이 안전한 사본이 돼요.</string>
+    <string name="live_save_video">동영상을 휴대폰에 저장</string>
+    <string name="live_save_video_detail">카메라 영상과 320 kbps 믹서 오디오를 MP4로 Movies/DJMRec에 저장해요. 스트림 비트레이트를 낮춰야 할 때도 최고 화질로 저장돼요.</string>
+    <string name="live_video_per_hour">동영상 1시간당 약 %1$.1f GB예요.</string>
+    <string name="live_video_room">동영상 1시간당 약 %1$.1f GB예요. 이 휴대폰에 %2$d시간 %3$d분 분량의 공간이 있어요.</string>
+    <string name="live_check_meters">시작하기 전에 음악을 재생하고 두 미터를 모두 확인하세요. 휴대폰 마이크는 사용하지 않아요.</string>
+    <string name="live_experimental">라이브 스트리밍은 아직 실험적 기능이에요. 연결 후 서비스의 미리보기를 확인하세요.</string>
+    <string name="live_stop_video">동영상 중지</string>
+    <string name="live_end_stream">스트림 종료</string>
+    <string name="live_connect_youtube">YouTube 연결</string>
+    <string name="live_review_recording">녹화 확인</string>
+    <string name="live_review_stream">스트림 확인</string>
+    <string name="live_start_video">동영상 녹화 시작</string>
+    <string name="live_go_live_on">%1$s에서 라이브 시작</string>
+    <string name="live_stop_video_title">동영상 녹화를 중지할까요?</string>
+    <string name="live_end_title">라이브 스트림을 종료할까요?</string>
+    <string name="live_stop_video_text">동영상은 Movies/DJMRec에 저장돼요. 오디오 녹음은 계속돼요.</string>
+    <string name="live_end_text">시청자의 연결이 끊어져요. 로컬 녹음은 계속돼요.</string>
+    <string name="live_keep_recording">계속 녹화</string>
+    <string name="live_keep_streaming">계속 스트리밍</string>
+    <string name="live_artwork_description">선택한 라이브 스트림 아트워크</string>
+    <string name="live_artwork_unavailable">아트워크를 사용할 수 없어요. 다른 이미지를 선택하세요.</string>
+    <string name="live_artwork_change">변경</string>
+    <string name="live_artwork_remove">삭제</string>
+    <string name="live_artwork_hint">믹서 오디오 뒤에 표시할 이미지를 선택하세요. 기본 아트워크는 사용하지 않아요.</string>
+    <string name="live_choose_artwork">아트워크 선택</string>
+    <string name="live_hide_key">스트림 키 숨기기</string>
+    <string name="live_show_key">스트림 키 표시</string>
+    <string name="live_wait_usb">믹서를 연결하고 USB 신호를 기다리세요</string>
+    <string name="live_recording_video">동영상 녹화 중</string>
+    <string name="live_mixer_waiting">믹서 오디오: PCM 대기 중</string>
+    <string name="live_mixer_level">믹서 오디오: %1$.1f dBFS</string>
+    <string name="live_upload">업로드 %1$.2f Mbps</string>
+    <string name="live_camera_open">카메라 열림 | %1$d프레임 캡처됨</string>
+    <string name="live_camera_opening">카메라 여는 중 | %1$d프레임 캡처됨</string>
+    <string name="live_dropped">드롭 오디오 %1$d | 동영상 %2$d</string>
+
+    <!-- Livestream status and errors. The code builds these in English for diagnostics and the screen
+         finds the translation by this English text (MessageTranslator), so English here must match the
+         code word for word. Translate them like any other string. -->
+    <string name="live_msg_ready">스트리밍 준비 완료</string>
+    <string name="live_msg_no_destination">휴대폰 전용 녹화에는 스트림 송출 대상이 없어요</string>
+    <string name="live_msg_key_spaces">스트림 키에는 공백을 넣을 수 없어요</string>
+    <string name="live_msg_key_required">스트림 키가 필요해요</string>
+    <string name="live_msg_extra_max">추가 송출 대상: 최대 %1$d개</string>
+    <!-- %1$d: which extra destination; %2$s: what is wrong with it -->
+    <string name="live_msg_extra">추가 송출 대상 %1$d: %2$s</string>
+    <string name="live_msg_extra_spaces">공백을 제거하세요</string>
+    <string name="live_msg_extra_key">스트림 키를 추가하세요(예: rtmp://live.twitch.tv/app/YOUR-KEY)</string>
+    <string name="live_msg_url_scheme">서버 URL은 rtmp://, rtmps:// 또는 srt://로 시작해야 해요</string>
+    <string name="live_msg_url_invalid">올바른 서버 URL을 입력하세요</string>
+    <string name="live_msg_srt_port">SRT에는 포트가 필요해요(예: srt://example.com:9000)</string>
+    <string name="live_msg_extra_reconnecting">%1$d초 후 재연결</string>
+    <string name="live_msg_extra_stopped">중지됨(%1$s)</string>
+    <string name="live_msg_extra_key_refused">스트림 키가 거부됨</string>
+    <string name="live_msg_video_stopped">동영상 녹화 중지됨: %1$s</string>
+    <string name="live_msg_invalid_settings">스트리밍 설정이 잘못되었어요</string>
+    <string name="live_msg_choose_camera">동영상을 녹화하려면 후면 또는 전면 카메라를 선택하세요</string>
+    <string name="live_msg_preparing">AAC 및 H.264 인코더 준비 중</string>
+    <string name="live_msg_setup_failed">라이브 스트림 설정에 실패했어요(%1$s). 카메라 접근 권한을 확인하고 다시 시도하세요.</string>
+    <string name="live_msg_choose_artwork">라이브를 시작하기 전에 사용자 지정 아트워크를 선택하세요</string>
+    <string name="live_msg_unsupported_rate">믹서가 지원되지 않는 샘플레이트 %1$d Hz를 보고했어요. 믹서를 다시 연결해 클록을 다시 감지하세요.</string>
+    <string name="live_msg_no_storage">동영상용 저장 공간이 부족해요. %1$d GB 이상 확보한 뒤 다시 시도하세요.</string>
+    <!-- %1$s: AAC or H.264; %2$s: technical detail -->
+    <string name="live_msg_encoder_failed">%1$s 인코더 오류: %2$s</string>
+    <string name="live_msg_aac_failed">%1$d Hz 스테레오 AAC 오디오 준비에 실패했어요. 기기의 인코더 지원 여부를 확인하세요.</string>
+    <string name="live_msg_artwork_failed">아트워크/H.264 준비에 실패했어요. 읽을 수 있는 이미지를 선택하세요.</string>
+    <string name="live_msg_camera_prep_failed">카메라/H.264 준비에 실패했어요. 다른 카메라 앱을 닫고 카메라 권한을 확인하세요.</string>
+    <string name="live_msg_preparation_failed">라이브 스트림 준비에 실패했어요</string>
+    <string name="live_msg_video_start_failed">동영상 녹화를 시작할 수 없어요. 저장 공간과 카메라 접근 권한을 확인하세요.</string>
+    <string name="live_msg_recording_video">Movies/DJMRec에 동영상 녹화 중</string>
+    <string name="live_msg_connecting">%1$s에 보안 연결 중</string>
+    <string name="live_msg_no_video_storage">동영상을 저장할 공간이 부족해요</string>
+    <string name="live_msg_start_failed">카메라, 인코더 또는 RTMP 연결을 시작할 수 없어요</string>
+    <string name="live_msg_video_not_started">동영상 녹화를 시작할 수 없어요</string>
+    <string name="live_msg_storage_full">저장 공간이 거의 가득 찼어요: 오디오 녹음을 마칠 수 있도록 동영상을 중지했어요.</string>
+    <string name="live_msg_storage_left">저장 공간: 동영상 약 %1$d분 남음</string>
+    <string name="live_msg_validating">RTMP 연결됨. 인코딩된 미디어 확인 중</string>
+    <string name="live_msg_reconnecting">연결이 끊겼어요. %1$d초 후 다시 연결해요...</string>
+    <string name="live_msg_connection_failed">스트림 연결 실패: %1$s</string>
+    <string name="live_msg_streaming">인코딩된 오디오와 동영상을 스트리밍 중</string>
+    <string name="live_msg_waiting_pcm">RTMP 연결됨. 믹서 PCM 대기 중</string>
+    <string name="live_msg_waiting_aac">믹서 PCM 수신됨. AAC 패킷 대기 중</string>
+    <string name="live_msg_waiting_camera">AAC 준비됨. 카메라 대기 중</string>
+    <string name="live_msg_waiting_h264">AAC 준비됨. H.264 패킷 대기 중</string>
+    <string name="live_msg_disconnected">라이브 스트림 연결이 끊겼어요</string>
+    <string name="live_msg_key_rejected">%1$s에서 스트림 키를 거부했어요</string>
+    <string name="live_msg_camera_failed">카메라 오류: %1$s</string>
+    <string name="live_msg_camera_disconnected">카메라 연결이 끊겼어요</string>
+    <string name="live_msg_no_pcm">믹서 PCM이 라이브 스트림 인코더에 도달하지 않았어요</string>
+    <string name="live_msg_no_aac">AAC 인코더가 스트림 패킷을 생성하지 않았어요</string>
+    <string name="live_msg_camera_closed">카메라가 열리지 않았어요</string>
+    <string name="live_msg_no_h264">H.264 인코더가 스트림 패킷을 생성하지 않았어요</string>
+    <string name="live_msg_validation_timeout">라이브 스트림 미디어 확인 시간이 초과되었어요</string>
+    <string name="live_msg_pcm_stalled">라이브 스트림 중 믹서 PCM이 멈췄어요</string>
+    <string name="live_msg_aac_stalled">라이브 스트림 중 송출 AAC 오디오가 멈췄어요</string>
+    <string name="live_msg_h264_stalled">라이브 스트림 중 송출 H.264 동영상이 멈췄어요</string>
+    <string name="live_msg_artwork_unreadable">선택한 아트워크를 열 수 없어요</string>
+    <string name="live_msg_artwork_render">휴대폰에서 라이브 스트림 아트워크를 렌더링할 수 없어요</string>
+    <string name="live_msg_audio_unavailable">DJM 오디오 스트림을 사용할 수 없어요</string>
+    <string name="live_msg_pcm_stopped">믹서 PCM이 더 이상 라이브 스트림 인코더에 도달하지 않아요</string>
+    <string name="live_msg_pcm_failed">믹서 PCM 전달 실패: %1$s</string>
+    <string name="live_msg_segment_create">동영상 세그먼트 %1$d을(를) 만들 수 없어요</string>
+    <string name="live_msg_segment_muxer">세그먼트 %1$d의 MP4 멀티플렉서를 열 수 없어요</string>
+    <string name="live_msg_segment_start">MP4 세그먼트 %1$d을(를) 시작할 수 없어요</string>
+    <string name="live_msg_segment_write">MP4 세그먼트 %1$d에 쓸 수 없어요</string>
+    <string name="live_msg_arming">USB 믹서 준비 중</string>
+    <string name="live_msg_connect_mixer">라이브를 시작하기 전에 USB 믹서를 연결하세요</string>
+    <string name="live_msg_mixer_not_ready">USB 믹서가 준비되지 않았어요. 다시 연결하고 다시 시도하세요.</string>
+    <string name="live_msg_starting">%1$s 인코더 시작 중</string>
+    <string name="live_msg_wait_signal">라이브를 시작하기 전에 믹서를 연결하고 신호를 기다리세요</string>
+    <string name="live_msg_camera_permission">카메라 스트리밍에는 카메라 권한이 필요해요</string>
+    <string name="live_msg_camera_blocked">Android가 카메라 스트리밍을 차단했어요. 앱을 열어 둔 채로 다시 시도하세요.</string>
+    <string name="live_msg_mixer_stopped">믹서 오디오 중지됨: %1$s</string>
+
+    <!-- YouTube broadcast status, shown translated like the livestream messages above -->
+    <string name="youtube_kept_ready">방송은 준비된 상태로 유지돼요. 입력/카메라 문제를 해결하고 다시 시도하세요.</string>
+    <!-- %1$s: why the stream dropped -->
+    <string name="youtube_dropped">스트림이 끊겼어요: %1$s. 방송은 열려 있으므로 시청자는 같은 링크를 계속 사용할 수 있어요. 재개해서 계속하거나 방송을 종료하세요.</string>
+    <string name="youtube_creating">YouTube 방송 만드는 중</string>
+    <string name="youtube_planned">방송이 예약되었어요. 스트리밍을 시작하면 라이브가 시작돼요.</string>
+    <string name="youtube_ready">YouTube 방송 준비됨</string>
+    <string name="youtube_setup_failed">YouTube 설정에 실패했어요</string>
+    <string name="youtube_connecting">YouTube에 RTMP 피드 연결 중</string>
+    <string name="youtube_rtmp_timeout">YouTube RTMP 연결 시간이 초과되었어요</string>
+    <string name="youtube_starting">YouTube에서 RTMP를 감지했어요. 방송 시작 중...</string>
+    <string name="youtube_live">방송이 시작되었어요. 지금 공유할 수 있어요</string>
+    <string name="youtube_start_failed">YouTube에서 방송을 시작할 수 없어요</string>
+    <string name="youtube_finishing">YouTube 방송 종료 중...</string>
+    <string name="youtube_finished">YouTube 방송이 종료되었어요</string>
+    <string name="youtube_removed">사용하지 않은 예약 방송을 삭제했어요</string>
+    <string name="youtube_finalize_failed">YouTube 방송을 마무리할 수 없어요</string>
+    <string name="youtube_title_required">YouTube 제목이 필요해요</string>
+    <string name="youtube_ingest_timeout">YouTube가 90초 안에 RTMP 피드를 감지하지 못했어요</string>
+    <string name="youtube_live_timeout">YouTube 방송이 60초 안에 시작되지 않았어요</string>
+    <string name="youtube_stream_gone">YouTube 스트림이 더 이상 존재하지 않아요</string>
+    <string name="youtube_broadcast_gone">YouTube 방송이 더 이상 존재하지 않아요</string>
+    <string name="youtube_feed_rejected">YouTube가 수신한 RTMP 피드를 거부했어요</string>
+    <!-- %1$s: YouTube's own description of the problem -->
+    <string name="youtube_feed_rejected_details">YouTube가 수신한 RTMP 피드를 거부했어요: %1$s</string>
+
+    <!-- Camera console -->
+    <string name="camera_exit">나가기</string>
+    <string name="camera_rec_phone">REC · 휴대폰</string>
+    <string name="camera_live_on">라이브 · %1$s</string>
+    <string name="camera_watching">시청 중</string>
+    <string name="camera_share_link">시청 링크 공유</string>
+    <string name="camera_hide_controls">컨트롤 숨기기</string>
+    <string name="camera_show_controls">컨트롤 표시</string>
+    <string name="camera_overheating">과열: 휴대폰이 식을 때까지 15 fps와 낮은 비트레이트 사용</string>
+    <string name="camera_reconnecting">재연결 중 — 네트워크를 확인하세요</string>
+    <string name="camera_waiting_audio">송출 오디오 대기 중</string>
+    <string name="camera_audio_sent">AAC 오디오 전송 중 · 피크 %1$d dBFS</string>
+    <string name="camera_rec_time">REC %1$s</string>
+    <string name="camera_paused_time">녹음 일시정지 · %1$s</string>
+    <string name="camera_video_only">동영상만 · 오디오 녹음 꺼짐</string>
+    <string name="camera_streaming_only">스트리밍만 · 로컬 녹음 꺼짐</string>
+    <!-- %1$s: gain with its sign, such as +3 -->
+    <string name="camera_gain">게인 %1$s dB</string>
+    <string name="camera_saving_video">동영상 저장 중</string>
+    <string name="camera_rec">REC</string>
+    <string name="camera_switch">카메라 전환</string>
+    <string name="camera_stream_controls">스트림 컨트롤</string>
+    <string name="camera_preview">카메라 미리보기</string>
+    <string name="camera_broadcast">방송</string>
+    <string name="camera_live_now">지금 라이브 중</string>
+    <string name="camera_open_watch">시청 페이지 열기</string>
+    <string name="camera_section">카메라</string>
+    <string name="camera_lock_hint">클럽 조명과 스트로브 때문에 자동 노출, 초점, 화이트 밸런스가 계속 흔들려요. 카메라를 부스에 맞춘 다음 이 설정들을 잠그세요. 카메라를 전환하면 잠금이 해제돼요.</string>
+    <string name="camera_lock_exposure">노출 잠금</string>
+    <string name="camera_lock_focus">초점 잠금</string>
+    <string name="camera_lock_white_balance">화이트 밸런스 잠금</string>
+    <string name="camera_overlay_hint">미터, 타이머, 가이드는 내 화면에만 표시돼요.</string>
+    <string name="camera_grid">구도 격자</string>
+    <string name="camera_keep_awake">화면 켜두기</string>
+    <string name="camera_mixer_gain">믹서 게인: %1$s dB</string>
+    <string name="camera_gain_hint">게인을 바꾸면 시청자에게 보내는 오디오가 바뀌어요. 클리핑에 주의하세요.</string>
+    <string name="camera_gain_locked">세트를 녹음하거나 저장하는 동안에는 게인이 잠겨요.</string>
+
+    <!-- Set editor -->
+    <string name="editor_keep_level">레벨 유지</string>
+    <string name="editor_hint_off">녹음된 레벨이 그대로 유지돼요.</string>
+    <string name="editor_hint_streaming">YouTube, Spotify, SoundCloud, Mixcloud 재생 레벨에 맞춰요.</string>
+    <string name="editor_hint_podcast">조금 더 조용하고 헤드룸이 넉넉해요. Apple Music에 적합해요.</string>
+    <string name="editor_hint_loud">클럽 스타일의 큰 음량 마스터예요. 리미터가 피크를 -1 dBFS로 잡아요.</string>
+    <string name="editor_close">편집기 닫기</string>
+    <string name="editor_title">세트 편집</string>
+    <string name="editor_reading">세트 읽는 중</string>
+    <string name="editor_reading_hint">라우드니스를 측정하고 파형을 그리는 중이에요. 긴 세트는 1분 정도 걸려요.</string>
+    <string name="editor_trim">트림</string>
+    <string name="editor_trim_range">남길 부분의 시작과 끝</string>
+    <string name="editor_start">시작</string>
+    <string name="editor_length">길이</string>
+    <string name="editor_end">끝</string>
+    <string name="editor_listen_start">시작 부분 듣기</string>
+    <string name="editor_listen_end">끝 부분 듣기</string>
+    <string name="editor_preview_hint">듣기는 여기서 듣는 그대로 트랙을 재생해요. 페이드와 레벨은 내보낼 때 더해져요.</string>
+    <string name="editor_fades">페이드</string>
+    <string name="editor_fade_in">페이드 인</string>
+    <string name="editor_fade_out">페이드 아웃</string>
+    <!-- %1$s: Fade in or Fade out -->
+    <string name="editor_length_description">%1$s 길이</string>
+    <string name="editor_off">끄기</string>
+    <string name="editor_loudness">라우드니스</string>
+    <string name="editor_selection">선택 구간: %1$.1f LUFS · 피크 %2$.1f dBFS</string>
+    <string name="editor_silent">선택 구간이 무음이에요</string>
+    <string name="editor_level_change">레벨 변경: %1$+.1f dB</string>
+    <string name="editor_save_as">저장 형식</string>
+    <string name="editor_sample_rate">샘플레이트</string>
+    <!-- %1$s: sample rate, such as 96 kHz -->
+    <string name="editor_original_rate">원본(%1$s)</string>
+    <string name="editor_bit_depth">비트 심도</string>
+    <string name="editor_cdj_hint">44.1 kHz / 16-bit WAV는 모든 CDJ와 XDJ에서 재생되고 rekordbox로 바로 가져올 수 있어요.</string>
+    <!-- %1$s: file name of the edit -->
+    <string name="editor_saved_in">Music/DJMRec의 %1$s. 원본은 그대로 유지돼요.</string>
+    <plurals name="editor_also_trim">
+        <item quantity="other">트랙 %1$d개도 트림</item>
+    </plurals>
+    <string name="editor_tracks_hint">트랙에도 같은 트림과 페이드가 적용돼요. 무손실 상태로 레벨, 샘플레이트, 비트 심도를 그대로 유지하며 편집본 옆의 트랙 폴더에 저장돼요.</string>
+    <string name="editor_exporting">내보내는 중 %1$d%%</string>
+    <string name="editor_cancel_export">내보내기 취소</string>
+    <string name="editor_saved">%1$s 저장됨</string>
+    <string name="editor_share_title">편집한 세트 공유</string>
+    <string name="editor_another">다른 버전 만들기</string>
+    <!-- %1$s: MP3, WAV or FLAC -->
+    <string name="editor_export">%1$s 형식으로 내보내기</string>
+    <string name="editor_waveform">세트 전체 파형</string>
+    <!-- Editor errors, kept in English by the editor and shown translated -->
+    <string name="editor_read_failed">이 세트를 읽을 수 없어요: %1$s</string>
+    <string name="editor_unsupported_file">지원되지 않는 파일</string>
+    <string name="editor_export_failed">내보내기 실패: %1$s</string>
+    <string name="error_write">쓰기 오류</string>
+    <string name="editor_no_audio">파일에 오디오가 없음</string>
+    <!-- %1$s: edited file name; %2$s: track name; %3$s: what went wrong -->
+    <string name="editor_track_failed">%1$s은(는) 저장했지만 트랙 %2$s에서 오류가 발생했어요: %3$s</string>
+    <!-- %1$s: file name; %2$s: folder -->
+    <string name="editor_create_failed">%2$s에 %1$s을(를) 만들 수 없음</string>
+    <string name="editor_encoder_failed">%1$s 인코더를 열 수 없음</string>
+    <string name="editor_storage_failed">저장소 쓰기 실패</string>
+    <string name="editor_finalize_failed">파일을 마무리할 수 없음</string>
+    <string name="editor_publish_failed">%1$s 저장을 완료할 수 없음</string>
+
+    <!-- Recording errors, kept in English for diagnostics and shown translated -->
+    <string name="recording_error_service_blocked">Android가 녹음 서비스를 차단했어요. 앱을 열고 다시 시도하세요</string>
+    <string name="recording_error_start_blocked">Android가 녹음 서비스 시작을 차단했어요. ‘녹음’을 다시 눌러 보세요</string>
+    <string name="recording_error_usb_stopped">USB 오디오가 멈췄어요. 녹음은 안전하게 저장되었어요.</string>
+    <string name="recording_error_exclusive">독점 오디오 스트림을 열지 못했어요</string>
+    <string name="recording_error_usb_params">USB 캡처 매개변수가 잘못되었어요</string>
+    <string name="recording_error_usb_iso">USB 아이소크로너스 캡처를 열지 못했어요</string>
+    <string name="recording_error_storage_tracks">마스터와 트랙을 저장할 공간이 부족해요. 녹음 대기 트랙을 줄이거나 공간을 확보하세요.</string>
+    <string name="recording_error_storage">저장 공간이 부족해요. 최소 256 MB가 필요해요.</string>
+    <string name="recording_error_create">Music/DJMRec에 녹음 파일을 만들지 못했어요</string>
+    <string name="recording_error_journal">비정상 종료 복구용 저널을 만들지 못했어요</string>
+    <!-- %1$s: WAV, FLAC or MP3 -->
+    <string name="recording_error_encoder">%1$s 인코더를 시작하지 못했어요</string>
+    <string name="recording_error_checkpoint">녹음 체크포인트를 저장할 수 없어요. 파일은 마지막 안전 지점에서 마무리되었어요.</string>
+    <string name="recording_error_recovery_checkpoint">복구 체크포인트를 저장할 수 없어요. 녹음은 안전하게 저장되었어요.</string>
+    <string name="recording_error_next_part">다음 WAV 파트를 만들 수 없어요. 녹음은 안전하게 저장되었어요.</string>
+    <string name="recording_error_continue_wav">WAV 녹음을 계속할 수 없어요. 현재 파트는 안전하게 저장되었어요.</string>
+    <string name="recording_error_journal_part">다음 WAV 파트를 저널에 기록할 수 없어요. 녹음이 안전하게 중지되었어요.</string>
+    <string name="recording_error_publish_part">이전 WAV 파트의 저장을 완료할 수 없어요. 녹음이 안전하게 중지되었어요.</string>
+    <string name="recording_error_publication">녹음은 중지되었지만 파일 저장을 완료하지 못했어요. 다음 실행 시 복구를 다시 시도해요.</string>
+    <!-- %1$s: why the recording stopped -->
+    <string name="recording_error_live_continues">%1$s 라이브 스트림은 계속돼요.</string>
+    <string name="recording_error_disconnected_saved">USB 믹서 연결이 끊겼어요. 녹음은 안전하게 저장되었어요.</string>
+    <string name="recording_error_disconnected">USB 믹서 연결이 끊겼어요</string>
+    <string name="recording_error_input_timeout">입력 변경 시간이 초과되었어요. 기기를 다시 연결하세요.</string>
+    <string name="recording_error_input_unavailable">입력을 사용할 수 없어요. 기기 목록을 새로고침하세요.</string>
+    <string name="recording_error_pair">USB 페어를 변경할 수 없어요. 캡처를 중지하고 믹서를 다시 연결하세요.</string>
+    <string name="recording_error_advanced">고급 모드를 전환할 수 없어요. 캡처를 중지하고 믹서를 다시 연결하세요.</string>
+    <string name="recording_error_open_input">이 USB 입력을 열 수 없어요. 믹서를 다시 연결하고 다시 검색한 뒤 USB 권한을 확인하세요.</string>
+    <string name="recording_error_no_port_input">상단 DJM-REC 포트에서 USB 오디오 입력을 찾을 수 없어요</string>
+
+    <!-- Multitrack rows and routing, kept in English by the model and shown translated -->
+    <string name="multitrack_title_master">마스터</string>
+    <string name="multitrack_mono_input">모노 입력</string>
+    <string name="multitrack_stereo_input">스테레오 입력</string>
+    <string name="multitrack_route_unreadable">이 믹서는 이 라우팅을 알려 줄 수 없어서 믹서에 설정된 대로 유지돼요.</string>
+    <string name="multitrack_route_unconfirmed">믹서가 이 소스를 확인하지 않아서 믹서 자체 설정을 유지했어요.</string>
+    <string name="multitrack_route_failed">이 소스를 변경할 수 없어요. USB 연결을 확인하세요.</string>
+
+    <!-- Rename check, kept in English by the name policy and shown translated -->
+    <string name="library_name_empty">녹음 이름을 입력하세요</string>
+    <string name="library_name_too_long">100자 이하로 입력하세요</string>
+    <string name="library_name_characters">이름에 지원되지 않는 문자가 있어요</string>
+    <string name="library_name_format">지원되지 않는 녹음 형식이에요</string>
+    <string name="live_saving_video_joined">동영상 저장 중 · 멈추면 하나의 MP4로 합쳐져요</string>
+    <string name="live_local_hint_joined">아무것도 스트리밍하지 않아요. 카메라 영상과 믹서 오디오는 Movies/DJMRec에 하나의 MP4로 저장돼요. %1$d분 단위 파트로 기록하고 멈추면 합치므로, 앱이 비정상 종료되어도 기록 중이던 파트만 잃어요.</string>
+    <string name="notification_finishing_video">동영상 마무리 중</string>
+    <string name="recovery_video_join_interrupted">동영상을 하나의 MP4로 합치는 작업이 중단됐어요. 파트는 Movies/DJMRec에 있어요.</string>
+    <string name="live_msg_finishing_video">동영상 마무리 중: %1$d%%</string>
+    <string name="live_msg_video_joined">동영상을 하나의 MP4로 Movies/DJMRec에 저장했어요</string>
+    <string name="live_msg_video_joined_files">동영상을 MP4 파일 %1$d개로 Movies/DJMRec에 저장했어요</string>
+    <string name="live_msg_video_join_no_storage">저장 공간이 부족해 동영상을 합칠 수 없어요. 파트는 Movies/DJMRec에 있어요</string>
+    <string name="live_msg_video_join_failed">동영상을 합칠 수 없어요. 파트는 Movies/DJMRec에 있어요</string>
+
+    <!-- Phone mic: recording -->
+    <string name="phone_mic_setting_title">휴대폰 마이크도 녹음</string>
+    <string name="phone_mic_setting_detail">관객 반응과 현장 소리를 별도 트랙에 녹음해요. 세트 편집기에서 원하는 부분을 넣기 전까지는 세트에 들어가지 않아요.</string>
+    <string name="phone_mic_setting_note">‘녹음’을 누르면 마이크가 시작돼요. 녹음하는 동안 Android에 초록색 마이크 점이 표시돼요.</string>
+    <string name="phone_mic_lane">휴대폰 마이크</string>
+    <string name="phone_mic_status_recording">녹음 중</string>
+    <string name="phone_mic_status_paused">세트와 함께 일시정지됨</string>
+    <string name="phone_mic_status_silenced">일시정지됨: 통화 또는 다른 앱이 마이크를 사용 중</string>
+    <string name="phone_mic_status_failed">녹음 안 됨: %1$s</string>
+    <string name="phone_mic_level_description">휴대폰 마이크 레벨 %1$s</string>
+    <string name="phone_mic_mark">관객 반응 마크</string>
+    <plurals name="phone_mic_mark_count">
+        <item quantity="other">관객 반응 마크 · %1$d개 마크됨</item>
+    </plurals>
+    <string name="phone_mic_mark_failed">관객 반응 마크를 저장할 수 없어요. 오디오는 계속 녹음 중이에요.</string>
+    <string name="phone_mic_saved">휴대폰 마이크를 %1$s에 별도 트랙으로 저장했어요.</string>
+    <string name="phone_mic_notice_without">휴대폰 마이크 없이 녹음했어요: %1$s.</string>
+    <string name="phone_mic_notice_stopped">세트 도중 휴대폰 마이크가 멈췄어요: %1$s.</string>
+    <string name="phone_mic_reason_permission">마이크 권한이 꺼져 있음</string>
+    <string name="phone_mic_reason_blocked">그 순간 Android가 앱의 마이크 사용을 허용하지 않음</string>
+    <string name="phone_mic_reason_no_mic">내장 마이크를 찾을 수 없음</string>
+    <string name="phone_mic_reason_unavailable">마이크를 열 수 없음</string>
+    <string name="phone_mic_reason_other_input">Android가 헤드셋 등 다른 마이크로 전환함</string>
+    <string name="phone_mic_reason_stopped">마이크에서 오디오가 더 이상 들어오지 않음</string>
+    <string name="phone_mic_reason_file">마이크 파일을 저장할 수 없음</string>
+
+    <!-- Phone mic: set editor -->
+    <string name="mic_editor_tab_mic">휴대폰 마이크</string>
+    <string name="mic_editor_unreadable">이 세트의 휴대폰 마이크 파일을 읽을 수 없거나 세트와 맞지 않아서 편집에서 제외했어요.</string>
+    <plurals name="mic_editor_section_count">
+        <item quantity="other">구간 %1$d개</item>
+    </plurals>
+    <string name="mic_editor_show_list">마이크 구간 모두 보기</string>
+    <string name="mic_editor_overview">마이크 구간이 표시된 세트 전체예요. 탭하면 그 지점으로 이동해요.</string>
+    <string name="mic_editor_zoom_set">세트</string>
+    <string name="mic_editor_zoom_set_description">확대/축소: 세트 전체</string>
+    <string name="mic_editor_zoom_10m_description">확대/축소: 10분</string>
+    <string name="mic_editor_zoom_1m_description">확대/축소: 1분</string>
+    <string name="mic_editor_zoom_10s_description">확대/축소: 10초</string>
+    <string name="mic_editor_not_aligned">정렬 안 됨</string>
+    <string name="mic_editor_aligning">정렬 중…</string>
+    <string name="mic_editor_align_description">세트와 마이크 정렬, %1$s. 조정</string>
+    <string name="mic_editor_align_hint">마이크는 세트에 자동으로 정렬돼요. 마이크 구간이 겹쳐 들리면 조금씩 옮겨 맞추세요.</string>
+    <string name="mic_editor_align_failed">마이크를 자동으로 정렬할 수 없었어요. 마이크 구간이 더 이상 겹쳐 들리지 않을 때까지 조금씩 옮겨 맞추세요.</string>
+    <string name="mic_editor_mic_earlier">마이크 1 ms 앞으로</string>
+    <string name="mic_editor_mic_later">마이크 1 ms 뒤로</string>
+    <string name="mic_editor_auto">자동</string>
+    <string name="mic_editor_lane_set">세트</string>
+    <string name="mic_editor_lane_mic">마이크</string>
+    <string name="mic_editor_track">트랙 %1$d</string>
+    <string name="mic_editor_timeline">세트와 마이크 타임라인. 스와이프해 이동하고, 핀치해 확대/축소하고, 마이크 구간을 탭해 선택하세요.</string>
+    <string name="mic_editor_previous">이전 마이크 구간</string>
+    <string name="mic_editor_next">다음 마이크 구간</string>
+    <string name="mic_editor_back_10_description">10초 뒤로</string>
+    <string name="mic_editor_forward_10_description">10초 앞으로</string>
+    <string name="mic_editor_play">재생 위치부터 믹스 재생</string>
+    <string name="mic_editor_pause">일시정지</string>
+    <string name="mic_editor_start_section">여기서 마이크 구간 시작</string>
+    <string name="mic_editor_end_section">마이크 구간 종료 · %1$s</string>
+    <string name="mic_editor_section_title">구간 %1$d/%2$d</string>
+    <string name="mic_editor_marked_live">현장 마크</string>
+    <string name="mic_editor_delete">이 구간 삭제</string>
+    <string name="mic_editor_volume">볼륨</string>
+    <string name="mic_editor_volume_description">이 구간의 마이크 볼륨</string>
+    <string name="mic_editor_start">시작</string>
+    <string name="mic_editor_end">끝</string>
+    <string name="mic_editor_start_earlier">시작점 %1$s 앞으로</string>
+    <string name="mic_editor_start_later">시작점 %1$s 뒤로</string>
+    <string name="mic_editor_end_earlier">끝점 %1$s 앞으로</string>
+    <string name="mic_editor_end_later">끝점 %1$s 뒤로</string>
+    <string name="mic_editor_split">재생 위치에서 분할</string>
+    <string name="mic_editor_fade">페이드 %1$s</string>
+    <string name="mic_editor_fade_description">페이드 길이 %1$s, 탭해 변경</string>
+    <string name="mic_editor_play_section">구간 재생</string>
+    <string name="mic_editor_empty_title">여기에는 구간이 없어요</string>
+    <string name="mic_editor_empty_hint">마이크는 구간 밖에서는 들리지 않아요. 재생하거나 스와이프해 원하는 지점으로 간 다음 ‘여기서 마이크 구간 시작’을 탭하세요. 또는 목록을 열어 구간으로 이동하세요.</string>
+    <string name="mic_editor_adding">마이크 구간 추가 중</string>
+    <string name="mic_editor_adding_hint">%1$s에서 시작했어요. 계속 재생하거나 그 순간이 끝나는 지점까지 스와이프한 다음 ‘마이크 구간 종료’를 탭하세요.</string>
+    <string name="mic_editor_deleted">구간을 삭제했어요</string>
+    <string name="mic_editor_split_done">구간을 둘로 나눴어요</string>
+    <string name="mic_editor_joined">겹치는 구간과 합쳤어요</string>
+    <string name="mic_editor_undo">실행 취소</string>
+    <string name="mic_editor_list_title">마이크 구간</string>
+    <plurals name="mic_editor_list_summary">
+        <item quantity="other">구간 %1$d개 · 세트에 들어간 마이크 %2$s</item>
+    </plurals>
+    <string name="mic_editor_close_list">목록 닫기</string>
+    <string name="mic_editor_during_track">트랙 %1$d 중</string>
+    <string name="mic_editor_marked_live_meta">현장 마크</string>
+    <!-- Set editor: tracks -->
+    <string name="session_track_set">세트</string>
+    <string name="session_tracks_title">트랙</string>
+    <string name="session_mute_description">%1$s 음소거</string>
+    <string name="session_solo_description">%1$s 솔로</string>
+    <string name="session_level_description">%1$s의 모니터 레벨이에요. 내보내기에는 영향을 주지 않아요.</string>
+    <string name="session_track_unreadable">이 트랙을 읽을 수 없어서 표시하거나 재생하지 않아요.</string>
+    <string name="session_tracks_hint">음소거, 솔로, 모니터 레벨은 여기서 듣는 소리만 바꾸고 내보내기에는 영향을 주지 않아요.</string>
+    <string name="session_tracks_muted_hint">믹서 채널 트랙은 이미 세트에 들어 있어서 처음에는 음소거돼 있어요. 따로 들으려면 솔로로 켜세요. 음소거, 솔로, 모니터 레벨은 여기서 듣는 소리만 바꾸고 내보내기에는 영향을 주지 않아요.</string>
+</resources>

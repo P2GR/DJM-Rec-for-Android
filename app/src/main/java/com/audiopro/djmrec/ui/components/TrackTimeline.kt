@@ -168,6 +168,12 @@ fun TrackMeter(levels: StereoLevels, modifier: Modifier = Modifier) {
     }
 }
 
+/** One-bar [TrackMeter] for a mono source such as the phone mic. */
+@Composable
+fun MonoTrackMeter(level: ChannelLevel, modifier: Modifier = Modifier) {
+    Canvas(modifier) { drawMeterBar(level, 0f, size.height) }
+}
+
 private const val FLOOR_DB = -60f
 private const val CEILING_DB = 3f
 

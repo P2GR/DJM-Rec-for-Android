@@ -28,9 +28,13 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.audiopro.djmrec.DjmRecApplication
 import com.audiopro.djmrec.MainActivity
+import com.audiopro.djmrec.MessageTranslator
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.AudioEngine
 import com.audiopro.djmrec.audio.ChannelLevel
+import com.audiopro.djmrec.audio.MicCapture
+import com.audiopro.djmrec.audio.PhoneMicFailure
+import com.audiopro.djmrec.audio.PhoneMicState
 import com.audiopro.djmrec.audio.RecordingFormat
 import com.audiopro.djmrec.audio.RecordingHealth
 import com.audiopro.djmrec.audio.RecordingHealthEvaluator
@@ -40,8 +44,11 @@ import com.audiopro.djmrec.audio.RecordingState
 import com.audiopro.djmrec.audio.StereoLevels
 import com.audiopro.djmrec.audio.MultitrackLayout
 import com.audiopro.djmrec.audio.TrackRecordingPlan
+import com.audiopro.djmrec.storage.MicMixStore
 import com.audiopro.djmrec.storage.PendingRecordingOutput
+import com.audiopro.djmrec.storage.PhoneMicTrack
 import com.audiopro.djmrec.storage.RecordingOutputManager
+import com.audiopro.djmrec.storage.TrackMarkerStore
 import com.audiopro.djmrec.storage.RecordingSessionStore
 import com.audiopro.djmrec.storage.RecordingStoragePolicy
 import com.audiopro.djmrec.streaming.LivePlatform
@@ -53,6 +60,7 @@ import com.audiopro.djmrec.streaming.LiveVideoMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -99,6 +107,7 @@ class RecordingService : LifecycleService() {
         const val EXTRA_LIVE_VIDEO_BITRATE = "extra_live_video_bitrate"
         /** Also save camera video + mixer audio as MP4 segments in Movies/DJMRec. */
         const val EXTRA_LIVE_RECORD_VIDEO = "extra_live_record_video"
+        const val EXTRA_LIVE_EXTRA_DESTINATIONS = "extra_live_extra_destinations"
 
         /** Advanced mode: open raw USB capture with every channel on the native track bus. */
         const val EXTRA_MULTITRACK = "extra_multitrack"
@@ -121,6 +130,8 @@ class RecordingService : LifecycleService() {
         const val PREF_PRE_RECORD = "pre_record"
         /** Also write a 320 kbps MP3 copy next to a WAV or FLAC set (default off). */
         const val PREF_MP3_COPY = "mp3_copy"
+        /** Also record the phone's built-in mic as its own track next to the set (default off). */
+        const val PREF_PHONE_MIC = "phone_mic"
         /** Stop a recording after this many minutes of silence; 0 disables (default 10). */
         const val PREF_SILENCE_AUTO_STOP_MINUTES = "silence_auto_stop_minutes"
         const val DEFAULT_SILENCE_AUTO_STOP_MINUTES = 10
@@ -208,10 +219,22 @@ class RecordingService : LifecycleService() {
     private val _masterChannelOffset = MutableStateFlow(-1)
     val masterChannelOffset: StateFlow<Int> = _masterChannelOffset.asStateFlow()
 
+    // --- Phone mic: opened only while a set records with it ---
+    private val micCapture by lazy { MicCapture(applicationContext) }
+    val phoneMic: StateFlow<PhoneMicState> get() = micCapture.state
+    /** "Mark crowd moment" taps in the set being recorded. */
+    private val _crowdMarks = MutableStateFlow(0)
+    val crowdMarks: StateFlow<Int> = _crowdMarks.asStateFlow()
+    /** The foreground service also carries the microphone type for the phone mic. */
+    @Volatile private var micForeground = false
+
     private val _liveState = MutableStateFlow(LiveStreamState())
     val liveState: StateFlow<LiveStreamState> = _liveState.asStateFlow()
     private lateinit var liveStreamController: LiveStreamController
     private var cameraForegroundActive = false
+    /** Leaving the foreground / stopping, put off until the saved video is joined (see [dismissNotification]). */
+    @Volatile private var dismissAfterVideo = false
+    @Volatile private var stopAfterVideo = false
 
     private var wakeLock: PowerManager.WakeLock? = null
 
@@ -405,10 +428,7 @@ class RecordingService : LifecycleService() {
         mainHandler.post {
             if (_state.value is RecordingState.Recording && !_saving.value) {
                 Log.i(TAG, "Stopping recording after $minutes minutes of silence")
-                stopSession(
-                    notice = "Stopped automatically after $minutes minutes of silence. " +
-                        "Trim the silent end in the editor."
-                )
+                stopSession(notice = resources.getQuantityString(R.plurals.recording_notice_silence_stop, minutes, minutes))
             }
         }
     }
@@ -452,8 +472,10 @@ class RecordingService : LifecycleService() {
         monitorThread = HandlerThread("AudioMonitorThread", Process.THREAD_PRIORITY_DEFAULT).apply { start() }
         monitorHandler = Handler(monitorThread.looper)
         liveStreamController = LiveStreamController(this)
+        lifecycleScope.launch { followLinkTracks() }
         lifecycleScope.launch {
             var lastDiagnosticStatus: com.audiopro.djmrec.streaming.LiveStreamStatus? = null
+            var lastJoinMessage: String? = null
             liveStreamController.state.collect {
                 val statusChanged = it.status != lastDiagnosticStatus
                 if (statusChanged) {
@@ -474,9 +496,26 @@ class RecordingService : LifecycleService() {
                         startForegroundNotification()
                     }
                 }
-                if (statusChanged && ::monitorHandler.isInitialized) updateNotification()
+                if (!it.savingVideo && (dismissAfterVideo || stopAfterVideo)) finishAfterVideo()
+                val joinChanged = it.videoJoinMessage != lastJoinMessage
+                lastJoinMessage = it.videoJoinMessage
+                if ((statusChanged || joinChanged) && ::monitorHandler.isInitialized) updateNotification()
             }
         }
+    }
+
+    /** Leaves the foreground and stops as put off while the video was joined, unless a new session started. */
+    private fun finishAfterVideo() {
+        val idle = _state.value is RecordingState.Idle || _state.value is RecordingState.Error
+        if (dismissAfterVideo && idle && !_saving.value) dismissNotification()
+        if (stopAfterVideo && _state.value is RecordingState.Idle) stopSelf()
+        dismissAfterVideo = false
+        stopAfterVideo = false
+    }
+
+    /** [stopSelf], or once the saved video is joined: Android may kill a stopped service's process mid-join. */
+    private fun stopSelfAfterVideo() {
+        if (_liveState.value.savingVideo) stopAfterVideo = true else stopSelf()
     }
 
     override fun onBind(intent: Intent): IBinder {
@@ -520,8 +559,8 @@ class RecordingService : LifecycleService() {
      * Routes Pioneer USB output [output] to [source] for multitrack. Blocking USB control
      * transfers: call off the main thread. Returns 0 or a negative native error code.
      */
-    fun setTrackSource(output: Int, source: Int): Int =
-        if (multitrackSession) AudioEngine.setPioneerTrackSource(output, source) else -1
+    fun setTrackSource(output: Int, source: Int, restoreSource: Int = -1): Int =
+        if (multitrackSession) AudioEngine.setPioneerTrackSource(output, source, restoreSource) else -1
 
     /** Current vendor source of Pioneer USB output [output], or -1. Blocking. */
     fun readTrackSource(output: Int): Int =
@@ -738,7 +777,8 @@ class RecordingService : LifecycleService() {
                     .coerceIn(1_000_000, 30_000_000),
                 preset = false
             ),
-            recordVideo = intent.getBooleanExtra(EXTRA_LIVE_RECORD_VIDEO, platform == LivePlatform.LOCAL)
+            recordVideo = intent.getBooleanExtra(EXTRA_LIVE_RECORD_VIDEO, platform == LivePlatform.LOCAL),
+            extraDestinations = intent.getStringArrayListExtra(EXTRA_LIVE_EXTRA_DESTINATIONS).orEmpty()
         )
         cameraForegroundActive = usesCamera
         if (!startForegroundNotification()) {
@@ -911,7 +951,8 @@ class RecordingService : LifecycleService() {
             RecordingHealthLevel.GOOD,
             "USB signal ready",
             RecordingOutputManager.freeBytes(),
-            Long.MAX_VALUE
+            Long.MAX_VALUE,
+            R.string.health_signal_ready
         )
         startPolling()
     }
@@ -947,7 +988,9 @@ class RecordingService : LifecycleService() {
             val layout = MultitrackLayout.tracks(_trackChannels.value)
             pendingTrackPlan.tracks.mapNotNull { layout.getOrNull(it) }
         } else emptyList()
-        trackBytesPerSecond = MultitrackLayout.bytesPerSecond(currentSampleRate, bitDepth, 0, plannedTracks)
+        val phoneMicOn = getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean(PREF_PHONE_MIC, false)
+        trackBytesPerSecond = MultitrackLayout.bytesPerSecond(currentSampleRate, bitDepth, 0, plannedTracks) +
+            if (phoneMicOn) RecordingStoragePolicy.worstCaseBytesPerSecond(currentSampleRate, 1, bitDepth) else 0L
         val requiredBytes = RecordingStoragePolicy.requiredStartBytes(bytesPerSecond + trackBytesPerSecond)
         if (freeBytes != Long.MAX_VALUE && freeBytes < requiredBytes) {
             failEncoding(
@@ -992,12 +1035,16 @@ class RecordingService : LifecycleService() {
         val trackPlan = pendingTrackPlan
         pendingTrackPlan = TrackRecordingPlan.NONE
         val tracks = if (multitrackSession) prepareTrackOutputs(sessionId, format, trackPlan) else emptyMap()
+        val micOutput = if (phoneMicOn) preparePhoneMic(sessionId, format) else null
         val started = AudioEngine.startRecordingFd(output.descriptor.fd, format.nativeValue)
         runCatching { output.descriptor.close() }
         if (!started) {
             RecordingOutputManager.abandon(this, output)
             companion?.let { RecordingOutputManager.abandon(this, it) }
             tracks.values.forEach { RecordingOutputManager.abandon(this, it) }
+            micOutput?.let { RecordingOutputManager.abandon(this, it) }
+            micCapture.stop()
+            micForeground = false
             AudioEngine.clearPendingCompanion()
             AudioEngine.clearPendingTracks()
             RecordingSessionStore.complete(this)
@@ -1007,8 +1054,14 @@ class RecordingService : LifecycleService() {
         currentCompanion = companion
         currentTrackOutputs.clear()
         currentTrackOutputs.putAll(tracks)
+        micOutput?.let {
+            currentTrackOutputs[AudioEngine.PHONE_MIC_SLOT] = it
+            currentTrackLabels[AudioEngine.PHONE_MIC_SLOT] = PhoneMicTrack.LABEL
+        }
+        _crowdMarks.value = 0
 
         currentOutput = output
+        events.markerCount.value = 0
         currentSessionId = sessionId
         currentPartIndex = 1
         currentPartStartedElapsed = 0L
@@ -1018,6 +1071,8 @@ class RecordingService : LifecycleService() {
         acquireWakeLock()
         if (!startForegroundNotification()) {
             AudioEngine.close()
+            micCapture.stop()
+            micForeground = false
             releaseIsoConnectionIfNeeded()
             failPreparation("Android blocked the recording service -- open the app and try again")
             stopSelf()
@@ -1028,7 +1083,8 @@ class RecordingService : LifecycleService() {
             RecordingHealthLevel.GOOD,
             "Recording healthy",
             freeBytes,
-            RecordingStoragePolicy.remainingSeconds(freeBytes, bytesPerSecond + trackBytesPerSecond)
+            RecordingStoragePolicy.remainingSeconds(freeBytes, bytesPerSecond + trackBytesPerSecond),
+            R.string.health_recording
         )
         startPolling()
     }
@@ -1067,6 +1123,69 @@ class RecordingService : LifecycleService() {
             currentTrackLabels[track] = label
         }
         return prepared
+    }
+
+    /**
+     * Opens the built-in mic and its track file for the set about to start: track 99 next to
+     * the mixer tracks, in their format (FLAC for an MP3 set). Any failure leaves the mic out
+     * and shows why on the recorder screen and in the saved notice; the set always records.
+     */
+    private fun preparePhoneMic(sessionId: String, format: RecordingFormat): PendingRecordingOutput? {
+        val failure = when {
+            ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
+                PackageManager.PERMISSION_GRANTED -> PhoneMicFailure.PERMISSION
+            !promoteForMic() -> PhoneMicFailure.BLOCKED
+            else -> micCapture.start(currentSampleRate)
+        }
+        if (failure != null) return withoutPhoneMic(failure)
+        val trackFormat = if (format == RecordingFormat.MP3) RecordingFormat.FLAC else format
+        val output = RecordingOutputManager.createTrack(
+            this, sessionId, PhoneMicTrack.TRACK_NUMBER, PhoneMicTrack.LABEL, trackFormat, 1
+        ) ?: return withoutPhoneMic(PhoneMicFailure.FILE)
+        val journaled = runCatching { RecordingSessionStore.addPart(this, output.toRecord()) }.isSuccess
+        val opened = journaled &&
+            AudioEngine.prepareTrackFd(AudioEngine.PHONE_MIC_SLOT, output.descriptor.fd, trackFormat.nativeValue)
+        runCatching { output.descriptor.close() }
+        if (!opened) {
+            RecordingOutputManager.abandon(this, output)
+            if (journaled) runCatching { RecordingSessionStore.markFinalized(this, output.uri) }
+            return withoutPhoneMic(PhoneMicFailure.FILE)
+        }
+        currentTrackFormat = trackFormat
+        return output
+    }
+
+    private fun withoutPhoneMic(failure: PhoneMicFailure): PendingRecordingOutput? {
+        Log.w(TAG, "Recording without the phone mic: $failure")
+        micCapture.unavailable(failure)
+        micForeground = false
+        return null
+    }
+
+    /** Re-promotes the foreground service with the microphone type; false when Android refuses. */
+    private fun promoteForMic(): Boolean {
+        micForeground = true
+        if (startForegroundNotification()) return true
+        micForeground = false
+        return false
+    }
+
+    /**
+     * Closes the phone mic once the set stopped. Returns the saved-set notice when the mic was
+     * on but is missing from (part of) the recording.
+     */
+    private fun finishPhoneMic(): String? {
+        val failure = (micCapture.state.value as? PhoneMicState.Failed)?.reason
+        val recorded = currentTrackOutputs.containsKey(AudioEngine.PHONE_MIC_SLOT)
+        val fileFailed = recorded && AudioEngine.getTrackErrorMask() and (1 shl AudioEngine.PHONE_MIC_SLOT) != 0
+        micCapture.stop()
+        micForeground = false
+        return when {
+            !recorded && failure != null -> getString(R.string.phone_mic_notice_without, getString(failure.text))
+            recorded && (failure != null || fileFailed) ->
+                getString(R.string.phone_mic_notice_stopped, getString((failure ?: PhoneMicFailure.FILE).text))
+            else -> null
+        }
     }
 
     private fun failEncoding(message: String) {
@@ -1152,7 +1271,8 @@ class RecordingService : LifecycleService() {
         val nextTracks = sortedMapOf<Int, PendingRecordingOutput>()
         if (currentTrackFormat == RecordingFormat.WAV) currentTrackOutputs.keys.forEach { track ->
             val label = currentTrackLabels[track].orEmpty()
-            val part = RecordingOutputManager.createTrack(this, sessionId, track + 1, label, RecordingFormat.WAV, nextIndex)
+            val number = if (track == AudioEngine.PHONE_MIC_SLOT) PhoneMicTrack.TRACK_NUMBER else track + 1
+            val part = RecordingOutputManager.createTrack(this, sessionId, number, label, RecordingFormat.WAV, nextIndex)
                 ?: return@forEach
             if (AudioEngine.prepareTrackRollFd(track, part.descriptor.fd, RecordingFormat.WAV.nativeValue)) {
                 nextTracks[track] = part
@@ -1243,9 +1363,79 @@ class RecordingService : LifecycleService() {
         dismissNotification()
     }
 
+    /** Marks a track boundary at the current position of the set (and its MP3 copy). */
+    fun addTrackMarker() {
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { markTrack(null) }
+    }
+
+    /** "Mark crowd moment": a phone-mic section around now, on the same clock as [markTrack]. */
+    fun addCrowdMark() {
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { markCrowd() }
+    }
+
+    @Synchronized
+    private fun markCrowd() {
+        val output = currentOutput ?: return
+        if (_state.value !is RecordingState.Recording || micCapture.state.value !is PhoneMicState.Recording) return
+        val elapsed = AudioEngine.getElapsedMillis()
+        runCatching { MicMixStore.addLiveMark(this, output.uri, elapsed - currentPartStartedElapsed) }
+            .onSuccess { _crowdMarks.value++ }
+            .onFailure {
+                _health.value = RecordingHealth(RecordingHealthLevel.ERROR,
+                    "Could not save the crowd moment. Audio is still recording.", textRes = R.string.phone_mic_mark_failed)
+            }
+    }
+
+    /**
+     * Saves a manual mark ([entry] null) or a Pro DJ Link track change. The position comes from
+     * the encoder's frame count, so it is where the track is in the file, pre-roll included.
+     * Returns false only when the marker could not be saved.
+     */
+    @Synchronized
+    private fun markTrack(entry: com.audiopro.djmrec.prolink.TrackTimeline.Entry?): Boolean {
+        val output = currentOutput ?: return true
+        if (entry == null && _state.value !is RecordingState.Recording) return true
+        val elapsed = AudioEngine.getElapsedMillis()
+        return runCatching {
+            // WAV parts each start at 0; the MP3 copy is one file for the whole set.
+            val added = if (entry == null) {
+                TrackMarkerStore.add(this, output.uri, elapsed - currentPartStartedElapsed).also {
+                    currentCompanion?.let { companion -> TrackMarkerStore.add(this, companion.uri, elapsed) }
+                }
+            } else {
+                TrackMarkerStore.upsert(this, output.uri, entry).also {
+                    currentCompanion?.let { companion ->
+                        TrackMarkerStore.upsert(this, companion.uri, entry.copy(positionMillis = entry.positionMillis + currentPartStartedElapsed))
+                    }
+                }
+            }
+            if (added) events.markerCount.value++
+        }.onFailure {
+            _health.value = RecordingHealth(RecordingHealthLevel.ERROR, "Could not save the track marker. Audio is still recording.",
+                textRes = R.string.health_marker_failed)
+        }.isSuccess
+    }
+
+    /** Automatic markers from Pro DJ Link, while the user has them switched on. */
+    private suspend fun followLinkTracks() {
+        val link = (application as DjmRecApplication).djLink
+        val timeline = com.audiopro.djmrec.prolink.TrackTimeline()
+        while (kotlinx.coroutines.currentCoroutineContext().isActive) {
+            val options = link.options.value
+            val entries = synchronized(this) {
+                val output = currentOutput?.uri?.takeIf { options.automaticMarkers }
+                timeline.update(output?.toString(), _state.value is RecordingState.Recording,
+                    AudioEngine.getElapsedMillis() - currentPartStartedElapsed, link.state.value.nowPlaying(options.requireOnAir))
+            }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { entries.forEach { markTrack(it) } }
+            kotlinx.coroutines.delay(if (options.automaticMarkers) 250 else 1_000)
+        }
+    }
+
     fun pauseSession() {
         if (_state.value !is RecordingState.Recording) return
         AudioEngine.pauseRecording()
+        micCapture.pause()
         _state.value = RecordingState.Paused
         updateNotification()
     }
@@ -1253,6 +1443,7 @@ class RecordingService : LifecycleService() {
     fun resumeSession() {
         if (_state.value !is RecordingState.Paused) return
         AudioEngine.resumeRecording()
+        micCapture.resume()
         _state.value = RecordingState.Recording
         updateNotification()
     }
@@ -1270,7 +1461,7 @@ class RecordingService : LifecycleService() {
             _state.value = RecordingState.Idle
             _health.value = RecordingHealth.Ready
             dismissNotification()
-            stopSelf()
+            stopSelfAfterVideo()
             return
         }
         if (_state.value is RecordingState.Idle || _state.value is RecordingState.Monitoring) {
@@ -1287,7 +1478,7 @@ class RecordingService : LifecycleService() {
                 resetMultitrackState()
                 _health.value = RecordingHealth.Ready
                 dismissNotification()
-                stopSelf()
+                stopSelfAfterVideo()
             }
             return
         }
@@ -1301,12 +1492,15 @@ class RecordingService : LifecycleService() {
                     val partStart = currentPartStartedElapsed
                     val sessionId = currentSessionId
                     val duration = AudioEngine.stopRecording()
+                    val micNotice = finishPhoneMic()
+                    val micSaved = currentTrackOutputs.containsKey(AudioEngine.PHONE_MIC_SLOT)
                     val (tracks, trackNotice) = trackSummary()
                     val finalized = finalizeCurrentOutput(duration)
                     val complete = finalized && RecordingSessionStore.completeIfFinalized(this@RecordingService)
                     StopResult(
                         (duration - partStart).coerceAtLeast(0L), complete, savedOutput, companionName,
-                        tracks, sessionId?.takeIf { tracks > 0 }?.let(RecordingOutputManager::trackFolder), trackNotice
+                        tracks, sessionId?.takeIf { tracks > 0 || micSaved }?.let(RecordingOutputManager::trackFolder),
+                        listOfNotNull(trackNotice, micNotice).joinToString(" ").ifEmpty { null }, micSaved
                     )
                 } }
             }
@@ -1324,14 +1518,16 @@ class RecordingService : LifecycleService() {
                         notice = listOfNotNull(notice, stop.trackNotice).joinToString(" ").ifEmpty { null },
                         alsoSaved = companionName,
                         tracksSaved = stop.tracksSaved,
-                        tracksFolder = stop.tracksFolder
+                        tracksFolder = stop.tracksFolder,
+                        phoneMicSaved = stop.phoneMicSaved
                     )
                 }
                 _state.value = RecordingState.Monitoring
                 isMonitoringOnly = true
                 _elapsedMillis.value = 0L
                 _awaitingAudio.value = false
-                _health.value = RecordingHealth(RecordingHealthLevel.GOOD, "Saved to Music/DJMRec", RecordingOutputManager.freeBytes(), Long.MAX_VALUE)
+                _health.value = RecordingHealth(RecordingHealthLevel.GOOD, "Saved to Music/DJMRec", RecordingOutputManager.freeBytes(), Long.MAX_VALUE,
+                    R.string.health_saved)
                 safetyStopPending = false
             }
             _saving.value = false
@@ -1366,7 +1562,7 @@ class RecordingService : LifecycleService() {
         monitorHandler.removeCallbacksAndMessages(null)
         dismissNotification()
         (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).appTasks.forEach { it.finishAndRemoveTask() }
-        stopSelf()
+        stopSelfAfterVideo()
     }
 
     private fun finalizeCurrentOutput(totalDurationMillis: Long): Boolean {
@@ -1396,12 +1592,13 @@ class RecordingService : LifecycleService() {
 
     /** Track count and a notice for tracks that failed mid-set, for the saved-set dialog. */
     private fun trackSummary(): Pair<Int, String?> {
-        val count = currentTrackOutputs.size
+        val tracks = currentTrackOutputs.keys - AudioEngine.PHONE_MIC_SLOT // reported by finishPhoneMic()
+        val count = tracks.size
         if (count == 0) return 0 to null
         val failedMask = AudioEngine.getTrackErrorMask()
-        val failed = currentTrackOutputs.keys.filter { failedMask and (1 shl it) != 0 }.map { it + 1 }
+        val failed = tracks.filter { failedMask and (1 shl it) != 0 }.map { it + 1 }
         val notice = if (failed.isEmpty()) null
-            else "Track ${failed.joinToString(", ")} stopped early (storage error); the master and the other tracks are complete."
+            else resources.getQuantityString(R.plurals.recording_notice_tracks_failed, failed.size, failed.joinToString(", "))
         return count to notice
     }
 
@@ -1426,6 +1623,7 @@ class RecordingService : LifecycleService() {
         val savedOutput = currentOutput
         val partStart = currentPartStartedElapsed
         val duration = if (alreadyStopped) AudioEngine.getElapsedMillis() else AudioEngine.stopRecording()
+        finishPhoneMic()
         val finalized = finalizeCurrentOutput(duration)
         if (finalized) RecordingSessionStore.completeIfFinalized(this)
         if (keepCapture) {
@@ -1447,7 +1645,7 @@ class RecordingService : LifecycleService() {
                     savedOutput.uri,
                     savedOutput.displayName,
                     (duration - partStart).coerceAtLeast(0L),
-                    notice = "$reason The livestream is still running."
+                    notice = getString(R.string.recording_notice_livestream_running, MessageTranslator.translate(this, reason))
                 )
             }
             safetyStopPending = false
@@ -1503,6 +1701,7 @@ class RecordingService : LifecycleService() {
         if (::liveStreamController.isInitialized) liveStreamController.release()
         if (_state.value is RecordingState.Recording || _state.value is RecordingState.Paused) {
             val duration = AudioEngine.stopRecording()
+            micCapture.stop()
             if (finalizeCurrentOutput(duration)) RecordingSessionStore.completeIfFinalized(this)
         }
         if (_state.value !is RecordingState.Idle) {
@@ -1571,6 +1770,7 @@ class RecordingService : LifecycleService() {
         val foregroundType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             (if (isUsbIsoSession) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
                 else ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) or
+                (if (micForeground) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0) or
                 if (cameraForegroundActive) ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA else 0
         } else {
             0
@@ -1588,10 +1788,11 @@ class RecordingService : LifecycleService() {
     }
 
     private fun updateNotification() {
+        val savingVideo = _liveState.value.savingVideo
         val active = _saving.value || _state.value is RecordingState.Recording ||
-            _state.value is RecordingState.Paused || _state.value is RecordingState.Monitoring
+            _state.value is RecordingState.Paused || _state.value is RecordingState.Monitoring || savingVideo
         if (!active) return
-        if (events.closeRequested.value && !_saving.value) return
+        if (events.closeRequested.value && !_saving.value && !savingVideo) return
         val canNotify = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
@@ -1606,6 +1807,12 @@ class RecordingService : LifecycleService() {
      * thread that runs the periodic notification updates.
      */
     private fun dismissNotification() {
+        // The stopped video is joined in the background afterwards; leaving the foreground now could get it killed.
+        if (_liveState.value.savingVideo) {
+            dismissAfterVideo = true
+            updateNotification()
+            return
+        }
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         if (::monitorHandler.isInitialized) {
             monitorHandler.post { NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID) }
@@ -1637,30 +1844,32 @@ class RecordingService : LifecycleService() {
                 servicePendingIntent(ACTION_PAUSE)
             )
         }
+        val finishingVideo = live.finishingVideo && !live.isActive
         val title = when {
-            _saving.value -> "Saving your set..."
-            live.isActive && live.localOnly -> "Recording video"
-            live.isActive -> "Live on ${live.platform?.label ?: "RTMP"}"
+            _saving.value -> getString(R.string.notification_saving)
+            finishingVideo && !isRecording -> getString(R.string.notification_finishing_video)
+            live.isActive && live.localOnly -> getString(R.string.notification_recording_video)
+            live.isActive -> getString(R.string.notification_live_on, MessageTranslator.translate(this, live.platform?.label ?: "RTMP"))
             isPaused -> getString(R.string.notification_title_paused)
             isRecording -> getString(R.string.notification_title_recording, deviceLabel)
-            else -> "$deviceLabel connected"
+            else -> getString(R.string.notification_device_connected, deviceLabel)
         }
         val healthWarning = _health.value.takeIf {
             it.level == RecordingHealthLevel.LOW_BATTERY || it.level == RecordingHealthLevel.OVERHEATING
-        }?.message
+        }?.let { if (it.textRes != 0) getString(it.textRes, it.textArg) else MessageTranslator.translate(this, it.message) }
+        val rec = if (isRecording) getString(R.string.notification_rec_elapsed, elapsed) else null
+        fun withRec(line: String) = listOfNotNull(line, rec).joinToString(" | ")
         val text = when {
-            live.status == LiveStreamStatus.LIVE && live.localOnly ->
-                "Video part ${live.videoSegment}" + if (isRecording) " | REC $elapsed" else ""
-            healthWarning != null -> healthWarning + if (isRecording) " | REC $elapsed" else ""
-            live.status == LiveStreamStatus.LIVE -> {
-                val mbps = live.bitrateBitsPerSecond / 1_000_000f
-                String.format(Locale.US, "Streaming %.1f Mbps%s", mbps, if (isRecording) " | REC $elapsed" else "")
-            }
-            live.isActive -> live.message
-            isRecording && !isPaused && _awaitingAudio.value -> "Waiting for audio: leading silence is trimmed"
-            isRecording -> getString(R.string.notification_text_elapsed, elapsed) +
-                if (hasSignal && !isPaused) " | signal" else ""
-            else -> if (hasSignal) "USB signal ready" else "Waiting for mixer signal"
+            finishingVideo -> withRec(MessageTranslator.translate(this, live.videoJoinMessage.orEmpty()))
+            live.status == LiveStreamStatus.LIVE && live.localOnly -> withRec(getString(R.string.live_saving_video_joined))
+            healthWarning != null -> withRec(healthWarning)
+            live.status == LiveStreamStatus.LIVE ->
+                withRec(getString(R.string.notification_streaming, live.bitrateBitsPerSecond / 1_000_000f))
+            live.isActive -> MessageTranslator.translate(this, live.message)
+            isRecording && !isPaused && _awaitingAudio.value -> getString(R.string.notification_waiting_audio)
+            isRecording -> listOfNotNull(getString(R.string.notification_text_elapsed, elapsed),
+                getString(R.string.notification_signal).takeIf { hasSignal && !isPaused }).joinToString(" | ")
+            else -> getString(if (hasSignal) R.string.health_signal_ready else R.string.notification_waiting_signal)
         }
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -1689,7 +1898,7 @@ class RecordingService : LifecycleService() {
             builder.addAction(
                 NotificationCompat.Action(
                     android.R.drawable.ic_menu_close_clear_cancel,
-                    "Stop live",
+                    getString(R.string.notification_stop_live),
                     servicePendingIntent(ACTION_STOP_LIVE)
                 )
             )
@@ -1734,5 +1943,6 @@ private data class StopResult(
     val companionName: String?,
     val tracksSaved: Int = 0,
     val tracksFolder: String? = null,
-    val trackNotice: String? = null
+    val trackNotice: String? = null,
+    val phoneMicSaved: Boolean = false
 )

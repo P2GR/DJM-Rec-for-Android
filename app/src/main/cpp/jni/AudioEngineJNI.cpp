@@ -1,4 +1,5 @@
 #include <jni.h>
+#include <algorithm>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -345,8 +346,32 @@ Java_com_audiopro_djmrec_audio_AudioEngine_getMasterChannelOffset(JNIEnv* /*env*
 
 JNIEXPORT jint JNICALL
 Java_com_audiopro_djmrec_audio_AudioEngine_setPioneerTrackSource(
-    JNIEnv* /*env*/, jobject /*thiz*/, jint output, jint source) {
-    return UsbAudioEngine::instance().setPioneerTrackSource(output, source);
+    JNIEnv* /*env*/, jobject /*thiz*/, jint output, jint source, jint restoreSource) {
+    return UsbAudioEngine::instance().setPioneerTrackSource(output, source, restoreSource);
+}
+
+// --- Phone mic -------------------------------------------------------------------------
+
+JNIEXPORT void JNICALL
+Java_com_audiopro_djmrec_audio_AudioEngine_beginPhoneMic(
+    JNIEnv* /*env*/, jobject /*thiz*/, jint micSampleRate, jboolean newRecording) {
+    UsbAudioEngine::instance().beginMic(micSampleRate, newRecording == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL
+Java_com_audiopro_djmrec_audio_AudioEngine_endPhoneMic(JNIEnv* /*env*/, jobject /*thiz*/) {
+    UsbAudioEngine::instance().endMic();
+}
+
+JNIEXPORT void JNICALL
+Java_com_audiopro_djmrec_audio_AudioEngine_pushPhoneMic(
+    JNIEnv* env, jobject /*thiz*/, jshortArray samples, jint count) {
+    if (!samples || count <= 0) return;
+    const jsize length = std::min<jsize>(count, env->GetArrayLength(samples));
+    static thread_local std::vector<jshort> buffer; // MicCapture's reader thread, not the audio thread
+    if (buffer.size() < static_cast<size_t>(length)) buffer.resize(length);
+    env->GetShortArrayRegion(samples, 0, length, buffer.data());
+    UsbAudioEngine::instance().pushMicSamples(reinterpret_cast<const int16_t*>(buffer.data()), length);
 }
 
 JNIEXPORT jint JNICALL

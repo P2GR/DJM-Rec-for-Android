@@ -40,7 +40,9 @@ data class MultitrackSettings(
     val chosenSources: Map<Int, Int> = emptyMap(),
     /** Source read back from the mixer per USB output. */
     val currentSources: Map<Int, Int> = emptyMap(),
-    val routingErrors: Map<Int, String> = emptyMap()
+    val routingErrors: Map<Int, String> = emptyMap(),
+    /** Also save the master pair untouched (0 dB, no limiter) as a raw track. */
+    val rawMaster: Boolean = false
 )
 
 object MultitrackRows {
@@ -62,7 +64,9 @@ object MultitrackRows {
             val options = catalog?.let { PioneerTrackRouting.options(it, output) }.orEmpty()
             val selected = if (options.isEmpty()) null
                 else settings.currentSources[output] ?: settings.chosenSources[output] ?: catalog?.preset?.getOrNull(output)
-            val source = selected?.let { PioneerTrackRouting.source(it, catalog?.channelOfOutput?.getOrNull(output)) }
+            val source = selected?.let {
+                PioneerTrackRouting.source(it, catalog?.channelOfOutput?.getOrNull(output), catalog?.labels.orEmpty())
+            }
             val isMaster = channels.index == masterTrack
             val usbFileLabel = if (channels.width == 2) "USB ${channels.firstChannel + 1}-${channels.firstChannel + 2}"
                 else "USB ${channels.firstChannel + 1}"
@@ -80,12 +84,12 @@ object MultitrackRows {
                     channels.width == 1 -> "Mono input"
                     else -> "Stereo input"
                 },
-                fileLabel = source?.label ?: usbFileLabel,
+                fileLabel = if (isMaster) "Master (raw)" else source?.label ?: usbFileLabel,
                 // The master pair stays on the mix: its route is owned by the recording itself.
                 sourceOptions = if (isMaster) emptyList() else options,
                 selectedSource = selected,
                 routingError = settings.routingErrors[output],
-                armed = !isMaster && (settings.armed[channels.index] ?: true),
+                armed = if (isMaster) settings.rawMaster else settings.armed[channels.index] ?: true,
                 gainDb = settings.gainsDb[channels.index] ?: 0f
             )
         }

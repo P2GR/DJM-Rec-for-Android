@@ -10,9 +10,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.ui.theme.BackgroundDark
 import com.audiopro.djmrec.ui.theme.TextSecondary
 import androidx.lifecycle.repeatOnLifecycle
@@ -58,8 +60,9 @@ fun RgbWaveform(bins: FloatArray, modifier: Modifier = Modifier, smooth: Boolean
             }
         }
     }
+    val description = stringResource(R.string.waveform_description)
     Canvas(modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(BackgroundDark)
-        .semantics { contentDescription = "Live waveform in CDJ 3-band style. Blue = low, amber = mid, white = high, mixed where bands overlap. New audio enters at right." }) {
+        .semantics { contentDescription = description }) {
         val lag = timeline.lag(frame.longValue, smooth && active)
         val center = size.height / 2f
         for (line in 1..5) {

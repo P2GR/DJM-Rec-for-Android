@@ -1,5 +1,8 @@
 package com.audiopro.djmrec.streaming
 
+import androidx.annotation.StringRes
+import com.audiopro.djmrec.R
+
 enum class StreamSetupStatus {
     IDLE,
     CONNECTING,
@@ -8,10 +11,10 @@ enum class StreamSetupStatus {
     ERROR
 }
 
-enum class YouTubePrivacy(val apiValue: String, val label: String) {
-    PRIVATE("private", "Private"),
-    UNLISTED("unlisted", "Unlisted"),
-    PUBLIC("public", "Public")
+enum class YouTubePrivacy(val apiValue: String, @StringRes val label: Int) {
+    PRIVATE("private", R.string.live_privacy_private),
+    UNLISTED("unlisted", R.string.live_privacy_unlisted),
+    PUBLIC("public", R.string.live_privacy_public)
 }
 
 data class StreamCredentials(

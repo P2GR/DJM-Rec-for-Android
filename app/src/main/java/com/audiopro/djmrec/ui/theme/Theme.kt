@@ -13,17 +13,34 @@ import androidx.compose.ui.unit.dp
 private val DjmRecColorScheme = darkColorScheme(
     primary = AccentGreen,
     onPrimary = BackgroundDark,
+    primaryContainer = SelectedContainer,
+    onPrimaryContainer = AccentGreen,
+    inversePrimary = AccentGreen,
     secondary = AccentAmber,
     onSecondary = BackgroundDark,
+    // Tonal buttons, selected chips and slider rails read as selected (mint), never as a warning (amber).
+    secondaryContainer = SelectedContainer,
+    onSecondaryContainer = AccentGreen,
     background = BackgroundDark,
     onBackground = TextPrimary,
     surface = SurfaceDark,
     onSurface = TextPrimary,
     surfaceVariant = SurfaceVariantDark,
     onSurfaceVariant = TextSecondary,
+    // Snackbars stay dark: Material's light bar would glare in a dark booth.
+    inverseSurface = SurfaceBrightDark,
+    inverseOnSurface = TextPrimary,
     outline = OutlineSubtle,
+    outlineVariant = OutlineSubtle,
     error = AccentRed,
-    onError = BackgroundDark
+    onError = BackgroundDark,
+    surfaceDim = BackgroundDark,
+    surfaceBright = SurfaceBrightDark,
+    surfaceContainerLowest = SurfaceLowestDark,
+    surfaceContainerLow = SurfaceDark,
+    surfaceContainer = SurfaceHighDark,
+    surfaceContainerHigh = SurfaceVariantDark,
+    surfaceContainerHighest = SurfaceBrightDark
 )
 
 /** Generous, consistent radii: tiles 10dp, fields/sheets 16dp, cards 20dp, big sheets 28dp. */

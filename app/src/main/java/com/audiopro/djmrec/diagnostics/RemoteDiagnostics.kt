@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Bundle
 import android.util.Log
 import com.audiopro.djmrec.BuildConfig
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.AudioEngine
 import com.audiopro.djmrec.audio.RecordingHealthLevel
 import com.audiopro.djmrec.usb.UsbAudioDeviceInfo
@@ -27,7 +28,8 @@ object RemoteDiagnostics {
     private lateinit var analytics: FirebaseAnalytics
     private val _enabled = MutableStateFlow(true)
     val enabled = _enabled.asStateFlow()
-    private val _status = MutableStateFlow("Starting diagnostics")
+    /** String resource for the Settings status line. */
+    private val _status = MutableStateFlow(R.string.diagnostics_status_starting)
     val status = _status.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val queue = Channel<() -> Unit>(64)
@@ -76,18 +78,18 @@ object RemoteDiagnostics {
         _enabled.value = app.getSharedPreferences("settings", 0).getBoolean(KEY, true)
         scope.launch {
             for (task in queue) if (_enabled.value) runCatching(task).onFailure {
-                _status.value = "Diagnostics unavailable; recording is unaffected"
+                _status.value = R.string.diagnostics_status_unavailable
                 Log.w("RemoteDiagnostics", "Firebase telemetry operation failed: ${it.javaClass.simpleName}")
             }
         }
-        if (_enabled.value) safelyInitialize() else _status.value = "Automatic diagnostics off"
+        if (_enabled.value) safelyInitialize() else _status.value = R.string.diagnostics_status_off
         PreviousExitReporter.check(app, _enabled.value)
     }
 
     @Synchronized
     fun setEnabled(value: Boolean) {
         if (!app.getSharedPreferences("settings", 0).edit().putBoolean(KEY, value).commit()) {
-            _status.value = "Could not save diagnostics preference; try again"
+            _status.value = R.string.diagnostics_status_save_failed
             return
         }
         _enabled.value = value
@@ -101,7 +103,7 @@ object RemoteDiagnostics {
             if (initialized) {
                 crashlytics.setCrashlyticsCollectionEnabled(true)
                 analytics.setAnalyticsCollectionEnabled(true)
-                _status.value = "Firebase telemetry on · delivery requires internet"
+                _status.value = R.string.diagnostics_status_on
             }
             val current = (app as? com.audiopro.djmrec.DjmRecApplication)?.usbAudioManager?.deviceState?.value
             device(current)
@@ -112,13 +114,13 @@ object RemoteDiagnostics {
                 crashlytics.setCrashlyticsCollectionEnabled(false)
                 analytics.setAnalyticsCollectionEnabled(false)
             }
-            _status.value = "Automatic diagnostics off"
+            _status.value = R.string.diagnostics_status_off
         }
     }
 
     private fun safelyInitialize() {
         runCatching { initialize() }.onFailure {
-            _status.value = "Diagnostics unavailable; recording is unaffected"
+            _status.value = R.string.diagnostics_status_unavailable
             Log.w("RemoteDiagnostics", "Firebase telemetry initialization failed: ${it.javaClass.simpleName}")
         }
     }
@@ -171,7 +173,7 @@ object RemoteDiagnostics {
     private fun initialize() {
         if (initialized) return
         if (!BuildConfig.FIREBASE_CONFIGURED) {
-            _status.value = "Firebase telemetry disabled for this build"
+            _status.value = R.string.diagnostics_status_build_disabled
             return
         }
         crashlytics = FirebaseCrashlytics.getInstance()
@@ -184,7 +186,7 @@ object RemoteDiagnostics {
         crashlytics.setCustomKey("mixer.connected", false)
         initialized = true
         if (!_enabled.value) return
-        _status.value = "Firebase telemetry on · delivery requires internet"
+        _status.value = R.string.diagnostics_status_on
         event("App", "Diagnostics initialized; build=${BuildConfig.BUILD_TYPE} version=${BuildConfig.VERSION_NAME}")
     }
 

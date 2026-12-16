@@ -12,7 +12,10 @@ import android.hardware.usb.UsbManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
+import com.audiopro.djmrec.AppLanguage
+import com.audiopro.djmrec.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +55,12 @@ class UsbAudioManager(private val context: Context) {
     val connectionNotice = _connectionNotice.asStateFlow()
     private var requestedDeviceName: String? = null
     private val diagnosticDevices = mutableSetOf<String>()
+
+    /** Shows a notice in the app language; diagnostics get the English text. */
+    private fun notice(@StringRes id: Int, vararg args: Any) {
+        _connectionNotice.value = context.getString(id, *args)
+        com.audiopro.djmrec.diagnostics.RemoteDiagnostics.event("UsbConnection", AppLanguage.english(context).getString(id, *args))
+    }
 
     private fun trace(device: UsbDevice, stage: String, detail: String = "") =
         com.audiopro.djmrec.diagnostics.RemoteDiagnostics.usbEvent(device.deviceName,
@@ -121,7 +130,7 @@ class UsbAudioManager(private val context: Context) {
                     if (_deviceState.value?.deviceName == device.deviceName) {
                         Log.i(TAG, "Mixer detached: ${device.deviceName}")
                         _deviceState.value = null
-                        _connectionNotice.value = "USB input disconnected. Reconnect to continue."
+                        notice(R.string.usb_notice_disconnected)
                     }
                     refreshInputs()
                 }
@@ -174,8 +183,7 @@ class UsbAudioManager(private val context: Context) {
         if (device == null) {
             Log.w(TAG, "$reason: no connected device exposes a supported audio capture interface")
             _deviceState.value = null
-            _connectionNotice.value = if (_inputs.value.isEmpty()) "Connect a mixer or USB audio interface using a data cable."
-                else "Connected USB devices expose no audio capture input. Use the PC/Mac audio port, not a storage or Link Export connection."
+            notice(if (_inputs.value.isEmpty()) R.string.usb_notice_connect else R.string.usb_notice_no_capture_input)
             return false
         }
         Log.i(TAG, "$reason: found USB audio class device ${device.deviceName}; connecting")
@@ -235,13 +243,13 @@ class UsbAudioManager(private val context: Context) {
 
         Log.i(TAG, "UAC candidate attached: ${device.deviceName} (${device.vendorId}:${device.productId})")
         requestedDeviceName = device.deviceName
-        _connectionNotice.value = "Checking ${device.productName ?: "USB input"}..."
+        device.productName?.let { notice(R.string.usb_notice_checking, it) } ?: notice(R.string.usb_notice_checking_unnamed)
 
         if (usbManager.hasPermission(device)) {
             Log.i(TAG, "Already have permission for ${device.deviceName}; inspecting descriptors")
             inspectAndPublish(device)
         } else {
-            _connectionNotice.value = "Allow USB access to ${device.productName ?: "your input"}."
+            device.productName?.let { notice(R.string.usb_notice_allow, it) } ?: notice(R.string.usb_notice_allow_unnamed)
             Log.i(TAG, "No permission yet for ${device.deviceName}; requesting")
             requestPermission(device)
         }
@@ -269,7 +277,7 @@ class UsbAudioManager(private val context: Context) {
             }
         } else {
             Log.w(TAG, "USB permission denied for ${device.deviceName}")
-            _connectionNotice.value = "USB access denied. Open Inputs and select the device to retry."
+            notice(R.string.usb_notice_denied)
         }
         refreshInputs()
     }
@@ -283,7 +291,7 @@ class UsbAudioManager(private val context: Context) {
         if (connection == null) {
             trace(device, "inspectAndPublish", "FAILED: Android could not open USB control connection")
             Log.e(TAG, "Failed to open control connection to ${device.deviceName}")
-            _connectionNotice.value = "Could not open USB input. Check permission and reconnect."
+            notice(R.string.usb_notice_open_failed)
             return
         }
 
@@ -377,8 +385,12 @@ class UsbAudioManager(private val context: Context) {
             trace(device, "inspectAndPublish", "FAILED: no supported capture format; configuration logged under MixerCapabilities and UsbDescriptors")
             Log.w(TAG, "${device.deviceName} exposes no usable isochronous IN audio streaming interface")
             _deviceState.value = null
-            _connectionNotice.value = AllInOneProfile.find(device.vendorId, device.productId)?.takeIf { it == AllInOneProfile.XDJ_RX3 }?.setupHint
-                ?: "${device.productName ?: "This device"} exposes no supported PCM capture format. Try its PC/Mac audio mode. A vendor-specific format needs a verified driver profile."
+            val rx3Hint = AllInOneProfile.find(device.vendorId, device.productId)?.takeIf { it == AllInOneProfile.XDJ_RX3 }?.setupHint
+            when {
+                rx3Hint != null -> notice(rx3Hint)
+                device.productName != null -> notice(R.string.usb_notice_no_format, device.productName!!)
+                else -> notice(R.string.usb_notice_no_format_unnamed)
+            }
             return
         }
         Log.i(
@@ -549,7 +561,7 @@ class UsbAudioManager(private val context: Context) {
     private fun establishPioneerRoute(connection: UsbDeviceConnection, profile: PioneerMixerProfile) {
         // DJM-450 is configured after native SET_INTERFACE/SET_CUR, with the actual selected
         // pair. A pre-claim write to the default pair cannot initialize an explicit USB5/6 route.
-        if (profile == PioneerMixerProfile.DJM_450) return
+        if (profile == PioneerMixerProfile.DJM_450 || profile == PioneerMixerProfile.DJM_250MK2) return
         val defaultOutput = profile.defaultCaptureChannelOffset / 2
         val outputs = (listOf(defaultOutput) + profile.additionalMixOutputs)
             .distinct()

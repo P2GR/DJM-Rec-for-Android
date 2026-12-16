@@ -78,6 +78,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -85,7 +87,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.audiopro.djmrec.AppLanguage
 import com.audiopro.djmrec.BuildConfig
+import com.audiopro.djmrec.R
+import com.audiopro.djmrec.translated
 import com.audiopro.djmrec.audio.RecordingState
 import com.audiopro.djmrec.streaming.LivePlatform
 import com.audiopro.djmrec.streaming.LiveStreamConfig
@@ -121,6 +126,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun LiveStreamScreen(viewModel: MainViewModel) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val recordingState by viewModel.recordingState.collectAsState()
     val liveState by viewModel.liveStreamState.collectAsState()
     val setupState by viewModel.streamSetupState.collectAsState()
@@ -128,6 +134,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
     var platform by rememberSaveable { mutableStateOf(LivePlatform.YOUTUBE) }
     var serverUrl by rememberSaveable { mutableStateOf(LivePlatform.YOUTUBE.defaultServerUrl) }
     var streamKey by viewModel.liveStreamKey
+    var extraDestinations by viewModel.liveExtraDestinations
     var videoMode by rememberSaveable { mutableStateOf(LiveVideoMode.BACK_CAMERA) }
     var step by rememberSaveable { mutableStateOf(0) }
     var confirmEnd by remember { mutableStateOf(false) }
@@ -135,17 +142,24 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
     // Stream shape follows how the phone is held when the user goes live. The encoder keeps that
     // orientation for the whole broadcast; on-screen controls rotate with the device.
     val streamPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
-    val orientationLabel = if (streamPortrait) "Portrait (9:16)" else "Landscape (16:9)"
+    val draft = LiveStreamConfig(platform, serverUrl, streamKey, videoMode, streamPortrait)
+    val orientationLabel = stringResource(when {
+        !draft.landscapeFrame -> R.string.live_orientation_portrait
+        draft.portraitPicture -> R.string.live_orientation_portrait_centred
+        else -> R.string.live_orientation_landscape
+    })
     val artworkPreferences = remember(context) {
         context.getSharedPreferences("livestream", Context.MODE_PRIVATE)
     }
     var artworkUri by rememberSaveable {
         mutableStateOf(artworkPreferences.getString("custom_artwork_uri", null))
     }
+    // English, like the validation errors, so the fields below can route it by its wording.
     var localError by remember { mutableStateOf<String?>(null) }
+    val english = remember(context) { AppLanguage.english(context) }
     var pendingCameraConfig by remember { mutableStateOf<LiveStreamConfig?>(null) }
     var youtubeTitle by rememberSaveable {
-        mutableStateOf("DJ Set ${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}")
+        mutableStateOf(resources.getString(R.string.live_youtube_title_default, SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())))
     }
     var youtubePrivacy by rememberSaveable { mutableStateOf(YouTubePrivacy.UNLISTED) }
     var destinationUrl by rememberSaveable { mutableStateOf<String?>(null) }
@@ -156,23 +170,23 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
 
     fun openUrl(url: String) {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-            .onFailure { localError = "No browser is available" }
+            .onFailure { localError = english.getString(R.string.live_error_no_browser) }
     }
 
     fun shareBroadcast(url: String) {
         val share = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, youtubeTitle)
-            putExtra(Intent.EXTRA_TEXT, "Watch my DJ set live: $url")
+            putExtra(Intent.EXTRA_TEXT, resources.getString(R.string.live_share_text, url))
         }
-        runCatching { context.startActivity(Intent.createChooser(share, "Share broadcast")) }
-            .onFailure { localError = "No sharing app is available" }
+        runCatching { context.startActivity(Intent.createChooser(share, resources.getString(R.string.live_share_broadcast))) }
+            .onFailure { localError = english.getString(R.string.live_error_no_share_app) }
     }
 
     fun acceptYouTubeToken(token: String?) {
         authorizing = false
         if (token.isNullOrBlank()) {
-            viewModel.setStreamSetupError(LivePlatform.YOUTUBE, "Google did not return an access token")
+            viewModel.setStreamSetupError(LivePlatform.YOUTUBE, resources.getString(R.string.live_google_no_token))
         } else {
             viewModel.prepareYouTubeDestination(token, youtubeTitle, youtubePrivacy)
         }
@@ -203,7 +217,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
     fun connectYouTube() {
         val activity = context as? Activity
         if (activity == null) {
-            viewModel.setStreamSetupError(LivePlatform.YOUTUBE, "YouTube authorization is unavailable")
+            viewModel.setStreamSetupError(LivePlatform.YOUTUBE, resources.getString(R.string.live_youtube_auth_unavailable))
             return
         }
         val request = AuthorizationRequest.builder()
@@ -218,7 +232,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                         googleAuthorization.launch(IntentSenderRequest.Builder(pendingIntent.intentSender).build())
                     } else {
                         authorizing = false
-                        viewModel.setStreamSetupError(LivePlatform.YOUTUBE, "Google could not open sign-in. Try again.")
+                        viewModel.setStreamSetupError(LivePlatform.YOUTUBE, resources.getString(R.string.live_google_signin_failed))
                     }
                 } else {
                     acceptYouTubeToken(result.accessToken)
@@ -229,7 +243,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                 viewModel.setStreamSetupError(
                     LivePlatform.YOUTUBE,
                     if (error is ApiException) googleAuthorizationError(context, error)
-                    else error.localizedMessage ?: "Google authorization failed"
+                    else error.localizedMessage ?: resources.getString(R.string.live_google_auth_failed)
                 )
             }
     }
@@ -242,7 +256,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
         if (granted && config != null) {
             viewModel.startLiveStream(config)
         } else if (!granted) {
-            localError = "Camera permission was denied. Choose Custom artwork or allow Camera."
+            localError = english.getString(R.string.live_camera_denied)
         }
     }
 
@@ -313,9 +327,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
     }
 
     val localOnly = platform == LivePlatform.LOCAL
-    val destinationReady = localOnly || runCatching {
-        LiveStreamConfig(platform, serverUrl, streamKey, videoMode, streamPortrait).endpoint()
-    }.isSuccess
+    val destinationReady = localOnly || runCatching { draft.endpoint() }.isSuccess
     val videoWillSave = localOnly || (saveVideo && videoMode != LiveVideoMode.ARTWORK)
     val pictureReady = videoMode != LiveVideoMode.ARTWORK || !artworkUri.isNullOrBlank()
     val streamQuality by viewModel.streamQuality.collectAsState()
@@ -324,8 +336,9 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
 
     fun goLive() {
         val config = LiveStreamConfig(platform, serverUrl, streamKey, videoMode, streamPortrait, artworkUri,
-            quality = streamQuality, recordVideo = videoWillSave, alsoRecordAudio = alsoRecordAudio)
-        localError = if (config.streams) runCatching { config.endpoint() }.exceptionOrNull()?.message else null
+            quality = streamQuality, recordVideo = videoWillSave, alsoRecordAudio = alsoRecordAudio,
+            extraDestinations = extraDestinations)
+        localError = if (config.streams) runCatching { config.endpoint(); config.extraEndpoints() }.exceptionOrNull()?.message else null
         if (localError != null) { step = 0; return }
         if (!pictureReady) { step = 1; return }
         if (videoMode != LiveVideoMode.ARTWORK && ContextCompat.checkSelfPermission(context,
@@ -342,69 +355,72 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (liveState.isActive) {
                 LiveStatusCard(liveState, captureReady)
-                Text(when {
-                    liveState.localOnly -> "Your camera video and mixer audio are being saved to Movies/DJMRec."
-                    liveState.usesCamera -> "Your camera and mixer audio are streaming to viewers."
-                    else -> "Your artwork and mixer audio are streaming. You can keep recording locally."
-                })
+                Text(stringResource(when {
+                    liveState.localOnly -> R.string.live_active_local
+                    liveState.usesCamera -> R.string.live_active_camera
+                    else -> R.string.live_active_artwork
+                }))
                 if (liveState.recordingVideo) {
-                    Text("Saving video · part ${liveState.videoSegment} · new part every ${VideoRecordingPolicy.SEGMENT_MINUTES} min",
+                    Text(stringResource(R.string.live_saving_video_joined),
                         style = MaterialTheme.typography.bodyMedium, color = AccentGreen)
                 }
-                liveState.videoMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = AccentAmber) }
+                liveState.videoMessage?.let { Text(translated(it), style = MaterialTheme.typography.bodySmall, color = AccentAmber) }
+                VideoJoinStatus(liveState)
+                liveState.extraMessage?.let { Text(translated(it), style = MaterialTheme.typography.bodySmall, color = AccentAmber) }
                 if (liveState.overheated) {
-                    Text("Phone is overheating: frame rate and video bitrate reduced until it cools down.",
+                    Text(stringResource(R.string.live_overheating),
                         style = MaterialTheme.typography.bodySmall, color = AccentAmber)
                 }
                 if (liveState.recordingVideo && !liveState.localOnly) {
                     OutlinedButton(onClick = viewModel::stopVideoRecording, modifier = Modifier.fillMaxWidth()) {
-                        Text("Stop saving video")
+                        Text(stringResource(R.string.live_stop_saving_video))
                     }
                 }
                 if (liveState.usesCamera) {
                     Button(onClick = { viewModel.cameraConsoleOpen.value = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Return to camera")
+                        Text(stringResource(R.string.live_return_to_camera))
                     }
                 }
                 youtubeBroadcast.viewerCount?.let { count ->
-                    Text("${formatViewerCount(count)} watching now",
+                    Text(stringResource(R.string.live_watching_now, formatViewerCount(count)),
                         style = MaterialTheme.typography.titleMedium, color = AccentGreen)
                 }
                 youtubeBroadcast.healthIssues.forEach { issue ->
                     Text(issue, style = MaterialTheme.typography.bodySmall, color = AccentAmber)
                 }
                 youtubeBroadcast.watchUrl?.let { url ->
-                    OutlinedButton(onClick = { shareBroadcast(url) }) { Text("Share broadcast") }
+                    OutlinedButton(onClick = { shareBroadcast(url) }) { Text(stringResource(R.string.live_share_broadcast)) }
                 }
                 youtubeBroadcast.studioUrl?.let { url ->
-                    OutlinedButton(onClick = { openUrl(url) }) { Text("Open YouTube Studio") }
+                    OutlinedButton(onClick = { openUrl(url) }) { Text(stringResource(R.string.live_open_studio)) }
                 }
             } else {
+                VideoJoinStatus(liveState)
                 if (youtubeBroadcast.status == YouTubeBroadcastStatus.INTERRUPTED) {
                     Surface(color = AccentAmber.copy(alpha = 0.14f), shape = RoundedCornerShape(16.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("YouTube broadcast still open", style = MaterialTheme.typography.titleMedium,
+                            Text(stringResource(R.string.live_broadcast_still_open), style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold)
-                            Text(youtubeBroadcast.message, style = MaterialTheme.typography.bodyMedium)
+                            Text(translated(youtubeBroadcast.message), style = MaterialTheme.typography.bodyMedium)
                             Button(onClick = viewModel::resumeYouTubeBroadcast,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                                Text("Resume broadcast")
+                                Text(stringResource(R.string.live_resume_broadcast))
                             }
                             OutlinedButton(onClick = viewModel::endYouTubeBroadcast,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                                Text("End broadcast")
+                                Text(stringResource(R.string.live_end_broadcast))
                             }
                         }
                     }
                 }
-                Text("Share your set", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Choose a destination and picture, then go live. Your USB mixer arms automatically.",
+                Text(stringResource(R.string.live_share_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.live_intro),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Connect", "Picture", "Go live").forEachIndexed { index, label ->
+                    listOf(R.string.live_step_connect, R.string.live_step_picture, R.string.live_step_go_live).forEachIndexed { index, label ->
                         FilterChip(selected = step == index,
                             onClick = { step = index }, enabled = index == 0 || destinationReady && (index == 1 || pictureReady),
-                            label = { Text("${index + 1} $label") })
+                            label = { Text(stringResource(R.string.live_step, index + 1, stringResource(label))) })
                     }
                 }
                 val reducedMotion = rememberReducedMotion()
@@ -420,10 +436,10 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 when (currentStep) {
                     0 -> {
-                        Text("Where are you streaming?", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.live_where), style = MaterialTheme.typography.titleMedium)
                         LivePlatform.entries.forEach { option ->
                             LiveChoiceButton(
-                                label = option.label,
+                                label = translated(option.label),
                                 selected = platform == option,
                                 enabled = !setupState.isBusy && !authorizing,
                                 onClick = {
@@ -439,65 +455,84 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                             )
                         }
                         // Field-level validation feedback: errors point at the field that caused them.
-                        val keyError = localError?.takeIf { it.contains("key", ignoreCase = true) }
-                        val serverError = localError?.takeIf { keyError == null }
+                        val extraError = localError?.takeIf { it.startsWith("Extra destination") }
+                        val keyError = localError?.takeIf { extraError == null && it.contains("key", ignoreCase = true) }
+                        val serverError = localError?.takeIf { keyError == null && extraError == null }
                         when (platform) {
                             LivePlatform.YOUTUBE -> {
                                 if (destinationReady) {
-                                    Text("YouTube destination ready", color = AccentGreen)
+                                    Text(stringResource(R.string.live_youtube_ready), color = AccentGreen)
                                     (youtubeBroadcast.watchUrl ?: destinationUrl)?.let { url ->
-                                        TextButton(onClick = { openUrl(url) }) { Text("Open broadcast") }
+                                        TextButton(onClick = { openUrl(url) }) { Text(stringResource(R.string.live_open_broadcast)) }
                                     }
                                 } else {
                                     OutlinedTextField(
                                         value = youtubeTitle,
                                         onValueChange = { youtubeTitle = it },
                                         enabled = !setupState.isBusy && !authorizing,
-                                        label = { Text("Broadcast title") },
-                                        supportingText = { Text(if (youtubeTitle.isBlank()) "Required" else "Shown on YouTube to viewers.") },
+                                        label = { Text(stringResource(R.string.live_broadcast_title)) },
+                                        supportingText = { Text(stringResource(if (youtubeTitle.isBlank()) R.string.live_required else R.string.live_title_hint)) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         YouTubePrivacy.entries.forEach { option ->
                                             FilterChip(youtubePrivacy == option, { youtubePrivacy = option }, enabled = !setupState.isBusy && !authorizing,
-                                                label = { Text(option.label) })
+                                                label = { Text(stringResource(option.label)) })
                                         }
                                     }
                                 }
                             }
                             LivePlatform.MIXCLOUD -> {
-                                Text("Open Mixcloud, sign in, then copy your stream key here. Mixcloud Pro is required.")
-                                OutlinedButton(onClick = { platform.setupUrl?.let(::openUrl) }) { Text("Open Mixcloud setup") }
-                                StreamKeyField(streamKey, { streamKey = it; localError = null }, "Mixcloud stream key", keyError != null, keyError)
+                                Text(stringResource(R.string.live_mixcloud_hint))
+                                OutlinedButton(onClick = { platform.setupUrl?.let(::openUrl) }) { Text(stringResource(R.string.live_open_mixcloud)) }
+                                StreamKeyField(streamKey, { streamKey = it; localError = null }, stringResource(R.string.live_mixcloud_key),
+                                    keyError != null, keyError?.let { translated(it) })
                             }
                             LivePlatform.LOCAL -> {
-                                Text("Nothing is streamed. Your camera video and the mixer audio are saved as MP4 in " +
-                                    "Movies/DJMRec, in ${VideoRecordingPolicy.SEGMENT_MINUTES}-minute parts so a crash " +
-                                    "can only cost the part being written.")
+                                Text(stringResource(R.string.live_local_hint_joined, VideoRecordingPolicy.SEGMENT_MINUTES))
                             }
                             LivePlatform.CUSTOM -> {
-                                Text("Copy the server and stream key from your streaming service.")
-                                OutlinedTextField(serverUrl, { serverUrl = it; localError = null }, label = { Text("RTMP / RTMPS server") },
+                                Text(stringResource(R.string.live_custom_hint))
+                                OutlinedTextField(serverUrl, { serverUrl = it; localError = null }, label = { Text(stringResource(R.string.live_server_label)) },
                                     singleLine = true, isError = serverError != null,
-                                    supportingText = serverError?.let { text -> { Text(text) } },
+                                    supportingText = serverError?.let { text -> { Text(translated(text)) } },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                                     modifier = Modifier.fillMaxWidth())
-                                StreamKeyField(streamKey, { streamKey = it; localError = null }, "Stream key", keyError != null, keyError)
+                                StreamKeyField(streamKey, { streamKey = it; localError = null }, stringResource(R.string.live_stream_key),
+                                    keyError != null, keyError?.let { translated(it) })
+                            }
+                        }
+                        if (!localOnly) {
+                            Text(stringResource(R.string.live_also_stream), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.live_extra_hint),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val shown = (extraDestinations.indexOfLast { it.isNotBlank() } + 2)
+                                .coerceAtMost(LiveStreamConfig.MAX_EXTRA_DESTINATIONS)
+                            repeat(shown) { index ->
+                                StreamKeyField(extraDestinations.getOrElse(index) { "" }, { value ->
+                                    extraDestinations = List(maxOf(extraDestinations.size, index + 1)) {
+                                        if (it == index) value else extraDestinations.getOrElse(it) { "" }
+                                    }
+                                    localError = null
+                                }, stringResource(R.string.live_extra_destination, index + 1),
+                                    extraError?.startsWith("Extra destination ${index + 1}") == true,
+                                    extraError?.takeIf { it.startsWith("Extra destination ${index + 1}") }?.let { translated(it) })
                             }
                         }
                         if (setupState.isBusy || authorizing) {
                             LinearProgressIndicator(Modifier.fillMaxWidth())
-                            Text(if (authorizing) "Connecting to Google..." else setupState.message)
+                            Text(if (authorizing) stringResource(R.string.live_connecting_google) else translated(setupState.message))
                         } else if (setupState.status == StreamSetupStatus.ERROR) {
-                            Text(setupState.message, color = MaterialTheme.colorScheme.error)
+                            Text(translated(setupState.message), color = MaterialTheme.colorScheme.error)
                         }
                     }
                     1 -> {
-                        Text(if (localOnly) "Which camera?" else "What will viewers see?", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(if (localOnly) R.string.live_which_camera else R.string.live_what_viewers_see),
+                            style = MaterialTheme.typography.titleMedium)
                         LiveVideoMode.entries.filter { !localOnly || it != LiveVideoMode.ARTWORK }.forEach { option ->
                             LiveChoiceButton(
-                                label = option.label,
+                                label = stringResource(option.label),
                                 selected = videoMode == option,
                                 onClick = { videoMode = option; localError = null }
                             )
@@ -507,14 +542,19 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                                 artworkUri = null
                                 artworkPreferences.edit().remove("custom_artwork_uri").apply()
                             })
-                            Text("Still artwork uses less power than the camera.", style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.live_artwork_power), style = MaterialTheme.typography.bodySmall)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Stream orientation: $orientationLabel")
+                            Text(stringResource(R.string.live_orientation, orientationLabel))
                         }
-                        Text("Matches how you hold your phone when you go live. The stream keeps this shape; on-screen controls rotate with your phone.",
+                        Text(stringResource(R.string.live_orientation_hint),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(if (localOnly) "Video quality" else "Stream quality", style = MaterialTheme.typography.titleMedium)
+                        if (draft.portraitPicture && draft.landscapeFrame) {
+                            Text(stringResource(R.string.live_mixcloud_pillarbox),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(stringResource(if (localOnly) R.string.live_video_quality else R.string.live_stream_quality),
+                            style = MaterialTheme.typography.titleMedium)
                         LiveStreamQuality.PRESETS.forEach { option ->
                             LiveChoiceButton(
                                 label = option.detail,
@@ -523,7 +563,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                             )
                         }
                         LiveChoiceButton(
-                            label = "Custom",
+                            label = stringResource(R.string.live_quality_custom),
                             selected = !streamQuality.preset,
                             onClick = {
                                 if (streamQuality.preset) {
@@ -534,7 +574,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                             }
                         )
                         if (!streamQuality.preset) {
-                            Text("Resolution", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.live_resolution), style = MaterialTheme.typography.titleSmall)
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 listOf(720 to 1280, 1080 to 1920, 1440 to 2560).forEach { (height, width) ->
@@ -545,7 +585,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                                     )
                                 }
                             }
-                            Text("Bitrate: ${streamQuality.videoBitrate / 1_000_000} Mbps",
+                            Text(stringResource(R.string.live_bitrate, streamQuality.videoBitrate / 1_000_000),
                                 style = MaterialTheme.typography.titleSmall)
                             Slider(
                                 value = (streamQuality.videoBitrate / 1_000_000).toFloat(),
@@ -556,23 +596,32 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                                 steps = 24
                             )
                         }
-                        Text("Higher resolutions and bitrates need a strong upstream connection. If viewers see stuttering or the stream drops, choose 720p or lower the bitrate.",
+                        if (platform == LivePlatform.MIXCLOUD) {
+                            Text(stringResource(R.string.live_mixcloud_cap, LiveStreamConfig.MIXCLOUD_MAX_VIDEO_BITRATE / 1_000_000),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(stringResource(R.string.live_bandwidth_hint),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("Meters, timers and controls stay on your phone. Viewers see only your camera or artwork.")
+                        Text(stringResource(R.string.live_private_overlay))
                     }
                     else -> {
-                        Text(if (localOnly) "Ready to record?" else "Ready for your audience?", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(if (localOnly) R.string.live_ready_record else R.string.live_ready_audience),
+                            style = MaterialTheme.typography.titleMedium)
                         Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(16.dp)) {
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(platform.label, fontWeight = FontWeight.Bold)
-                                Text("${videoMode.label} / $orientationLabel")
-                                Text(streamQuality.detail)
-                                Text(device?.productName ?: "No mixer selected")
+                                val platformName = translated(platform.label)
+                                Text(platformName, fontWeight = FontWeight.Bold)
+                                Text("${stringResource(videoMode.label)} / $orientationLabel")
+                                val sentBitrate = draft.copy(quality = streamQuality).videoBitrate
+                                Text(if (sentBitrate < streamQuality.videoBitrate) {
+                                    stringResource(R.string.live_quality_capped, streamQuality.title(), sentBitrate / 1_000_000, platformName)
+                                } else streamQuality.title())
+                                Text(device?.productName ?: stringResource(R.string.live_no_mixer))
                                 Text(
                                     when {
-                                        captureReady -> health.message
-                                        device == null -> "Connect a USB mixer before going live."
-                                        else -> "Mixer monitoring starts automatically when you go live."
+                                        captureReady -> health.text()
+                                        device == null -> stringResource(R.string.live_connect_mixer)
+                                        else -> stringResource(R.string.live_monitoring_auto)
                                     },
                                     color = if (captureReady && health.level == com.audiopro.djmrec.audio.RecordingHealthLevel.GOOD) AccentGreen
                                     else MaterialTheme.colorScheme.onSurfaceVariant
@@ -581,41 +630,43 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                             }
                         }
                         GoLiveSwitch(
-                            title = "Also record the set",
-                            detail = "Saves the lossless audio (your chosen format) while you ${if (localOnly) "film" else "stream"}. " +
-                                "Streams are compressed and platforms may mute DJ sets, so this is your safe copy.",
+                            title = stringResource(R.string.live_also_record),
+                            detail = stringResource(if (localOnly) R.string.live_also_record_film else R.string.live_also_record_stream),
                             checked = alsoRecordAudio,
                             onChange = { alsoRecordAudio = it }
                         )
                         if (!localOnly && videoMode != LiveVideoMode.ARTWORK) {
                             GoLiveSwitch(
-                                title = "Save video to phone",
-                                detail = "Keeps an MP4 of the camera with 320 kbps mixer audio in Movies/DJMRec, at full " +
-                                    "quality even when the stream has to lower its bitrate.",
+                                title = stringResource(R.string.live_save_video),
+                                detail = stringResource(R.string.live_save_video_detail),
                                 checked = saveVideo,
                                 onChange = { saveVideo = it }
                             )
                         }
                         if (videoWillSave) {
-                            Text(VideoRecordingPolicy.storageSummary(viewModel.freeStorageBytes(),
-                                VideoRecordingPolicy.recordBitrate(streamQuality.height)),
+                            val freeBytes = viewModel.freeStorageBytes()
+                            val bitrate = VideoRecordingPolicy.recordBitrate(streamQuality.height)
+                            val perHour = VideoRecordingPolicy.gigabytesPerHour(bitrate)
+                            val minutes = VideoRecordingPolicy.minutesRemaining(freeBytes, bitrate)
+                            Text(if (freeBytes == Long.MAX_VALUE) stringResource(R.string.live_video_per_hour, perHour)
+                                else stringResource(R.string.live_video_room, perHour, minutes / 60, minutes % 60),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text("Play music and check both meters before starting. Your phone microphone is never used.")
-                        Text("Livestreaming remains experimental. Check the service's preview after connecting.",
+                        Text(stringResource(R.string.live_check_meters))
+                        Text(stringResource(R.string.live_experimental),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 }
                 }
-                if (liveState.status == LiveStreamStatus.ERROR) Text(liveState.message, color = MaterialTheme.colorScheme.error)
-                localError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                if (liveState.status == LiveStreamStatus.ERROR) Text(translated(liveState.message), color = MaterialTheme.colorScheme.error)
+                localError?.let { Text(translated(it), color = MaterialTheme.colorScheme.error) }
             }
         }
         Surface(shadowElevation = 8.dp) {
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                if (!liveState.isActive && step > 0) TextButton(onClick = { step-- }) { Text("Back") }
+                if (!liveState.isActive && step > 0) TextButton(onClick = { step-- }) { Text(stringResource(R.string.action_back)) }
                 Button(onClick = {
                     if (liveState.isActive) confirmEnd = true
                     else when (step) {
@@ -628,24 +679,48 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                     1 -> destinationReady && pictureReady
                     else -> destinationReady && pictureReady && device != null
                 }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
-                    Text(if (liveState.isActive) { if (liveState.localOnly) "Stop video" else "End stream" } else when (step) {
-                        0 -> if (platform == LivePlatform.YOUTUBE && !destinationReady) "Connect YouTube" else "Continue"
-                        1 -> if (localOnly) "Review recording" else "Review stream"
-                        else -> if (localOnly) "Start video recording" else "Go live on ${platform.label}"
+                    Text(when {
+                        liveState.isActive -> stringResource(if (liveState.localOnly) R.string.live_stop_video else R.string.live_end_stream)
+                        step == 0 -> stringResource(if (platform == LivePlatform.YOUTUBE && !destinationReady) R.string.live_connect_youtube
+                            else R.string.action_continue)
+                        step == 1 -> stringResource(if (localOnly) R.string.live_review_recording else R.string.live_review_stream)
+                        localOnly -> stringResource(R.string.live_start_video)
+                        else -> stringResource(R.string.live_go_live_on, translated(platform.label))
                     })
                 }
             }
         }
     }
-    if (confirmEnd) AlertDialog(onDismissRequest = { confirmEnd = false },
-        title = { Text(if (liveState.localOnly) "Stop video recording?" else "End livestream?") },
-        text = { Text(if (liveState.localOnly) "The video is saved to Movies/DJMRec. Any audio recording continues."
-            else "Viewers will disconnect. Any local recording continues.") },
-        confirmButton = { TextButton(onClick = { confirmEnd = false; viewModel.stopLiveStream() }) {
-            Text(if (liveState.localOnly) "Stop video" else "End stream") } },
-        dismissButton = { TextButton(onClick = { confirmEnd = false }) {
-            Text(if (liveState.localOnly) "Keep recording" else "Keep streaming") } })
+    if (confirmEnd) EndLiveDialog(liveState.localOnly, { confirmEnd = false }) { confirmEnd = false; viewModel.stopLiveStream() }
 }
+
+/** Confirms ending the stream or the phone-only video; the camera console asks the same. */
+@Composable
+internal fun EndLiveDialog(localOnly: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (localOnly) R.string.live_stop_video_title else R.string.live_end_title)) },
+        text = { Text(stringResource(if (localOnly) R.string.live_stop_video_text else R.string.live_end_text)) },
+        confirmButton = { TextButton(onClick = onConfirm) {
+            Text(stringResource(if (localOnly) R.string.live_stop_video else R.string.live_end_stream)) } },
+        dismissButton = { TextButton(onClick = onDismiss) {
+            Text(stringResource(if (localOnly) R.string.live_keep_recording else R.string.live_keep_streaming)) } })
+}
+
+/** [LiveStreamQuality.detail] in the app language. */
+@Composable
+private fun LiveStreamQuality.title(): String =
+    if (preset) detail else stringResource(R.string.live_quality_custom_detail, height, videoBitrate / 1_000_000)
+
+/** The status badge, such as LIVE. */
+@Composable
+internal fun LiveStreamStatus.text(): String = stringResource(when (this) {
+    LiveStreamStatus.IDLE -> R.string.live_status_idle
+    LiveStreamStatus.PREPARING -> R.string.live_status_preparing
+    LiveStreamStatus.CONNECTING -> R.string.live_status_connecting
+    LiveStreamStatus.RECONNECTING -> R.string.live_status_reconnecting
+    LiveStreamStatus.LIVE -> R.string.live_status_live
+    LiveStreamStatus.ERROR -> R.string.live_status_error
+})
 
 @Composable
 private fun GoLiveSwitch(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
@@ -732,7 +807,7 @@ private fun CustomArtworkPicker(
                     if (bitmap != null) {
                         Image(
                             bitmap = bitmap.asImageBitmap(),
-                            contentDescription = "Selected livestream artwork",
+                            contentDescription = stringResource(R.string.live_artwork_description),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -742,7 +817,7 @@ private fun CustomArtworkPicker(
                         }
                     } else {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Artwork unavailable. Choose another image.")
+                            Text(stringResource(R.string.live_artwork_unavailable))
                         }
                     }
                 }
@@ -752,22 +827,22 @@ private fun CustomArtworkPicker(
                 ) {
                     OutlinedButton(onClick = onChoose, enabled = enabled, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null)
-                        Text("Change", modifier = Modifier.padding(start = 8.dp))
+                        Text(stringResource(R.string.live_artwork_change), modifier = Modifier.padding(start = 8.dp))
                     }
                     OutlinedButton(onClick = onRemove, enabled = enabled) {
                         Icon(Icons.Filled.DeleteOutline, contentDescription = null)
-                        Text("Remove", modifier = Modifier.padding(start = 8.dp))
+                        Text(stringResource(R.string.live_artwork_remove), modifier = Modifier.padding(start = 8.dp))
                     }
                 }
             } else {
-                Text("Choose an image shown behind your mixer audio. No default artwork is used.")
+                Text(stringResource(R.string.live_artwork_hint))
                 OutlinedButton(
                     onClick = onChoose,
                     enabled = enabled,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null)
-                    Text("Choose artwork", modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.live_choose_artwork), modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }
@@ -796,7 +871,7 @@ private fun StreamKeyField(
             IconButton(onClick = { visible = !visible }) {
                 Icon(
                     if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                    contentDescription = if (visible) "Hide stream key" else "Show stream key"
+                    contentDescription = stringResource(if (visible) R.string.live_hide_key else R.string.live_show_key)
                 )
             }
         },
@@ -830,7 +905,7 @@ private suspend fun silentYouTubeToken(client: AuthorizationClient): String? =
 private fun googleAuthorizationError(context: Context, error: ApiException): String {
     val unregistered = error.statusCode == CommonStatusCodes.DEVELOPER_ERROR ||
         error.message.orEmpty().contains("UNREGISTERED_ON_API_CONSOLE", ignoreCase = true)
-    if (!unregistered) return error.localizedMessage ?: "Google authorization failed"
+    if (!unregistered) return error.localizedMessage ?: context.getString(R.string.live_google_auth_failed)
 
     val sha1 = appSigningSha1(context).ifBlank { "unknown" }
     return "Google OAuth client missing. Register Android package ${BuildConfig.APPLICATION_ID} " +
@@ -858,6 +933,16 @@ private fun appSigningSha1(context: Context): String = runCatching {
         .joinToString(":") { byte -> "%02X".format(byte.toInt() and 0xFF) }
 }.getOrDefault("")
 
+/** Progress or outcome of joining the saved video's segments into one MP4. */
+@Composable
+internal fun VideoJoinStatus(live: LiveStreamState) {
+    val message = live.videoJoinMessage ?: return
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (live.finishingVideo) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+        Text(translated(message), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
 @Composable
 private fun LiveStatusCard(liveState: LiveStreamState, captureReady: Boolean) {
     val color = when (liveState.status) {
@@ -869,8 +954,8 @@ private fun LiveStatusCard(liveState: LiveStreamState, captureReady: Boolean) {
         LiveStreamStatus.IDLE -> if (captureReady) AccentGreen else MaterialTheme.colorScheme.onSurfaceVariant
     }
     val message = if (liveState.status == LiveStreamStatus.IDLE && !captureReady) {
-        "Connect mixer and wait for USB signal"
-    } else liveState.message
+        stringResource(R.string.live_wait_usb)
+    } else translated(liveState.message)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
@@ -883,8 +968,8 @@ private fun LiveStatusCard(liveState: LiveStreamState, captureReady: Boolean) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.background(color, CircleShape).padding(5.dp))
                 Text(
-                    if (liveState.localOnly && liveState.status == LiveStreamStatus.LIVE) "RECORDING VIDEO"
-                    else liveState.status.name.replace('_', ' '),
+                    if (liveState.localOnly && liveState.status == LiveStreamStatus.LIVE) stringResource(R.string.live_recording_video)
+                    else liveState.status.text(),
                     color = color,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold
@@ -898,12 +983,8 @@ private fun LiveStatusCard(liveState: LiveStreamState, captureReady: Boolean) {
             Text(message, style = MaterialTheme.typography.titleMedium)
             if (liveState.isActive) {
                 Text(
-                    if (liveState.audioPcmBytes == 0L) "Mixer audio: waiting for PCM"
-                    else String.format(
-                        Locale.US,
-                        "Mixer audio: %.1f dBFS",
-                        liveState.audioPeakDb
-                    ),
+                    if (liveState.audioPcmBytes == 0L) stringResource(R.string.live_mixer_waiting)
+                    else stringResource(R.string.live_mixer_level, liveState.audioPeakDb),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (liveState.audioPcmBytes == 0L) AccentAmber
                     else MaterialTheme.colorScheme.onSurfaceVariant
@@ -912,24 +993,20 @@ private fun LiveStatusCard(liveState: LiveStreamState, captureReady: Boolean) {
             if (liveState.status == LiveStreamStatus.LIVE && !liveState.localOnly) {
                 val mbps = liveState.bitrateBitsPerSecond / 1_000_000f
                 Text(
-                    String.format(
-                        Locale.US,
-                        "Upload %.2f Mbps",
-                        mbps
-                    ),
+                    stringResource(R.string.live_upload, mbps),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (liveState.usesCamera) {
                     Text(
-                        "Camera ${if (liveState.cameraOpened) "open" else "opening"} | " +
-                            "captured ${liveState.cameraFramesCaptured} frames",
+                        stringResource(if (liveState.cameraOpened) R.string.live_camera_open else R.string.live_camera_opening,
+                            liveState.cameraFramesCaptured),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (liveState.droppedAudioFrames > 0 || liveState.droppedVideoFrames > 0) Text(
-                    "Dropped audio ${liveState.droppedAudioFrames} | video ${liveState.droppedVideoFrames}",
+                    stringResource(R.string.live_dropped, liveState.droppedAudioFrames, liveState.droppedVideoFrames),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

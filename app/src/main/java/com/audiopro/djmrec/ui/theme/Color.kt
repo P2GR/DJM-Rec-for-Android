@@ -13,6 +13,15 @@ val SurfaceVariantDark = Color(0xFF293238)
 val TextPrimary = Color(0xFFF5F6FA)
 val TextSecondary = Color(0xFF9AA1B2)
 
+// Tonal steps around the surfaces above for Material's container roles, so no component falls
+// back to Material's purple-tinted greys. Menus, dialogs and snackbars sit a step above the cards.
+val SurfaceLowestDark = Color(0xFF0B0E10)
+val SurfaceHighDark = Color(0xFF242C31)
+val SurfaceBrightDark = Color(0xFF323C43)
+
+/** Selected chips, tonal buttons and slider rails: mint over a card, like the Live screen's chosen platform. */
+val SelectedContainer = Color(0xFF16443A)
+
 // Mint = armed / ready / connected. Amber = warning / attention.
 // Red = on air & recording (and destructive). Keep the three roles separate.
 val AccentGreen = Color(0xFF00E5A0)
@@ -29,6 +38,9 @@ val OutlineSubtle = Color(0x40F5F6FA)
 val WaveformLow = Color(0xFFFF315E)
 val WaveformMid = Color(0xFF29F19C)
 val WaveformHigh = Color(0xFF25A7FF)
+
+// Recorded tracks in the set editor's lanes (data visualization only); the set stays mint, the mic amber.
+val TrackColors = listOf(Color(0xFF25A7FF), Color(0xFFA78BFA), Color(0xFFF778BA), Color(0xFF67E8F9))
 
 // CDJ-3000 "3Band" waveform: rekordbox's colour for each set of bands reaching a height.
 val WaveformCdjLow = Color(0xFF0055E1)

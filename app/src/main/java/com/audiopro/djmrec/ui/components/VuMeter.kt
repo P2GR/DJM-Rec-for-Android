@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.res.stringResource
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.ChannelLevel
 import com.audiopro.djmrec.audio.StereoLevels
 import com.audiopro.djmrec.ui.theme.BackgroundDark
@@ -104,12 +106,12 @@ private fun HorizontalChannelMeter(label: String, level: ChannelLevel) {
         label = "rmsFraction"
     )
     val heldFraction = dbToFraction(heldPeak)
+    val description = stringResource(if (clipLatched) R.string.meter_description_clipping else R.string.meter_description, label, heldPeak.toInt())
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            contentDescription = "$label input, peak ${heldPeak.toInt()} dBFS" +
-                if (clipLatched) ", clipping" else ""
+            contentDescription = description
         }
     ) {
         // Channel label

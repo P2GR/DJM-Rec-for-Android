@@ -26,10 +26,37 @@ object VideoRecordingPolicy {
     fun minutesRemaining(freeBytes: Long, videoBitrate: Int): Long =
         (freeBytes - MIN_FREE_BYTES).coerceAtLeast(0) / bytesPerSecond(videoBitrate) / 60
 
-    fun storageSummary(freeBytes: Long, videoBitrate: Int): String {
-        val perHour = String.format(java.util.Locale.US, "%.1f", gigabytesPerHour(videoBitrate))
-        if (freeBytes == Long.MAX_VALUE) return "About $perHour GB per hour of video."
-        val minutes = minutesRemaining(freeBytes, videoBitrate)
-        return "About $perHour GB per hour of video; room for ${minutes / 60} h ${minutes % 60} min on this phone."
+    /**
+     * Android 10's MediaMuxer leaves AOSP MPEG4Writer on 32-bit chunk offsets with an implicit 4 GiB
+     * limit (a track stops at 95%); Android 11+ always writes 64-bit offsets, so one file of any size.
+     * shortcut: on Android 10 a joined set over this size is saved as several MP4s; write our own co64 muxer if users ask.
+     */
+    const val MAX_JOINED_BYTES_ANDROID_10 = 3_900_000_000L
+
+    /** Consecutive [parts] grouped so each joined file stays within [maxBytes]; a part is never split. */
+    fun <T> joinGroups(parts: List<T>, maxBytes: Long, bytes: (T) -> Long): List<List<T>> {
+        val groups = mutableListOf<MutableList<T>>()
+        var size = 0L
+        parts.forEach { part ->
+            if (groups.isEmpty() || size + bytes(part) > maxBytes) {
+                groups += mutableListOf<T>()
+                size = 0
+            }
+            groups.last() += part
+            size += bytes(part)
+        }
+        return groups
     }
+
+    /** Room to write a joined copy of [bytes] while [MIN_FREE_BYTES] stays free for the audio recording. */
+    fun canJoin(freeBytes: Long, bytes: Long): Boolean =
+        freeBytes == Long.MAX_VALUE || freeBytes - bytes >= MIN_FREE_BYTES
+
+    /**
+     * Where a part's sample lands in the joined file, placed by its track's first sample on the
+     * recording's clock ([trackStartUs]) rather than the part's edit list: Android 10's MediaExtractor
+     * ignores the start delay of a track that begins after the video.
+     */
+    fun joinedTimeUs(sampleUs: Long, firstSampleUs: Long, trackStartUs: Long, joinStartUs: Long): Long =
+        trackStartUs - joinStartUs + sampleUs - firstSampleUs
 }

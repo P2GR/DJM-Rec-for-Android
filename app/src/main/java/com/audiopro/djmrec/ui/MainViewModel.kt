@@ -17,6 +17,7 @@ import com.audiopro.djmrec.DjmRecApplication
 import com.audiopro.djmrec.audio.AudioEngine
 import com.audiopro.djmrec.audio.ChannelLevel
 import com.audiopro.djmrec.audio.MultitrackLayout
+import com.audiopro.djmrec.audio.PhoneMicState
 import com.audiopro.djmrec.audio.RecordingFormat
 import com.audiopro.djmrec.audio.RecordingHealth
 import com.audiopro.djmrec.audio.RecordingState
@@ -122,6 +123,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             MultitrackLayout.isAvailable(device.channelCount)
     private val sessionEvents = (application as DjmRecApplication).sessionEvents
     val lastSaved = sessionEvents.lastSaved.asStateFlow()
+    val markerCount = sessionEvents.markerCount.asStateFlow()
+    val djLink = (application as DjmRecApplication).djLink
+    fun addTrackMarker() { boundService?.addTrackMarker() }
+    /** The phone mic during the set being recorded; Off when it is not part of it. */
+    private val _phoneMicState = MutableStateFlow<PhoneMicState>(PhoneMicState.Off)
+    val phoneMicState: StateFlow<PhoneMicState> = _phoneMicState.asStateFlow()
+    private val _crowdMarks = MutableStateFlow(0)
+    val crowdMarks: StateFlow<Int> = _crowdMarks.asStateFlow()
+    fun addCrowdMark() { boundService?.addCrowdMark() }
     // Default ON unless the user granted the battery-optimization exemption (Background usage):
     // without it Android may kill capture when the screen sleeps, so staying awake is safer.
     private val batteryExempt: Boolean = runCatching {
@@ -135,6 +145,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val safetyLimiter = MutableStateFlow(prefs.getBoolean(RecordingService.PREF_SAFETY_LIMITER, true))
     val preRecord = MutableStateFlow(prefs.getBoolean(RecordingService.PREF_PRE_RECORD, true))
     val mp3Copy = MutableStateFlow(prefs.getBoolean(RecordingService.PREF_MP3_COPY, false))
+    val phoneMic = MutableStateFlow(prefs.getBoolean(RecordingService.PREF_PHONE_MIC, false))
     val silenceAutoStopMinutes = MutableStateFlow(
         prefs.getInt(RecordingService.PREF_SILENCE_AUTO_STOP_MINUTES, RecordingService.DEFAULT_SILENCE_AUTO_STOP_MINUTES)
     )
@@ -187,6 +198,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putBoolean(RecordingService.PREF_MP3_COPY, value).apply()
         mp3Copy.value = value
     }
+    fun setPhoneMic(value: Boolean) {
+        prefs.edit().putBoolean(RecordingService.PREF_PHONE_MIC, value).apply()
+        phoneMic.value = value
+    }
     fun setSilenceAutoStopMinutes(minutes: Int) {
         prefs.edit().putInt(RecordingService.PREF_SILENCE_AUTO_STOP_MINUTES, minutes.coerceAtLeast(0)).apply()
         silenceAutoStopMinutes.value = minutes.coerceAtLeast(0)
@@ -235,6 +250,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val streamSetupState = youtubeCoordinator.streamSetupState
     val youtubeBroadcastState = youtubeCoordinator.youtubeBroadcastState
     val liveStreamKey = androidx.compose.runtime.mutableStateOf("")
+    /** Full URLs with keys; memory-only like [liveStreamKey]. */
+    val liveExtraDestinations = androidx.compose.runtime.mutableStateOf(listOf<String>())
 
     /**
      * True while the fullscreen camera console is showing. Closing it returns to the app
@@ -354,6 +371,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope.launch { service.liveState.collect { _liveStreamState.value = it } }
             viewModelScope.launch { service.trackLevels.collect { _trackLevelsRaw.value = it } }
             viewModelScope.launch { service.masterChannelOffset.collect { _masterChannelOffset.value = it } }
+            viewModelScope.launch { service.phoneMic.collect { _phoneMicState.value = it } }
+            viewModelScope.launch { service.crowdMarks.collect { _crowdMarks.value = it } }
             viewModelScope.launch {
                 service.trackChannels.collect { channels ->
                     _trackChannels.value = channels
@@ -543,7 +562,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             gainsDb = tracks.associate { it.index to prefs.getFloat("${key}_gain_${it.index}", 0f) },
             chosenSources = tracks.mapNotNull { track ->
                 prefs.getInt("${key}_source_${track.index}", -1).takeIf { it >= 0 }?.let { track.index to it }
-            }.toMap()
+            }.toMap(),
+            rawMaster = prefs.getBoolean("${key}_raw_master", false)
         )
     }
 
@@ -554,6 +574,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setTrackArmed(track: Int, armed: Boolean) {
         val device = deviceState.value ?: return
         if (captureSettingsLocked()) return
+        if (multitrackTracks.value.any { it.index == track && it.isMaster }) {
+            prefs.edit().putBoolean("${trackSettingsKey(device)}_raw_master", armed).apply()
+            _multitrackSettings.value = _multitrackSettings.value.copy(rawMaster = armed)
+            return
+        }
         prefs.edit().putString("${trackSettingsKey(device)}_armed_$track", if (armed) "1" else "0").apply()
         _multitrackSettings.value = _multitrackSettings.value.let { it.copy(armed = it.armed + (track to armed)) }
     }
@@ -572,7 +597,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun pushTrackGains() {
         val service = boundService ?: return
         val gains = _multitrackSettings.value.gainsDb
-        for (track in 0 until MultitrackLayout.MAX_TRACKS) service.setTrackGainDb(track, gains[track] ?: 0f)
+        val master = multitrackTracks.value.firstOrNull { it.isMaster }?.index
+        // The master's own track is its raw copy: always 0 dB, which also bypasses its limiter.
+        for (track in 0 until MultitrackLayout.MAX_TRACKS) service.setTrackGainDb(track, if (track == master) 0f else gains[track] ?: 0f)
     }
 
     /** Switches the mixer source of one track's USB pair (Pioneer mixers with a routing catalog). */
@@ -601,6 +628,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 routeTrack(output, desired)
             }
             val service = boundService ?: return@launch
+            if (catalog.writeOnly) return@launch // nothing to read: the labels show what was set
             val current = withContext(Dispatchers.IO) {
                 catalog.outputs.indices.associateWith { service.readTrackSource(it) }.filterValues { it >= 0 }
             }
@@ -610,8 +638,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun routeTrack(output: Int, source: Int) {
         val service = boundService ?: return
-        val result = withContext(Dispatchers.IO) { service.setTrackSource(output, source) }
-        val readBack = withContext(Dispatchers.IO) { service.readTrackSource(output) }
+        val catalog = PioneerTrackRouting.catalogFor(deviceState.value?.pioneerMixerProfile)
+        val restore = catalog?.restoreDefaults?.getOrNull(output) ?: -1
+        val result = withContext(Dispatchers.IO) { service.setTrackSource(output, source, restore) }
+        val readBack = if (catalog?.writeOnly == true) -1 else withContext(Dispatchers.IO) { service.readTrackSource(output) }
         val error = when (result) {
             0 -> null
             -2 -> "This mixer cannot report this route, so it stays as set on the mixer."
@@ -626,11 +656,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Armed tracks for ACTION_START; the master pair is the set itself, never a track file. */
+    /** Armed tracks for ACTION_START; an armed master pair is its raw copy next to the set. */
     private fun Intent.putTrackPlan(): Intent {
         if (!multitrackActive.value && !multitrackFor(deviceState.value)) return this
-        val armed = multitrackTracks.value.filter { it.armed && !it.isMaster }
+        val armed = multitrackTracks.value.filter { it.armed }
         if (armed.isEmpty()) return this
+        armed.firstOrNull { it.isMaster }?.let { boundService?.setTrackGainDb(it.index, 0f) }
         putExtra(RecordingService.EXTRA_TRACKS_ARMED, armed.map { it.index }.toIntArray())
         putExtra(RecordingService.EXTRA_TRACK_LABELS, armed.map { it.fileLabel }.toTypedArray())
         return this
@@ -897,6 +928,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     .putExtra(RecordingService.EXTRA_LIVE_VIDEO_HEIGHT, config.quality.height)
                     .putExtra(RecordingService.EXTRA_LIVE_VIDEO_BITRATE, config.quality.videoBitrate)
                     .putExtra(RecordingService.EXTRA_LIVE_RECORD_VIDEO, config.recordVideo)
+                    .putStringArrayListExtra(RecordingService.EXTRA_LIVE_EXTRA_DESTINATIONS, ArrayList(config.extraDestinations))
             )
         }
     }

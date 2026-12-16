@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -62,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -92,72 +94,60 @@ import com.audiopro.djmrec.ui.theme.TextSecondary
  * hatch) or recommended. Progress persists via MainViewModel so this screen never shows twice.
  */
 private enum class OnboardingStep(
-    val title: String,
-    val detail: String,
+    @StringRes val title: Int,
+    @StringRes val detail: Int,
     val icon: ImageVector,
     val required: Boolean,
-    val actionLabel: String?
+    @StringRes val actionLabel: Int?
 ) {
     WELCOME(
-        title = "Welcome to DJM REC",
-        detail = "Record studio-quality sets straight from your DJ mixer over USB. " +
-            "A few quick steps grant the permissions DJM REC needs. You can change all of them " +
-            "later in Android settings.",
+        title = R.string.onboarding_welcome_title,
+        detail = R.string.onboarding_welcome_detail,
         icon = Icons.Filled.GraphicEq,
         required = false,
         actionLabel = null
     ),
     MICROPHONE(
-        title = "Microphone & audio access",
-        detail = "Android requires microphone access to capture audio from USB audio interfaces " +
-            "and to show live levels. Nothing is recorded until you press Record, and your takes " +
-            "never leave the device.",
+        title = R.string.onboarding_microphone_title,
+        detail = R.string.onboarding_microphone_detail,
         icon = Icons.Filled.Mic,
         required = true,
-        actionLabel = "Allow microphone"
+        actionLabel = R.string.onboarding_microphone_action
     ),
     NOTIFICATIONS(
-        title = "Recording notification",
-        detail = "A persistent notification keeps capture alive while your screen is off and shows " +
-            "recording status with Save & close. Without it Android 13+ can silently stop " +
-            "recording during a long set.",
+        title = R.string.onboarding_notifications_title,
+        detail = R.string.onboarding_notifications_detail,
         icon = Icons.Filled.Notifications,
         required = true,
-        actionLabel = "Allow notifications"
+        actionLabel = R.string.onboarding_notifications_action
     ),
     CAMERA(
-        title = "Camera for live video",
-        detail = "Optional. Only used if you stream a camera angle while going live. " +
-            "Recording is unaffected if you skip this.",
+        title = R.string.onboarding_camera_title,
+        detail = R.string.onboarding_camera_detail,
         icon = Icons.Filled.Videocam,
         required = false,
-        actionLabel = "Allow camera"
+        actionLabel = R.string.onboarding_camera_action
     ),
     DND(
-        title = "Do Not Disturb access",
-        detail = "DJM REC can put your phone into Do Not Disturb while you record so notification " +
-            "sounds can't leak into your set. Android only allows this through special access " +
-            "called Notification policy access.",
+        title = R.string.onboarding_dnd_title,
+        detail = R.string.onboarding_dnd_detail,
         icon = Icons.Filled.DoNotDisturbOn,
         required = false,
-        actionLabel = "Open DND access settings"
+        actionLabel = R.string.onboarding_dnd_action
     ),
     BACKGROUND(
-        title = "Uninterrupted background capture",
-        detail = "Long sets record with the screen off. Allow background usage (battery " +
-            "optimisation exclusion) so Android can't sleep the capture mid-recording.",
+        title = R.string.onboarding_background_title,
+        detail = R.string.onboarding_background_detail,
         icon = Icons.Filled.BatterySaver,
         required = false,
-        actionLabel = "Allow background usage"
+        actionLabel = R.string.onboarding_background_action
     ),
     USB(
-        title = "USB mixer access",
-        detail = "DJM REC reads audio from your mixer's USB interface (local USB audio devices). " +
-            "When a mixer is connected, Android shows a USB access prompt \u2014 choose Allow, and " +
-            "tick \"always use\" to skip future prompts.",
+        title = R.string.onboarding_usb_title,
+        detail = R.string.onboarding_usb_detail,
         icon = Icons.Filled.Usb,
         required = false,
-        actionLabel = "Allow USB access"
+        actionLabel = R.string.onboarding_usb_action
     )
 }
 
@@ -279,20 +269,20 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                             }
                         }
                         Text(
-                            text = step.title,
+                            text = stringResource(step.title),
                             style = MaterialTheme.typography.headlineSmall,
                             color = TextPrimary,
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = step.detail,
+                            text = stringResource(step.detail),
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary,
                             textAlign = TextAlign.Center
                         )
                         if (step == OnboardingStep.NOTIFICATIONS && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                             Text(
-                                text = "Notifications don't need a runtime permission on this Android version.",
+                                text = stringResource(R.string.onboarding_notifications_not_needed),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary,
                                 textAlign = TextAlign.Center
@@ -314,7 +304,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                                     OutlinedButton(
                                         onClick = { runtimeLauncher.launch(arrayOf(permission)) },
                                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                    ) { Text(step.actionLabel) }
+                                    ) { Text(stringResource(step.actionLabel)) }
                                 }
                             }
 
@@ -326,7 +316,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                                         )
                                     },
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                ) { Text(step.actionLabel ?: "Open settings") }
+                                ) { Text(stringResource(step.actionLabel ?: R.string.onboarding_dnd_action)) }
                             }
 
                             OnboardingStep.BACKGROUND -> {
@@ -344,12 +334,12 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                                             }
                                     },
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                ) { Text(step.actionLabel ?: "Allow background usage") }
+                                ) { Text(stringResource(step.actionLabel ?: R.string.onboarding_background_action)) }
                             }
 
                             OnboardingStep.USB -> UsbAccessContent()
 
-                            OnboardingStep.WELCOME -> Unit
+                            OnboardingStep.WELCOME -> LanguageSetting(Modifier.fillMaxWidth())
                         }
                     }
                 }
@@ -364,13 +354,13 @@ fun OnboardingScreen(onFinished: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (stepIndex > 0) {
-                TextButton(onClick = { stepIndex-- }) { Text("Back") }
+                TextButton(onClick = { stepIndex-- }) { Text(stringResource(R.string.onboarding_back)) }
             } else {
                 Spacer(Modifier.width(8.dp))
             }
             Spacer(Modifier.weight(1f))
             if (!stepGranted && step != OnboardingStep.USB && step != OnboardingStep.WELCOME) {
-                TextButton(onClick = { stepIndex++ }) { Text("Skip for now") }
+                TextButton(onClick = { stepIndex++ }) { Text(stringResource(R.string.onboarding_skip)) }
             }
             Button(
                 onClick = {
@@ -378,7 +368,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                 },
                 enabled = stepGranted || !step.required,
                 modifier = Modifier.heightIn(min = 48.dp)
-            ) { Text(if (isLast) "Start using DJM REC" else "Continue") }
+            ) { Text(stringResource(if (isLast) R.string.onboarding_start else R.string.onboarding_continue)) }
         }
     }
 }
@@ -387,12 +377,12 @@ fun OnboardingScreen(onFinished: () -> Unit) {
 private fun StepHeader(stepIndex: Int, stepCount: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "DJM REC SETUP",
+            text = stringResource(R.string.onboarding_setup_header),
             style = MaterialTheme.typography.labelSmall,
             color = TextSecondary
         )
         Text(
-            text = "Step ${stepIndex + 1} of $stepCount",
+            text = stringResource(R.string.onboarding_step_of, stepIndex + 1, stepCount),
             style = MaterialTheme.typography.labelSmall,
             color = AccentGreen,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
@@ -420,10 +410,10 @@ private fun GrantStatusChip(granted: Boolean, step: OnboardingStep) {
         )
         Text(
             text = when {
-                granted -> "Granted"
-                step == OnboardingStep.NOTIFICATIONS && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU -> "Not required"
-                step.required -> "Required \u2014 grant or skip to continue"
-                else -> "Recommended"
+                granted -> stringResource(R.string.onboarding_granted)
+                step == OnboardingStep.NOTIFICATIONS && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU -> stringResource(R.string.onboarding_not_required)
+                step.required -> stringResource(R.string.onboarding_required)
+                else -> stringResource(R.string.onboarding_recommended)
             },
             style = MaterialTheme.typography.bodySmall,
             color = if (granted) AccentGreen else AccentAmber,
@@ -447,14 +437,11 @@ private fun UsbAccessContent() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Image(
             painter = painterResource(R.drawable.a9_usb),
-            contentDescription = "Pioneer DJM-A9 top panel diagram: the USB-B port is at the top " +
-                "left. The MULTI I/O ports at the top right are crossed out and cannot be used " +
-                "for recording.",
+            contentDescription = stringResource(R.string.onboarding_usb_diagram),
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
         )
         Text(
-            text = "Connect the USB cable to the USB-B port at the TOP LEFT of your mixer " +
-                "(or the USB port on the rear of the mixer).",
+            text = stringResource(R.string.onboarding_usb_connect),
             style = MaterialTheme.typography.bodyMedium,
             color = TextPrimary
         )
@@ -467,16 +454,14 @@ private fun UsbAccessContent() {
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "Do NOT use the MULTI I/O port in the top right \u2014 those S/PDIF optical " +
-                    "and coaxial ports do not carry the USB audio mix.",
+                text = stringResource(R.string.onboarding_usb_multi_io),
                 style = MaterialTheme.typography.bodySmall,
                 color = AccentAmber
             )
         }
         if (inputs.isEmpty()) {
             Text(
-                text = "No USB device is connected right now. Plug in your mixer with a data " +
-                    "(not charge-only) cable \u2014 Android will ask for USB access when it appears.",
+                text = stringResource(R.string.onboarding_usb_none),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
@@ -501,9 +486,9 @@ private fun UsbAccessContent() {
                         )
                         Text(
                             text = when {
-                                input.hasPermission -> "USB access allowed"
-                                input.captureCandidate -> "Waiting for USB access"
-                                else -> "Connected, but exposes no audio input"
+                                input.hasPermission -> stringResource(R.string.onboarding_usb_allowed)
+                                input.captureCandidate -> stringResource(R.string.onboarding_usb_waiting)
+                                else -> stringResource(R.string.onboarding_usb_no_input)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
@@ -519,19 +504,19 @@ private fun UsbAccessContent() {
         OutlinedButton(
             onClick = { usbAudioManager.scanForConnectedMixer("onboarding-usb-step") },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) { Text(if (needsPrompt) "Allow USB access" else "Check for mixer") }
+        ) { Text(stringResource(if (needsPrompt) R.string.onboarding_usb_action else R.string.onboarding_usb_check)) }
     }
 }
 
 /** Compact reminder of still-missing grants, shown on the final step. */
 @Composable
 private fun PendingSummary(grants: GrantState) {
-    val pending = buildList {
-        if (!grants.microphone) add("Microphone")
-        if (!grants.notifications) add("Notifications")
-        if (!grants.dnd) add("Do Not Disturb access")
-        if (!grants.background) add("Background usage")
-    }
+    val pending = listOfNotNull(
+        R.string.onboarding_pending_microphone.takeUnless { grants.microphone },
+        R.string.onboarding_pending_notifications.takeUnless { grants.notifications },
+        R.string.onboarding_pending_dnd.takeUnless { grants.dnd },
+        R.string.onboarding_pending_background.takeUnless { grants.background }
+    ).map { stringResource(it) }
     if (pending.isEmpty()) return
     Surface(shape = RoundedCornerShape(20.dp), color = SurfaceDark) {
         Row(
@@ -547,13 +532,12 @@ private fun PendingSummary(grants: GrantState) {
             )
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "Still not granted",
+                    text = stringResource(R.string.onboarding_pending_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = TextPrimary
                 )
                 Text(
-                    text = pending.joinToString(" \u00b7 ") +
-                        ". Grant these later in Android settings for full functionality.",
+                    text = stringResource(R.string.onboarding_pending_detail, pending.joinToString(" \u00b7 ")),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )

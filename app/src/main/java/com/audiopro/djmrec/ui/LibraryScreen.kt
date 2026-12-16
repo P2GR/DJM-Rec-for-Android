@@ -21,8 +21,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.audiopro.djmrec.R
+import com.audiopro.djmrec.editor.SetEditor
+import com.audiopro.djmrec.translated
 import com.audiopro.djmrec.storage.*
 import com.audiopro.djmrec.ui.theme.*
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +40,7 @@ import java.util.Locale
 @Composable
 fun LibraryScreen(onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var refresh by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
@@ -45,7 +52,8 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
     var rename by remember { mutableStateOf<LibraryRecording?>(null) }
     var renameText by remember { mutableStateOf("") }
     var delete by remember { mutableStateOf<LibraryRecording?>(null) }
-    var editing by remember { mutableStateOf<LibraryRecording?>(null) }
+    // From the editor itself, so a rotation reopens the set being edited.
+    var editing by remember { mutableStateOf(SetEditor.recording) }
     var exportTarget by remember { mutableStateOf<LibraryRecording?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -53,23 +61,59 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
         if (uri != null && target != null) scope.launch {
             busy = true
             withContext(Dispatchers.IO) { runCatching { RecordingLibrary.export(context, target, uri) } }
-                .onSuccess { snackbarHostState.showSnackbar("Exported \"${target.displayName}\"") }
-                .onFailure { error = it.message ?: "Could not export a copy. Check free storage and choose a different location." }
+                .onSuccess { snackbarHostState.showSnackbar(resources.getString(R.string.library_exported, target.displayName)) }
+                .onFailure { error = it.message ?: resources.getString(R.string.library_export_failed) }
             busy = false
         }
         exportTarget = null
     }
+    var tracklist by remember { mutableStateOf<LibraryRecording?>(null) }
+    var markers by remember { mutableStateOf<List<TrackMarker>>(emptyList()) }
+    LaunchedEffect(tracklist) {
+        markers = tracklist?.let { withContext(Dispatchers.IO) { TrackMarkerStore.read(context, it.uri) } }.orEmpty()
+    }
+    val saveCue = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-cue")) { uri ->
+        val target = tracklist
+        if (uri != null && target != null) scope.launch {
+            val sheet = Tracklist.cueSheet(target.title, target.displayName, markers)
+            withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(sheet.toByteArray()) } }
+            }.onSuccess { snackbarHostState.showSnackbar(resources.getString(R.string.library_cue_saved, target.displayName)) }
+                .onFailure { error = resources.getString(R.string.library_cue_failed) }
+        }
+    }
+    var tracksTarget by remember { mutableStateOf<LibraryRecording?>(null) }
+    val exportTracks = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        val target = tracksTarget
+        if (tree != null && target != null) scope.launch {
+            busy = true
+            withContext(Dispatchers.IO) { runCatching { RecordingLibrary.exportTracks(context, target, tree) } }
+                .onSuccess { snackbarHostState.showSnackbar(resources.getQuantityString(R.plurals.library_tracks_exported, it, it, "${target.setName} tracks")) }
+                .onFailure { error = it.message ?: resources.getString(R.string.library_tracks_export_failed) }
+            busy = false
+        }
+        tracksTarget = null
+    }
     fun share(recording: LibraryRecording) {
-        runCatching { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-            type = recording.mimeType
-            putExtra(Intent.EXTRA_STREAM, recording.uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            clipData = android.content.ClipData.newRawUri(recording.displayName, recording.uri)
-        }, "Share set")) }.onFailure { error = "No sharing app is available" }
+        // A set with tracks shares the set and every track, ready to mix again in a DAW.
+        val uris = listOf(recording.uri) + recording.tracks.map { it.uri }
+        runCatching { context.startActivity(Intent.createChooser(
+            (if (uris.size == 1) Intent(Intent.ACTION_SEND).apply {
+                type = recording.mimeType
+                putExtra(Intent.EXTRA_STREAM, recording.uri)
+            } else Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                type = "audio/*"
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+            }).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                clipData = android.content.ClipData.newRawUri(recording.displayName, uris.first()).also { clip ->
+                    uris.drop(1).forEach { clip.addItem(android.content.ClipData.Item(it)) }
+                }
+            }, resources.getString(R.string.library_share_set))) }.onFailure { error = resources.getString(R.string.library_no_share_app) }
     }
     LaunchedEffect(refresh) {
         withContext(Dispatchers.IO) { runCatching { RecordingLibrary.list(context) } }
-            .onSuccess { recordings = it }.onFailure { error = it.message ?: "Could not load recordings. Check storage permission and refresh." }
+            .onSuccess { recordings = it }.onFailure { error = it.message ?: resources.getString(R.string.library_load_failed) }
         loading = false
     }
     DisposableEffect(Unit) {
@@ -82,20 +126,19 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Your recordings", style = MaterialTheme.typography.headlineSmall)
-                Text("${recordings.size} recordings / ${sizeLabel(recordings.sumOf { it.size })}", color = TextSecondary,
+                Text(stringResource(R.string.library_title), style = MaterialTheme.typography.headlineSmall)
+                Text(pluralStringResource(R.plurals.library_count, recordings.size, recordings.size) + " / ${sizeLabel(recordings.sumOf { it.size })}", color = TextSecondary,
                     style = MaterialTheme.typography.bodySmall)
             }
-            IconButton(onClick = { refresh++ }) { Icon(Icons.Default.Refresh, "Refresh sets") }
+            IconButton(onClick = { refresh++ }) { Icon(Icons.Default.Refresh, stringResource(R.string.library_refresh)) }
         }
         OutlinedTextField(query, { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-            placeholder = { Text("Search recordings") }, leadingIcon = { Icon(Icons.Default.Search, null) })
+            placeholder = { Text(stringResource(R.string.library_search)) }, leadingIcon = { Icon(Icons.Default.Search, null) })
         if (busy || loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         val visible = recordings.filter { it.displayName.contains(query, ignoreCase = true) }
         if (visible.isEmpty() && !loading) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(if (query.isBlank()) "Your saved recordings will appear here.\nRecordings in progress stay hidden."
-                    else "No matching recordings", color = TextSecondary)
+                Text(stringResource(if (query.isBlank()) R.string.library_empty else R.string.library_no_match), color = TextSecondary)
             }
         } else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
             items(visible, key = { it.uri.toString() }) { recording ->
@@ -105,22 +148,26 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
                         Icon(Icons.Default.GraphicEq, null, Modifier.size(28.dp), tint = AccentGreen)
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(recording.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("${recording.extension.uppercase()} / ${elapsedText(recording.duration)} / ${sizeLabel(recording.size)}",
+                            Text("${recording.extension.uppercase()} / ${elapsedText(recording.duration)} / ${sizeLabel(recording.size)}" +
+                                    if (recording.tracks.isNotEmpty()) " / " + pluralStringResource(R.plurals.library_tracks, recording.tracks.size, recording.tracks.size) else "",
                                 style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                         }
                         Box {
-                            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Actions for ${recording.title}") }
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.library_actions_for, recording.title)) }
                             DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem(text = { Text("Play") }, onClick = { menu = false; selected = recording })
-                                DropdownMenuItem(text = { Text("Edit: trim, fades, loudness") }, enabled = !busy, onClick = {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_play)) }, onClick = { menu = false; selected = recording })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_edit)) }, enabled = !busy, onClick = {
                                     menu = false
                                     selected = selected?.takeUnless { it.uri == recording.uri }
                                     editing = recording
                                 })
-                                DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; share(recording) })
-                                DropdownMenuItem(text = { Text("Export a copy") }, enabled = !busy, onClick = { menu = false; exportTarget = recording; export.launch(recording.displayName) })
-                                DropdownMenuItem(text = { Text("Rename") }, enabled = !busy, onClick = { menu = false; rename = recording; renameText = recording.title })
-                                DropdownMenuItem(text = { Text("Delete", color = AccentRed) }, enabled = !busy, onClick = { menu = false; delete = recording })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_share)) }, onClick = { menu = false; share(recording) })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_tracklist)) }, onClick = { menu = false; tracklist = recording })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_export_copy)) }, enabled = !busy, onClick = { menu = false; exportTarget = recording; export.launch(recording.displayName) })
+                                if (recording.tracks.isNotEmpty()) DropdownMenuItem(text = { Text(stringResource(R.string.library_export_tracks)) }, enabled = !busy,
+                                    onClick = { menu = false; tracksTarget = recording; exportTracks.launch(null) })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_rename)) }, enabled = !busy, onClick = { menu = false; rename = recording; renameText = recording.title })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.library_delete), color = AccentRed) }, enabled = !busy, onClick = { menu = false; delete = recording })
                             }
                         }
                     }
@@ -130,8 +177,8 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
         selected?.let { recording -> SetPlayer(recording, onClose = { selected = null }, onError = { error = it }) }
         SnackbarHost(snackbarHostState, Modifier.fillMaxWidth())
     }
-    rename?.let { recording -> AlertDialog(onDismissRequest = { if (!busy) rename = null }, title = { Text("Rename set") },
-        text = { OutlinedTextField(renameText, { renameText = it }, label = { Text("Recording name") }, singleLine = true) },
+    rename?.let { recording -> AlertDialog(onDismissRequest = { if (!busy) rename = null }, title = { Text(stringResource(R.string.library_rename_title)) },
+        text = { OutlinedTextField(renameText, { renameText = it }, label = { Text(stringResource(R.string.library_name_label)) }, singleLine = true) },
         confirmButton = { TextButton(enabled = !busy, onClick = {
             scope.launch {
                 busy = true
@@ -141,14 +188,21 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
                     .onSuccess {
                         rename = null
                         refresh++
-                        snackbarHostState.showSnackbar("Renamed to \"$requestedName\"")
+                        snackbarHostState.showSnackbar(resources.getString(R.string.library_renamed, requestedName))
                     }
-                    .onFailure { error = it.message ?: "Could not rename this recording. Try a different name." }
+                    .onFailure { error = it.message ?: resources.getString(R.string.library_rename_failed) }
                 busy = false
             }
-        }) { Text("Save") } }, dismissButton = { TextButton(onClick = { rename = null }, enabled = !busy) { Text("Cancel") } }) }
-    delete?.let { recording -> AlertDialog(onDismissRequest = { if (!busy) delete = null }, title = { Text("Delete this recording?") },
-        text = { Text("${recording.displayName}\nYou can undo this right after deleting. Older file-based recordings are removed permanently.") },
+        }) { Text(stringResource(R.string.library_save)) } }, dismissButton = { TextButton(onClick = { rename = null }, enabled = !busy) { Text(stringResource(R.string.action_cancel)) } }) }
+    delete?.let { recording ->
+        var tracksGoing by remember(recording.uri) { mutableStateOf(0) }
+        LaunchedEffect(recording.uri) {
+            tracksGoing = withContext(Dispatchers.IO) { runCatching { RecordingLibrary.tracksDeletedWith(context, recording).size }.getOrDefault(0) }
+        }
+        AlertDialog(onDismissRequest = { if (!busy) delete = null }, title = { Text(stringResource(R.string.library_delete_title)) },
+        text = { Text(listOfNotNull(recording.displayName,
+            if (tracksGoing > 0) pluralStringResource(R.plurals.library_delete_tracks, tracksGoing, tracksGoing) else null,
+            stringResource(R.string.library_delete_undo)).joinToString("\n")) },
         confirmButton = { TextButton(enabled = !busy, onClick = {
             val target = recording
             selected = selected?.takeUnless { it.uri == target.uri }
@@ -161,7 +215,7 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
                     refresh++
                     if (undoable) {
                         val outcome = snackbarHostState.showSnackbar(
-                            message = "Moved to Trash", actionLabel = "Undo",
+                            message = resources.getString(R.string.library_moved_to_trash), actionLabel = resources.getString(R.string.library_undo),
                             duration = SnackbarDuration.Short
                         )
                         if (outcome == SnackbarResult.ActionPerformed) {
@@ -169,24 +223,40 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
                         }
                         refresh++
                     } else {
-                        snackbarHostState.showSnackbar("Recording deleted")
+                        snackbarHostState.showSnackbar(resources.getString(R.string.library_deleted))
                     }
                 }.onFailure {
-                    error = "Could not delete \"${target.displayName}\": ${it.message ?: "the file is busy"}. Close other apps using it and try again."
+                    error = resources.getString(R.string.library_delete_failed, target.displayName, it.message ?: resources.getString(R.string.library_file_busy))
                     refresh++
                 }
             }
-        }) { Text("Delete", color = AccentRed) } }, dismissButton = { TextButton(onClick = { delete = null }, enabled = !busy) { Text("Keep") } }) }
+        }) { Text(stringResource(R.string.library_delete), color = AccentRed) } }, dismissButton = { TextButton(onClick = { delete = null }, enabled = !busy) { Text(stringResource(R.string.library_keep)) } }) }
+    tracklist?.let { recording -> AlertDialog(onDismissRequest = { tracklist = null }, title = { Text(stringResource(R.string.library_tracklist_title)) },
+        text = { LazyColumn {
+            if (markers.isEmpty()) item { Text(stringResource(R.string.library_no_markers)) }
+            items(markers) { Text("${elapsedText(it.positionMillis)}  ${it.label}", Modifier.padding(vertical = 6.dp)) }
+        } },
+        confirmButton = { TextButton(enabled = markers.isNotEmpty(), onClick = {
+            runCatching { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, Tracklist.youtubeChapters(markers))
+            }, resources.getString(R.string.library_share_chapters_chooser))) }.onFailure { error = resources.getString(R.string.library_no_share_app) }
+        }) { Text(stringResource(R.string.library_share_chapters)) } },
+        dismissButton = { Row {
+            TextButton(enabled = markers.isNotEmpty(), onClick = { saveCue.launch("${recording.title}.cue") }) { Text(stringResource(R.string.library_save_cue)) }
+            TextButton(onClick = { tracklist = null }) { Text(stringResource(R.string.action_close)) }
+        } }) }
     editing?.let { recording ->
         SetEditorDialog(recording, onClose = { editing = null; refresh++ })
     }
-    error?.let { message -> AlertDialog(onDismissRequest = { error = null }, title = { Text("Could not complete action") },
-        text = { Text(message) }, confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } }) }
+    error?.let { message -> AlertDialog(onDismissRequest = { error = null }, title = { Text(stringResource(R.string.library_error_title)) },
+        text = { Text(translated(message)) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.action_ok)) } }) }
 }
 
 @Composable
 private fun SetPlayer(recording: LibraryRecording, onClose: () -> Unit, onError: (String) -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val player = remember(recording.uri) { MediaPlayer() }
     var ready by remember(recording.uri) { mutableStateOf(false) }
     var playing by remember(recording.uri) { mutableStateOf(false) }
@@ -195,8 +265,8 @@ private fun SetPlayer(recording: LibraryRecording, onClose: () -> Unit, onError:
     DisposableEffect(player) {
         player.setOnPreparedListener { ready = true; duration = it.duration.toLong(); it.start(); playing = true }
         player.setOnCompletionListener { playing = false; position = duration }
-        player.setOnErrorListener { _, _, _ -> playing = false; ready = false; onError("This recording could not be played"); true }
-        runCatching { player.setDataSource(context, recording.uri); player.prepareAsync() }.onFailure { onError("Could not open recording") }
+        player.setOnErrorListener { _, _, _ -> playing = false; ready = false; onError(resources.getString(R.string.library_play_failed)); true }
+        runCatching { player.setDataSource(context, recording.uri); player.prepareAsync() }.onFailure { onError(resources.getString(R.string.library_open_failed)) }
         onDispose { player.release() }
     }
     LaunchedEffect(player, playing) { while (playing) { position = runCatching { player.currentPosition.toLong() }.getOrDefault(position); delay(200) } }
@@ -204,10 +274,10 @@ private fun SetPlayer(recording: LibraryRecording, onClose: () -> Unit, onError:
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(enabled = ready, onClick = { if (playing) player.pause() else player.start(); playing = !playing }) {
-                    Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, if (playing) "Pause playback" else "Play recording")
+                    Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) R.string.library_pause_playback else R.string.library_play_recording))
                 }
                 Text(recording.title, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Close player") }
+                IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.library_close_player)) }
             }
             Slider(position.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
                 { position = it.toLong(); player.seekTo(it.toInt()) }, enabled = ready,

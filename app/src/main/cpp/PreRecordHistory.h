@@ -51,19 +51,17 @@ public:
         mStoredFrames = std::min(mCapacityFrames, mStoredFrames + frameCount);
     }
 
-    /** Encoder thread only, after writes stopped. Copies stored frames oldest-first. */
-    size_t copyOldestFirst(std::vector<int32_t>& out) const {
-        out.resize(mStoredFrames * mChannels);
-        if (mStoredFrames == 0) return 0;
+    /**
+     * Encoder thread only, after writes stopped. Calls @p visit(frames, frameCount) on the
+     * stored frames oldest-first, in at most two runs, without copying them.
+     */
+    template <typename Visit>
+    void visitOldestFirst(Visit&& visit) const {
+        if (mStoredFrames == 0) return;
         const size_t start = (mWriteFrame + mCapacityFrames - mStoredFrames) % mCapacityFrames;
         const size_t firstRun = std::min(mStoredFrames, mCapacityFrames - start);
-        std::memcpy(out.data(), mBuffer.data() + start * mChannels,
-                    firstRun * mChannels * sizeof(int32_t));
-        if (mStoredFrames > firstRun) {
-            std::memcpy(out.data() + firstRun * mChannels, mBuffer.data(),
-                        (mStoredFrames - firstRun) * mChannels * sizeof(int32_t));
-        }
-        return mStoredFrames;
+        visit(mBuffer.data() + start * mChannels, firstRun);
+        if (mStoredFrames > firstRun) visit(mBuffer.data(), mStoredFrames - firstRun);
     }
 
 private:

@@ -15,14 +15,18 @@ internal interface VideoSegmentSink {
     /** Creates segment [index] (1-based) and returns its open descriptor, or null on failure. */
     fun open(index: Int): FileDescriptor?
 
-    /** Publishes (or, when not [playable], deletes) segment [index]. */
-    fun close(index: Int, durationMillis: Long, playable: Boolean)
+    /**
+     * Publishes (or, when not [playable], deletes) segment [index]. [videoStartUs] and [audioStartUs]
+     * are its first video and audio sample on the recording's clock (-1: none), to join segments later.
+     */
+    fun close(index: Int, durationMillis: Long, playable: Boolean, videoStartUs: Long, audioStartUs: Long)
 }
 
 /**
  * MP4 recorder that starts a new file at the first video keyframe after every
- * [segmentDurationUs], so a set is saved as back-to-back segments. MediaMuxer only writes an
- * MP4's index when the file is closed; if the app is killed, only the open segment is lost.
+ * [segmentDurationUs], so a set is saved as back-to-back segments that are joined into one MP4
+ * when recording stops. MediaMuxer only writes an MP4's index when the file is closed; if the app
+ * is killed, only the open segment is lost.
  *
  * Segments switch on a keyframe with the same encoder, so no frames are dropped at the cut.
  * Frames arrive on RootEncoder's muxer coroutine; the sink is called from that coroutine too,
@@ -30,8 +34,7 @@ internal interface VideoSegmentSink {
  */
 internal class SegmentedMp4RecordController(
     private val segmentDurationUs: Long,
-    private val sink: VideoSegmentSink,
-    private val onSegmentStarted: (index: Int) -> Unit
+    private val sink: VideoSegmentSink
 ) : AsyncBaseRecordController() {
 
     private companion object {
@@ -48,6 +51,7 @@ internal class SegmentedMp4RecordController(
     private var segmentStartUs = -1L
     private var lastVideoUs = -1L
     private var lastAudioUs = -1L
+    private var audioStartUs = -1L
     private var rotationKeyRequested = false
     @Volatile
     private var failed = false
@@ -74,7 +78,7 @@ internal class SegmentedMp4RecordController(
         val next = try {
             MediaMuxer(descriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         } catch (error: Exception) {
-            sink.close(index, 0, playable = false)
+            sink.close(index, 0, playable = false, videoStartUs = -1, audioStartUs = -1)
             throw IOException("Could not open MP4 muxer for segment $index", error)
         }
         segmentIndex = index
@@ -85,6 +89,7 @@ internal class SegmentedMp4RecordController(
         segmentStartUs = -1L
         lastVideoUs = -1L
         lastAudioUs = -1L
+        audioStartUs = -1L
         rotationKeyRequested = false
     }
 
@@ -99,7 +104,6 @@ internal class SegmentedMp4RecordController(
             active.start()
             muxerStarted = true
             segmentStartUs = startUs
-            onSegmentStarted(segmentIndex)
             true
         } catch (error: Exception) {
             fail(IOException("Could not start MP4 segment $segmentIndex", error))
@@ -115,7 +119,7 @@ internal class SegmentedMp4RecordController(
         runCatching { if (muxerStarted) active.stop() }.onFailure { Log.e(TAG, "MP4 finalize failed", it) }
         runCatching { active.release() }
         val durationMillis = if (playable) (lastVideoUs - segmentStartUs).coerceAtLeast(0) / 1000 else 0
-        sink.close(segmentIndex, durationMillis, playable)
+        sink.close(segmentIndex, durationMillis, playable, segmentStartUs, audioStartUs)
         muxerStarted = false
     }
 
@@ -179,6 +183,7 @@ internal class SegmentedMp4RecordController(
                 val timestamp = frame.info.timestamp
                 // Audio encoded before this segment's first keyframe already went to the previous one.
                 if (timestamp < segmentStartUs || timestamp <= lastAudioUs) return
+                if (lastAudioUs < 0) audioStartUs = timestamp
                 write(audioTrack, frame, timestamp)
                 lastAudioUs = timestamp
             }

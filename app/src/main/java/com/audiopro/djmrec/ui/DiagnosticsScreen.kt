@@ -30,10 +30,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.diagnostics.LogExporter
 import com.audiopro.djmrec.diagnostics.RemoteDiagnostics
 import com.audiopro.djmrec.ui.theme.AccentGreen
@@ -46,6 +49,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun DiagnosticsScreen() {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var description by rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
@@ -57,9 +61,9 @@ fun DiagnosticsScreen() {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Support & diagnostics", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.main_nav_support), style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Found a bug or a mixer that misbehaves? Send us a report and we will use it to fix support for more devices.",
+            stringResource(R.string.diagnostics_intro),
             color = TextSecondary
         )
         Surface(
@@ -76,21 +80,20 @@ fun DiagnosticsScreen() {
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
-                Text("Bug report", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.diagnostics_bug_report), style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it; sent = false; error = null },
-                    label = { Text("What went wrong?") },
+                    label = { Text(stringResource(R.string.diagnostics_what_went_wrong)) },
                     supportingText = {
-                        Text(if (description.isBlank()) "Required - a sentence or two helps us reproduce it."
-                            else "Include what you expected and what happened.")
+                        Text(stringResource(if (description.isBlank()) R.string.diagnostics_required else R.string.diagnostics_include))
                     },
                     isError = description.isBlank() && error != null,
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "The report includes this phone and Android version, the connected mixer and its USB descriptors, audio devices, app settings and recent logs. No audio recordings or file names are included. Sending also enables crash reporting so the report can be delivered.",
+                    stringResource(R.string.diagnostics_report_contents),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -109,7 +112,7 @@ fun DiagnosticsScreen() {
                             RemoteDiagnostics.sendManualReport(description, report) { ok ->
                                 sending = false
                                 if (ok) sent = true
-                                else error = "Could not send the report. Check your internet connection and try again."
+                                else error = resources.getString(R.string.diagnostics_send_failed)
                             }
                         }
                     }
@@ -120,13 +123,13 @@ fun DiagnosticsScreen() {
                             strokeWidth = 2.dp
                         )
                     } else {
-                        Text("Send report")
+                        Text(stringResource(R.string.diagnostics_send))
                     }
                 }
                 Text(
                     when {
-                        sending -> "Collecting diagnostics and sending..."
-                        sent -> "Report sent - thank you!"
+                        sending -> stringResource(R.string.diagnostics_sending)
+                        sent -> stringResource(R.string.diagnostics_sent)
                         else -> ""
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -154,14 +157,14 @@ fun DiagnosticsScreen() {
                                 }
                                 LogExporter.shareReport(context, file)
                             }.onFailure {
-                                error = "Could not export a copy: ${it.message ?: "unknown error"}"
+                                error = resources.getString(R.string.diagnostics_export_failed, it.message ?: resources.getString(R.string.diagnostics_unknown_error))
                             }
                             exporting = false
                         }
                     }
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.height(18.dp))
-                    Text(" Export a copy instead")
+                    Text(" " + stringResource(R.string.diagnostics_export))
                 }
             }
         }

@@ -17,7 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.audiopro.djmrec.R
 
 /**
  * Which USB stereo pair to demux out of a multichannel Pioneer mixer capture (e.g. the
@@ -41,7 +43,7 @@ fun ChannelPairSelector(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         ChannelPairTile(
-            label = "AUTO",
+            label = stringResource(R.string.channel_pair_auto),
             selected = selectedOffset < 0,
             enabled = enabled,
             onClick = { onSelect(-1) }

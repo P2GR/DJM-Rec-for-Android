@@ -9,6 +9,8 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToLong
+import kotlin.random.Random
 
 /** What the post-set editor does to a recording. Times are in milliseconds of the source. */
 data class EditSettings(
@@ -19,7 +21,13 @@ data class EditSettings(
     val fadeOutMillis: Long = 0,
     /** Integrated loudness target in LUFS, or null to keep the level. */
     val targetLufs: Double? = null,
-    val format: RecordingFormat = RecordingFormat.MP3
+    val format: RecordingFormat = RecordingFormat.MP3,
+    /** Also trim and fade the set's multitrack files, so they stay aligned with the edit. */
+    val includeTracks: Boolean = true,
+    /** Rate of the edit in Hz, or null for the recording's own; never above it. Tracks keep theirs. */
+    val sampleRate: Int? = null,
+    /** 16 writes WAV/FLAC at 16-bit with TPDF dither; 24 keeps the recording's depth. Tracks keep theirs. */
+    val bitDepth: Int = 24
 )
 
 object EditMath {
@@ -39,6 +47,10 @@ object EditMath {
 
     fun dbToLinear(db: Double): Double = 10.0.pow(db / 20.0)
 
+    /** [sample] rounded to 16 bits with TPDF dither (+/-1 LSB triangular), as left-justified int32. */
+    fun dither16(sample: Double, random: Random): Int =
+        ((sample * 32768.0 + random.nextDouble() - random.nextDouble()).roundToLong().coerceIn(-32768L, 32767L) shl 16).toInt()
+
     /** Smooth S-shaped fade (raised cosine) from 0 at [position] 0 to 1 at [length]. */
     fun fadeCurve(position: Long, length: Long): Double {
         if (length <= 0 || position >= length) return 1.0
@@ -57,7 +69,9 @@ class EditProcessor(
     private val channels: Int,
     settings: EditSettings,
     gainDb: Double,
-    sourceFrames: Long
+    sourceFrames: Long,
+    /** False for multitrack files: trimmed and faded, otherwise left exactly as recorded. */
+    limit: Boolean = true
 ) {
     private val startFrame = EditMath.millisToFrames(settings.trimStartMillis, sampleRate).coerceIn(0, sourceFrames)
     private val endFrame = EditMath.millisToFrames(settings.trimEndMillis, sampleRate).coerceIn(startFrame, sourceFrames)
@@ -68,7 +82,8 @@ class EditProcessor(
     private val gain = EditMath.dbToLinear(gainDb)
     // Transparent below -1 dBFS, so trims and fades of limiter-recorded sets stay sample-exact;
     // a raised level or an older, hotter recording is held under the ceiling.
-    private val limiter = OfflineLimiter(sampleRate, channels)
+    private val limiter = if (limit) OfflineLimiter(sampleRate, channels) else null
+    private val latencyFrames = limiter?.latencyFrames ?: 0
     private var sourcePosition = 0L
     private var limiterInput = 0L
     private var emitted = 0L
@@ -94,7 +109,7 @@ class EditProcessor(
 
     /** Flushes the limiter's look-ahead once all source frames were fed. */
     fun finish(emit: (DoubleArray, Int) -> Unit) {
-        var remaining = limiter.latencyFrames.toLong()
+        var remaining = latencyFrames.toLong()
         java.util.Arrays.fill(scratch, 0.0)
         while (remaining > 0) {
             val count = min(remaining, (scratch.size / channels).toLong()).toInt()
@@ -105,9 +120,9 @@ class EditProcessor(
     }
 
     private fun pushThroughLimiter(buffer: DoubleArray, count: Int, emit: (DoubleArray, Int) -> Unit) {
-        limiter.process(buffer, count)
+        limiter?.process(buffer, count)
         // The first latencyFrames outputs are the limiter's initial silence: skip them.
-        val skip = max(0L, limiter.latencyFrames - limiterInput).toInt().coerceAtMost(count)
+        val skip = max(0L, latencyFrames - limiterInput).toInt().coerceAtMost(count)
         limiterInput += count
         val usable = min((count - skip).toLong(), outputFrames - emitted).toInt()
         if (usable <= 0) return

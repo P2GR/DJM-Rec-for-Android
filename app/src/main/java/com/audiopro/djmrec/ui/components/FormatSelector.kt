@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.RecordingFormat
 
 /** Compact output-format tiles. Selection remains available during live monitoring. */
@@ -36,7 +38,7 @@ fun FormatSelector(
         formats.forEach { format ->
             val detail = when (format) {
                 RecordingFormat.WAV -> "PCM"
-                RecordingFormat.FLAC -> "LOSSLESS"
+                RecordingFormat.FLAC -> stringResource(R.string.format_lossless)
                 RecordingFormat.MP3 -> "320 KBPS"
             }
             val isSelected = selected == format
