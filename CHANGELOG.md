@@ -2,114 +2,84 @@
 
 ## v0.48.0 (2026-12-16)
 
-### Recording
-- Encode MP3 with LAME 3.100 instead of shine: better sound at 320 kbps, and the MP3 copy keeps
-  the capture rate (44.1 or 48 kHz) instead of a fixed one.
-- Fill USB packets the mixer drops with silence of the same length, so a dropout no longer
-  shortens the recording and pulls the tracks and video out of sync.
-- Write the pre-record buffer straight from memory when Record is pressed, without copying 15
-  seconds of audio first.
-- Mark track boundaries while recording with **Mark track**. In **Sets**, *Tracklist and chapters*
-  shares YouTube chapters or saves a `.cue` sheet. The set editor keeps the markers inside the
-  trimmed part.
-- Pin the libusb and LAME sources the build downloads, so every build uses the same code.
-- Choose the sample rate (Original, 48 kHz or 44.1 kHz) and, for WAV and FLAC, 24- or 16-bit when
-  saving an edit in the set editor. 16-bit uses TPDF dither and the rate conversion is
-  band-limited, so 44.1 kHz / 16-bit WAV for CDJs and rekordbox needs no other program. The mixer
-  is still recorded at its own rate (#10).
+A big update: record the crowd with your phone's mic, edit your set with every track on one
+screen, stream to several platforms at once, use the app in 13 languages, and record from more
+Pioneer DJ mixers and controllers.
 
-### Multitrack
-- Record the master as it arrives from the mixer, without gain or limiter, as an extra
-  "Master (raw)" track: tap the MASTER badge in the multitrack view.
-- Sets know their tracks: the list shows how many there are, and Share sends the set with its
-  tracks. *Export tracks to a folder* copies them anywhere. Delete and undo take the tracks along.
-  Rename moves the tracks folder along with the set.
-- The set editor trims and fades the tracks with the set ("Also trim its tracks"). Tracks keep
-  their level and stay lossless.
-- The set editor is one screen with a lane for every track: the set, each mixer channel and the
-  phone mic, each in its own colour, with the part the trim cuts off shaded. Each track has mute,
-  solo and a listening level that change only what you hear, never the export. Channel tracks
-  start muted because they are already in the set. *Listen at start* and *Listen at end* now play
-  the tracks as you hear them in the editor.
-- Fix: turning the phone closed the set editor, so the set had to be read again and the edit
-  started over. The editor now stays open where you were, also while it reads the set or exports.
-- Choose what each USB pair carries on the DJM-900NXS2, DJM-V10, DJM-450, DJM-250MK2, DJM-750
-  and DJM-850 too. These mixers cannot report their routing, so when capture stops the app puts
-  back the routing the mixer starts with.
-- Add the DJM-750 (first model) as a supported mixer, and the DJM-250MK2 and DJM-850
-  (experimental, untested on hardware).
-- Add the original DJM-900NXS (DJM-900nexus) as a supported mixer. Its firmware
-  1.32 shows the same USB audio design as the DJM-850: four stereo pairs at 24-bit, 44.1 to
-  96 kHz. Each pair can carry a channel (Phono, CD/Line, Line or Digital, or post-fader), a
-  crossfader side, the mic or Rec Out.
-- Add the DJM-900SRT as a supported mixer. It records like the DJM-900NXS; each pair can carry
-  a channel's Phono, CD/Line or Digital input or post-fader, a crossfader side, the mic or Rec Out.
-- The DJM-750 and DJM-900NXS use the routing codes in Pioneer's own drivers and manuals. The
-  DJM-750 now numbers CD/Line and Line like the DJM-850; the Linux table it used had them swapped.
-- Add DJ controllers and the XDJ-AN (experimental, untested on hardware). The DDJ-1000,
-  DDJ-SX3, DDJ-SZ and DDJ-SR2 send their master back on a USB pair of its own, like a DJM, at
-  44.1 kHz; the DDJ-FLX10, DDJ-REV5, DDJ-REV7 and XDJ-AN are standard USB audio devices. Auto
-  records the master pair, not a deck or line input, and Android offers to open DJM Rec when
-  one is plugged in.
+### New
+- **Phone mic track.** Record crowd and room sound with your phone's own mic next to the set:
+  turn on *Also record the phone mic* in Recording setup. Tap **Mark crowd moment** while
+  recording to mark the best moments. In the set editor, pick the parts you want in the set,
+  each with its own volume and fades, and listen before you export. The mic is lined up with the
+  set automatically.
+- **New set editor.** One screen with a lane for every track: the set, each mixer channel and
+  the phone mic. Mute, solo and listen to tracks without changing the export. Trimming and
+  fading the set also trims and fades its tracks. Zoom from the whole set down to 10 seconds.
+- **Mark track.** Tap **Mark track** while recording to mark where each song starts. In
+  **Sets**, *Tracklist and chapters* shares YouTube chapters or saves a `.cue` file.
+- **Export for CDJs and rekordbox.** When you save an edit, choose 44.1 or 48 kHz and, for WAV
+  and FLAC, 16- or 24-bit. A 44.1 kHz / 16-bit WAV no longer needs another program (#10).
+- **Untouched master track.** In multitrack, tap **MASTER** to also save the master exactly as
+  it comes from the mixer, without gain or limiter.
+- **Stream to more places at once.** Add up to three extra destinations, such as Twitch next to
+  YouTube. Each one needs the full upload speed again. If an extra one fails, the main stream
+  stays live.
+- **Your own SRT server.** Stream to `srt://host:port`; the stream key becomes the stream ID.
+- **13 languages.** English, Nederlands, Deutsch, Français, Español, Italiano, Português
+  (Brasil), Svenska, Polski, 日本語, 한국어, 简体中文 and 繁體中文. Pick one in Settings or on the
+  first setup screen, or let it follow your phone (#5).
+- **Now playing from your CDJs (experimental).** On the same network, the app reads which tracks
+  CDJ-2000 players are playing (Settings > Pro DJ Link) and uses them for automatic track
+  markers and a now-playing line on the livestream video.
 
-### Livestream
-- Keep reconnecting for about five minutes after the connection drops, with growing pauses (2
-  to 30 seconds), instead of giving up after 30 seconds.
-- Keep the stream's audio in step with the video over long sets: the audio timestamps now follow
-  the mixer's own clock.
-- Stream to a custom SRT server (`srt://host:port`; the stream key becomes the stream ID).
-- Stream to up to three more destinations at once, such as Twitch next to YouTube. One encoder
-  feeds them all, so each destination needs the full upload bitrate again. An extra destination
-  that fails stops on its own and leaves the main stream live.
-- Mixcloud: a portrait camera stream is sent as a 16:9 frame with the upright picture in the
-  middle, so Mixcloud's player no longer squashes it; artwork fills the frame. Video stays at or
-  under 3 Mbps, below the 3.5 Mbps Mixcloud recommends, also when the bitrate adapts (#11).
-- Send the audio bitrate that was asked for (320 kbps on Mixcloud and in saved video). Streams
-  now use Android's own AAC encoder, because some phones' encoders sent less (#11).
-- Camera console in landscape: the controls sit in a scrolling column beside the picture. Tap the
-  picture or the full-screen button to hide or show them, in either orientation (#11).
-- Camera video saved to the phone is one MP4 per set. It is still written in 10-minute parts, so
-  a crash costs at most the last part, and the parts are joined without re-encoding when video
-  stops ("Finishing video"). Without enough free storage, or if joining fails, the parts stay in
-  Movies/DJMRec. On Android 10, video over about 3.9 GB is saved as several files.
-- Fix: unfinished video files left by a crash are now removed at the next start.
+### More mixers and controllers
+- **Now supported:** DJM-750 (first model), DJM-900NXS and DJM-900SRT.
+- **Experimental, not yet tested on the hardware:** DJM-250MK2, DJM-850, DJM-2000 and
+  DJM-2000NXS, the XDJ-AN, and the DDJ-1000, DDJ-SX3, DDJ-SZ, DDJ-SR2, DDJ-FLX10, DDJ-REV5 and
+  DDJ-REV7 controllers.
+- Android offers to open DJM Rec when you plug in any of these, except the DJM-2000 and
+  DJM-2000NXS.
+- **Choose what each USB pair records** (a channel, the mic or Rec Out) on the DJM-900NXS2,
+  DJM-V10, DJM-450, DJM-250MK2, DJM-750, DJM-850, DJM-900NXS and DJM-900SRT too. When you stop,
+  the app sets the mixer back to its default routing.
+- The DJM-2000 and DJM-2000NXS record their master only, in 16-bit, and only when
+  *Input/Output* is set to *3 outputs 1 input* in Pioneer's DJM-2000 Setting Utility.
 
-### Phone mic
-- Record the phone's built-in mic as its own track next to the set, for crowd and room sound:
-  turn on **Also record the phone mic** in Recording setup. The mic opens only when you press
-  Record, is kept in time with the mixer for the whole set, and is saved as `99 Phone mic` in the
-  set's tracks folder. If Android does not let the app use the mic, the set records without it
-  and the saved message says why.
-- While recording, the Phone mic lane shows the mic's level, and **Mark crowd moment** marks the
-  moments worth keeping.
-- In the set editor, choose the parts of the phone mic that sound through the set, each with its
-  own volume and fades, and hear them mixed before you export. Built for long
-  sets: zoom from the whole set down to 10 seconds, jump between sections, add sections while
-  listening, split, undo, and see every section in a list. The mic is lined up with the set
-  automatically.
-- Fix: when storage fell behind during a multitrack recording, the channels could shift into the
-  wrong tracks for the rest of the set. A late batch of audio is now dropped whole and counted.
-- Fix: the set editor could read a FLAC set as noise at half its length, on phones where Android
-  hands the app 16-bit audio. It now reads the format Android actually delivers.
-- Fix: a set recovered after a crash lost its tracks in **Sets**, because its new name no longer
-  matched its tracks folder.
+### Improved
+- **Better MP3s.** A new MP3 encoder (LAME) sounds better at 320 kbps, and the MP3 copy keeps
+  the recording's sample rate.
+- **Recording starts at once.** Pressing Record no longer copies the 15 seconds of pre-record
+  first.
+- **Sets keep their tracks together.** The set list shows how many tracks a set has. Sharing,
+  renaming, deleting and undo take the tracks along, and *Export tracks to a folder* copies them
+  anywhere.
+- **The livestream holds on longer.** After the connection drops, the app keeps reconnecting for
+  about five minutes instead of giving up after 30 seconds.
+- **Sound and picture stay in sync** on the livestream, also through long sets.
+- **Mixcloud looks right.** Portrait camera video is no longer squashed, and the video bitrate
+  stays below what Mixcloud recommends (#11).
+- **Camera screen in landscape.** The controls sit in a column next to the picture. Tap the
+  picture to hide or show them (#11).
+- **One video file per set.** Camera video saved to the phone becomes one MP4 when you stop. It
+  is still written in 10-minute parts while recording, so a crash costs at most the last part.
+  If joining isn't possible, the parts stay in Movies/DJMRec.
+- **Look.** Buttons, sliders and progress bars use the app's mint colour, pop-up messages stay
+  dark in the booth, and the set editor matches the other screens.
 
-### Look
-- Selected chips, tonal buttons, slider rails and progress bars are now the app's mint instead of
-  Material's purple-grey, and snackbars stay dark instead of flashing light grey in the booth.
-  Sheets, dialogs and menus use the app's own greys.
-- The set editor's top bar and spacing match the other screens.
+### Fixed
+- Short USB dropouts made recordings shorter and pulled the tracks and video out of sync.
+  Missing audio is now filled with silence of the same length.
+- Turning the phone closed the set editor and lost your edit.
+- When the phone's storage fell behind during a multitrack recording, channels could end up in
+  the wrong tracks.
+- The set editor could read a FLAC set as noise at half its length on some phones.
+- A set recovered after a crash lost its tracks in **Sets**.
+- Some phones streamed audio at a lower quality than you chose. Streams now get the full audio
+  bitrate: 320 kbps on Mixcloud and in saved video (#11).
+- Unfinished video files left behind by a crash are now cleaned up at the next start.
 
-### Languages
-- Choose the app language in Settings or on the first setup step: English, Nederlands, Deutsch,
-  Français, Español, Italiano, Português (Brasil), Svenska, Polski, 日本語, 한국어, 简体中文 or
-  繁體中文. *System default* follows the phone. On Android 13 and later the choice is also in
-  Android's app-language settings, and the recording notification follows it (#5).
-
-### Pro DJ Link (experimental)
-- Read the playing tracks from CDJ-2000 players on the same network (Settings > Pro DJ Link).
-  Use them for automatic track markers in the recording and a now-playing line on the
-  livestream video.
+### Behind the scenes
+- Every build now uses the same pinned versions of libusb and LAME.
 
 ## v0.47.2 (2026-12-10)
 
