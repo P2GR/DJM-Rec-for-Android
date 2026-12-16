@@ -3,9 +3,9 @@ package com.audiopro.djmrec.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // ── Palette ──────────────────────────────────────────────────────────────────────
-// Brand palette: every functional pair passes WCAG AA on dark surfaces (measured in
-// UX-UI-AUDIT.md). Consume the SEMANTIC roles below or MaterialTheme.colorScheme,
-// not these raw values, so meaning never drifts between screens.
+// Brand palette: every functional pair passes WCAG AA on dark surfaces. Consume the
+// SEMANTIC roles below or MaterialTheme.colorScheme, not these raw values, so meaning
+// never drifts between screens.
 
 val BackgroundDark = Color(0xFF101416)
 val SurfaceDark = Color(0xFF1B2125)

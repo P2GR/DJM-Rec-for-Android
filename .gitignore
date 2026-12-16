@@ -105,3 +105,8 @@ desktop.ini
 # Claude Code personal settings (shared .claude/settings.json may be committed)
 .claude/settings.local.json
 CLAUDE.local.md
+
+# AI-generated docs and design-tool state (keep out of the public repo)
+/UX-UI-AUDIT.md
+/PRODUCT.md
+/.impeccable/
