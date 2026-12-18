@@ -704,6 +704,9 @@
 
     <!-- Set editor -->
     <string name="editor_keep_level">레벨 유지</string>
+    <string name="editor_target_quieter">조용하게 %d</string>
+    <string name="editor_target_streaming">스트리밍 %d</string>
+    <string name="editor_target_loud">크게 %d</string>
     <string name="editor_hint_off">녹음된 레벨이 그대로 유지돼요.</string>
     <string name="editor_hint_streaming">YouTube, Spotify, SoundCloud, Mixcloud 재생 레벨에 맞춰요.</string>
     <string name="editor_hint_podcast">조금 더 조용하고 헤드룸이 넉넉해요. Apple Music에 적합해요.</string>
@@ -713,6 +716,13 @@
     <string name="editor_reading">세트 읽는 중</string>
     <string name="editor_reading_hint">라우드니스를 측정하고 파형을 그리는 중이에요. 긴 세트는 1분 정도 걸려요.</string>
     <string name="editor_trim">트림</string>
+    <string name="editor_set_start">여기를 시작으로</string>
+    <string name="editor_set_end">여기를 끝으로</string>
+    <string name="editor_trim_hint">타임라인 위의 초록색 깃발을 끌거나, 원하는 곳까지 재생한 뒤 그곳을 시작이나 끝으로 정하세요.</string>
+    <string name="editor_discard_title">이 편집을 버릴까요?</string>
+    <string name="editor_discard_text">트림, 페이드, 라우드니스, 형식 설정이 사라져요. 마이크 구간은 이미 저장됐어요.</string>
+    <string name="editor_discard">버리기</string>
+    <string name="editor_keep_editing">계속 편집</string>
     <string name="editor_trim_range">남길 부분의 시작과 끝</string>
     <string name="editor_start">시작</string>
     <string name="editor_length">길이</string>
@@ -749,7 +759,6 @@
     <string name="editor_another">다른 버전 만들기</string>
     <!-- %1$s: MP3, WAV or FLAC -->
     <string name="editor_export">%1$s 형식으로 내보내기</string>
-    <string name="editor_waveform">세트 전체 파형</string>
     <!-- Editor errors, kept in English by the editor and shown translated -->
     <string name="editor_read_failed">이 세트를 읽을 수 없어요: %1$s</string>
     <string name="editor_unsupported_file">지원되지 않는 파일</string>
@@ -859,7 +868,6 @@
     <string name="mic_editor_zoom_1m_description">확대/축소: 1분</string>
     <string name="mic_editor_zoom_10s_description">확대/축소: 10초</string>
     <string name="mic_editor_not_aligned">정렬 안 됨</string>
-    <string name="mic_editor_aligning">정렬 중…</string>
     <string name="mic_editor_align_description">세트와 마이크 정렬, %1$s. 조정</string>
     <string name="mic_editor_align_hint">마이크는 세트에 자동으로 정렬돼요. 마이크 구간이 겹쳐 들리면 조금씩 옮겨 맞추세요.</string>
     <string name="mic_editor_align_failed">마이크를 자동으로 정렬할 수 없었어요. 마이크 구간이 더 이상 겹쳐 들리지 않을 때까지 조금씩 옮겨 맞추세요.</string>
@@ -869,7 +877,7 @@
     <string name="mic_editor_lane_set">세트</string>
     <string name="mic_editor_lane_mic">마이크</string>
     <string name="mic_editor_track">트랙 %1$d</string>
-    <string name="mic_editor_timeline">세트와 마이크 타임라인. 스와이프해 이동하고, 핀치해 확대/축소하고, 마이크 구간을 탭해 선택하세요.</string>
+    <string name="mic_editor_timeline">트랙마다 레인이 있는 타임라인. 스와이프해 이동하고, 핀치해 확대/축소하고, 마이크 구간을 탭해 선택하세요.</string>
     <string name="mic_editor_previous">이전 마이크 구간</string>
     <string name="mic_editor_next">다음 마이크 구간</string>
     <string name="mic_editor_back_10_description">10초 뒤로</string>

@@ -670,6 +670,9 @@
     <string name="camera_gain_locked">Gain är låst medan ett set spelas in eller sparas.</string>
 
     <string name="editor_keep_level">Behåll nivån</string>
+    <string name="editor_target_quieter">Tystare %d</string>
+    <string name="editor_target_streaming">Streaming %d</string>
+    <string name="editor_target_loud">Högt %d</string>
     <string name="editor_hint_off">Nivån förblir som inspelad.</string>
     <string name="editor_hint_streaming">Matchar uppspelning på YouTube, Spotify, SoundCloud och Mixcloud.</string>
     <string name="editor_hint_podcast">Lite tystare, med mer headroom; passar Apple Music.</string>
@@ -679,6 +682,13 @@
     <string name="editor_reading">Läser ditt set</string>
     <string name="editor_reading_hint">Mäter ljudstyrkan och ritar vågformen. Långa set tar en minut.</string>
     <string name="editor_trim">Trimma</string>
+    <string name="editor_set_start">Början här</string>
+    <string name="editor_set_end">Slut här</string>
+    <string name="editor_trim_hint">Dra de gröna flaggorna ovanför tidslinjen, eller spela fram till ett ställe och sätt början eller slutet där.</string>
+    <string name="editor_discard_title">Slänga redigeringen?</string>
+    <string name="editor_discard_text">Trimning, fades, ljudstyrka och format går förlorade. Mikrofonavsnitten är redan sparade.</string>
+    <string name="editor_discard">Släng</string>
+    <string name="editor_keep_editing">Fortsätt redigera</string>
     <string name="editor_trim_range">Början och slutet på den del som behålls</string>
     <string name="editor_start">Början</string>
     <string name="editor_length">Längd</string>
@@ -712,7 +722,6 @@
     <string name="editor_share_title">Dela redigerat set</string>
     <string name="editor_another">Gör en ny version</string>
     <string name="editor_export">Exportera %1$s</string>
-    <string name="editor_waveform">Vågformsöversikt för setet</string>
     <string name="editor_read_failed">Det gick inte att läsa setet: %1$s</string>
     <string name="editor_unsupported_file">filen stöds inte</string>
     <string name="editor_export_failed">Exporten misslyckades: %1$s</string>
@@ -817,7 +826,6 @@
     <string name="mic_editor_zoom_1m_description">Zoom: 1 minut</string>
     <string name="mic_editor_zoom_10s_description">Zoom: 10 sekunder</string>
     <string name="mic_editor_not_aligned">Inte synkad</string>
-    <string name="mic_editor_aligning">Synkar…</string>
     <string name="mic_editor_align_description">Mikrofonen synkad med setet, %1$s. Justera</string>
     <string name="mic_editor_align_hint">Mikrofonen synkas automatiskt med setet. Finjustera den om mikrofonavsnitt låter dubbla.</string>
     <string name="mic_editor_align_failed">Mikrofonen kunde inte synkas automatiskt. Finjustera den tills mikrofonavsnitten inte längre låter dubbla.</string>
@@ -827,7 +835,7 @@
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MIK</string>
     <string name="mic_editor_track">Spår %1$d</string>
-    <string name="mic_editor_timeline">Tidslinje för set och mikrofon. Svep för att flytta, nyp för att zooma, tryck på ett mikrofonavsnitt för att markera det.</string>
+    <string name="mic_editor_timeline">Tidslinje med en rad per spår. Svep för att flytta, nyp för att zooma, tryck på ett mikrofonavsnitt för att markera det.</string>
     <string name="mic_editor_previous">Föregående mikrofonavsnitt</string>
     <string name="mic_editor_next">Nästa mikrofonavsnitt</string>
     <string name="mic_editor_back_10_description">10 sekunder bakåt</string>

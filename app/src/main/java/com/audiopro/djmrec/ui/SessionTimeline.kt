@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,6 +50,7 @@ import com.audiopro.djmrec.storage.TrackMarker
 import com.audiopro.djmrec.ui.components.ThreeBandPaths
 import com.audiopro.djmrec.ui.components.rulerLabel
 import com.audiopro.djmrec.ui.theme.AccentAmber
+import com.audiopro.djmrec.ui.theme.AccentGreen
 import com.audiopro.djmrec.ui.theme.BackgroundDark
 import com.audiopro.djmrec.ui.theme.TextPrimary
 import com.audiopro.djmrec.ui.theme.TextSecondary
@@ -61,7 +63,12 @@ import kotlin.math.min
 private val RulerHeight = 18.dp
 private val LaneGap = 6.dp
 private val BarSlot = 4.dp
+/** About the recorder's column width, so a kick shows as a spike rather than a block. */
+private val BandSlot = 0.75.dp
 private val HandleReach = 24.dp
+private val FlagWidth = 12.dp
+/** How far into the first lane a trim flag still takes the touch, so its target is 48 dp tall. */
+private val FlagReach = 26.dp
 
 /** Where each lane sits under the ruler, top to bottom in [SessionModel.lanes] order. */
 internal class Rows(val tops: List<Dp>, val heights: List<Dp>, val height: Dp, val mic: Int?)
@@ -100,8 +107,9 @@ private class View(model: SessionModel, width: Float) {
 /**
  * One lane per track around the playhead, each in its own colour and dimmed while it is not
  * heard; the trimmed-off ends are shaded. Swipe to scrub, tap to jump (or to select a mic
- * section), pinch to zoom, drag the selected section's edges. Everything that moves is read in
- * the draw phase, so playback redraws the canvas without recomposing the screen.
+ * section), pinch to zoom, drag the selected section's edges or the trim flags in the ruler.
+ * Everything that moves is read in the draw phase, so playback redraws the canvas without
+ * recomposing the screen.
  */
 @Composable
 internal fun SessionTimeline(
@@ -109,6 +117,7 @@ internal fun SessionTimeline(
     markers: List<TrackMarker>,
     trimStart: Long,
     trimEnd: Long,
+    onTrim: (start: Boolean, millis: Long) -> Unit,
     onSeek: (Long) -> Unit,
     onScrub: (started: Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -124,12 +133,16 @@ internal fun SessionTimeline(
     val description = stringResource(R.string.mic_editor_timeline)
     val seek by rememberUpdatedState(onSeek)
     val scrub by rememberUpdatedState(onScrub)
+    val trim by rememberUpdatedState(onTrim)
+    val trimRange by rememberUpdatedState(trimStart..trimEnd)
     val rows = remember(model) { rowsOf(model.lanes) }
     val lanePaths = remember(model) { model.lanes.map { LanePaths() } }
     Box(modifier.fillMaxWidth().height(rows.height)) {
         Canvas(
             Modifier.fillMaxWidth().height(rows.height)
                 .semantics { contentDescription = description }
+                // Drags here, a trim flag at the screen edge included, must not start the system's back swipe.
+                .systemGestureExclusion()
                 .pointerInput(model) {
                     val slop = viewConfiguration.touchSlop
                     awaitEachGesture {
@@ -138,6 +151,7 @@ internal fun SessionTimeline(
                         val view = View(model, width)
                         val playheadAtDown = model.playhead.longValue
                         val handle = handleAt(model, rows, view, down.position)
+                        val flag = trimFlagAt(rows, view, down.position, trimRange)
                         var mode = Gesture.NONE
                         var pinchFrom = 0f
                         var pinchWindow = 0L
@@ -163,7 +177,11 @@ internal fun SessionTimeline(
                             val delta = change.position - down.position
                             if (mode == Gesture.NONE) {
                                 if (abs(delta.x) > slop && abs(delta.x) >= abs(delta.y)) {
-                                    mode = if (handle != null) Gesture.EDGE else Gesture.SCRUB
+                                    mode = when {
+                                        flag != null -> Gesture.TRIM
+                                        handle != null -> Gesture.EDGE
+                                        else -> Gesture.SCRUB
+                                    }
                                     if (mode == Gesture.SCRUB) scrub(true)
                                 } else if (abs(delta.y) > slop) {
                                     return@awaitEachGesture // a vertical swipe scrolls the page
@@ -174,6 +192,10 @@ internal fun SessionTimeline(
                                     val to = if (view.whole) view.time(change.position.x)
                                         else playheadAtDown - delta.x / width * view.window
                                     model.playhead.longValue = to.toLong().coerceIn(0L, model.durationMillis)
+                                    change.consume()
+                                }
+                                Gesture.TRIM -> {
+                                    trim(flag == true, view.time(change.position.x).toLong())
                                     change.consume()
                                 }
                                 Gesture.EDGE -> {
@@ -199,7 +221,7 @@ internal fun SessionTimeline(
         ) {
             val view = View(model, size.width)
             drawLanes(rows)
-            drawRuler(view, measurer, rulerStyle)
+            drawRuler(view, measurer, rulerStyle, trimStart, trimEnd)
             drawMarkers(view, rows, markers, trackLabels, measurer, tagStyle)
             drawBars(model, rows, view, lanePaths)
             drawSections(model, rows, view, measurer, gainStyle) { resources.getString(R.string.mic_editor_db, dbText(it)) }
@@ -212,7 +234,7 @@ internal fun SessionTimeline(
     }
 }
 
-private enum class Gesture { NONE, SCRUB, EDGE, PINCH }
+private enum class Gesture { NONE, SCRUB, EDGE, TRIM, PINCH }
 
 /** True for the selected section's start handle, false for its end, null for neither. */
 private fun Density.handleAt(model: SessionModel, rows: Rows, view: View, position: Offset): Boolean? {
@@ -220,6 +242,18 @@ private fun Density.handleAt(model: SessionModel, rows: Rows, view: View, positi
     if (rows.mic == null || position.y < rows.tops[rows.mic].toPx()) return null
     val toStart = abs(position.x - view.x(section.startMillis.toDouble()))
     val toEnd = abs(position.x - view.x(section.endMillis.toDouble()))
+    val reach = HandleReach.toPx()
+    return when {
+        toStart > reach && toEnd > reach -> null
+        else -> toStart <= toEnd
+    }
+}
+
+/** True for the trim start's flag, false for the end's, null for neither; the flags sit in the ruler, above the lanes. */
+private fun Density.trimFlagAt(rows: Rows, view: View, position: Offset, trim: LongRange): Boolean? {
+    if (position.y > (rows.tops.first() + FlagReach).toPx()) return null
+    val toStart = abs(position.x - view.x(trim.first.toDouble()))
+    val toEnd = abs(position.x - view.x(trim.last.toDouble()))
     val reach = HandleReach.toPx()
     return when {
         toStart > reach && toEnd > reach -> null
@@ -240,7 +274,7 @@ private fun DrawScope.drawLanes(rows: Rows) {
     rows.tops.indices.forEach { drawRoundRect(BackgroundDark, Offset(0f, rows.tops[it].toPx()), Size(size.width, rows.heights[it].toPx()), radius) }
 }
 
-/** Shades, lane by lane, the parts of the set the trim cuts off. */
+/** Shades, lane by lane, the parts of the set the trim cuts off; each trim edge gets a line and a flag in the ruler, pointing inwards. */
 private fun DrawScope.drawTrim(view: View, rows: Rows, trimStart: Long, trimEnd: Long) {
     val shade = BackgroundDark.copy(alpha = 0.7f)
     fun x(millis: Double) = view.x(millis).coerceIn(0f, size.width)
@@ -250,6 +284,16 @@ private fun DrawScope.drawTrim(view: View, rows: Rows, trimStart: Long, trimEnd:
         val height = rows.heights[row].toPx()
         cuts.forEach { (from, to) -> if (to > from) drawRect(shade, Offset(from, top), Size(to - from, height)) }
     }
+    val flag = Size(FlagWidth.toPx(), RulerHeight.toPx())
+    val line = 2.dp.toPx()
+    listOf(trimStart to true, trimEnd to false).forEach { (millis, start) ->
+        val at = view.x(millis.toDouble())
+        if (at < -flag.width || at > size.width + flag.width) return@forEach
+        // Kept inside the canvas, so the edges of an untrimmed set still show at the whole-set zoom.
+        val edge = at.coerceIn(line / 2f, size.width - line / 2f)
+        drawLine(AccentGreen, Offset(edge, 0f), Offset(edge, size.height), strokeWidth = line)
+        drawRoundRect(AccentGreen, Offset(if (start) edge else edge - flag.width, 0f), flag, CornerRadius(3.dp.toPx()))
+    }
 }
 
 /** Ticks every 2 s to 30 min, so a window shows about five labels. */
@@ -257,7 +301,10 @@ internal fun tickMillis(windowMillis: Double): Long =
     listOf(1_000L, 2_000L, 5_000L, 10_000L, 30_000L, 60_000L, 120_000L, 300_000L, 600_000L, 1_800_000L, 3_600_000L)
         .firstOrNull { windowMillis / it <= 6 } ?: 7_200_000L
 
-private fun DrawScope.drawRuler(view: View, measurer: TextMeasurer, style: TextStyle) {
+/** Ticks with their times; a time a trim flag would cover is left out. */
+private fun DrawScope.drawRuler(view: View, measurer: TextMeasurer, style: TextStyle, trimStart: Long, trimEnd: Long) {
+    val flags = listOf(view.x(trimStart.toDouble()), view.x(trimEnd.toDouble()))
+    val flag = FlagWidth.toPx()
     val tick = tickMillis(view.window)
     val bottom = RulerHeight.toPx()
     var t = ceil(max(0.0, view.start) / tick) * tick
@@ -267,7 +314,10 @@ private fun DrawScope.drawRuler(view: View, measurer: TextMeasurer, style: TextS
         drawLine(TextSecondary.copy(alpha = 0.5f), Offset(x, bottom - 5.dp.toPx()), Offset(x, bottom))
         val layout = measurer.measure(rulerLabel(t.toLong() / 1000), style)
         val left = x - layout.size.width / 2f
-        if (left > 0f && left + layout.size.width < size.width) drawText(layout, topLeft = Offset(left, -2.dp.toPx()))
+        val right = left + layout.size.width
+        if (left > 0f && right < size.width && flags.none { it > left - flag && it < right + flag }) {
+            drawText(layout, topLeft = Offset(left, -2.dp.toPx()))
+        }
         t += tick
     }
 }
@@ -327,6 +377,9 @@ private fun DrawScope.drawBars(model: SessionModel, rows: Rows, view: View, lane
     val offset = (model.edit.mix.offsetMicros ?: 0L) / 1000.0
     val dim = TextSecondary.copy(alpha = 0.35f)
     val first = floor(view.start / bucket).toLong()
+    val bandCount = max(1, (size.width / BandSlot.toPx()).toInt())
+    val bandBucket = view.window / bandCount
+    val bandFirst = floor(view.start / bandBucket).toLong()
     model.lanes.forEachIndexed { index, lane ->
         val top = rows.tops[index].toPx()
         val height = rows.heights[index].toPx()
@@ -334,14 +387,10 @@ private fun DrawScope.drawBars(model: SessionModel, rows: Rows, view: View, lane
         lane.bands?.let { bands ->
             val cache = lanePaths[index]
             val key = listOf(view.start, view.window, size, top, height)
+            // shortcut: rebuilt every frame while zoomed playback scrolls; build in time and translate, as RgbWaveform does, if slow phones stutter.
             if (cache.builtFor != key) {
                 cache.paths.reset()
-                for (k in first..first + count + 1) {
-                    val from = k * bucket
-                    val to = from + bucket
-                    if (to <= 0.0 || from >= view.duration) continue
-                    cache.paths.addHops(bands, from, to, view.x(from), view.x(to) + 0.5f, top + height / 2f, height * 0.45f)
-                }
+                cache.paths.addHops(bands, bandBucket, bandFirst, bandFirst + bandCount + 1, view::x, top + height / 2f, height * 0.45f)
                 cache.builtFor = key
             }
             cache.paths.draw(this, alpha, Rect(0f, top, size.width, top + height))
@@ -442,14 +491,11 @@ internal fun SessionMinimap(model: SessionModel, onSeek: (Long) -> Unit, onScrub
             .padding(vertical = 6.dp)
             .drawWithCache {
                 val waveHeight = size.height - 10.dp.toPx()
-                val columns = max(1, (size.width / 2.dp.toPx()).toInt())
+                val columns = max(1, (size.width / BandSlot.toPx()).toInt())
+                val length = model.durationMillis.toDouble() / columns
                 val paths = ThreeBandPaths()
-                for (column in 0 until columns) {
-                    val from = model.durationMillis.toDouble() * column / columns
-                    val to = model.durationMillis.toDouble() * (column + 1) / columns
-                    paths.addHops(model.analysis.hopBands, from, to, size.width * column / columns,
-                        size.width * (column + 1) / columns + 0.5f, waveHeight / 2f + 1.dp.toPx(), waveHeight * 0.4f)
-                }
+                paths.addHops(model.analysis.hopBands, length, 0, columns - 1L, { (it / length * size.width / columns).toFloat() },
+                    waveHeight / 2f + 1.dp.toPx(), waveHeight * 0.4f)
                 onDrawBehind { drawMinimap(model, paths) }
             }
     )

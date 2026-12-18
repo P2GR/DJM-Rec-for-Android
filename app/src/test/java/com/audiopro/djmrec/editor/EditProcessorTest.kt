@@ -41,6 +41,21 @@ class EditProcessorTest {
     }
 
     @Test
+    fun aRestoredMeterMeasuresWhatTheOriginalDid() {
+        val rate = 48_000
+        val meter = LoudnessMeter(rate, 2)
+        val loud = sine(rate, 10.0, 0.5)
+        val quiet = sine(rate, 10.0, 0.05)
+        meter.process(loud, loud.size / 2)
+        meter.process(quiet, quiet.size / 2)
+        val restored = LoudnessMeter.restored(rate, meter.hops(), meter.samplePeak)
+        assertEquals(meter.hopCount, restored.hopCount)
+        assertEquals(meter.samplePeak, restored.samplePeak)
+        assertEquals(meter.integratedLufs(), restored.integratedLufs())
+        assertEquals(meter.integratedLufs(120, 200), restored.integratedLufs(120, 200))
+    }
+
+    @Test
     fun trimKeepsExactlyTheSelectedFrames() {
         val rate = 1_000
         val source = DoubleArray(10_000 * 2) { i -> (i / 2) / 100_000.0 } // ramp, far below the ceiling
@@ -85,5 +100,17 @@ class EditProcessorTest {
         assertEquals(EditMath.MAX_BOOST_DB, EditMath.normalizationGainDb(-60.0, -14.0), 1e-9)
         assertEquals(0.0, EditMath.normalizationGainDb(null, -14.0), 1e-9)
         assertEquals(0.0, EditMath.normalizationGainDb(-20.0, null), 1e-9)
+    }
+
+    @Test
+    fun trimEdgesStayInsideTheSetAndASecondApart() {
+        assertEquals(20_000f, EditMath.trimEdge(true, 20_000f, 0f, 60_000f, 60_000f))
+        assertEquals(59_000f, EditMath.trimEdge(true, 70_000f, 0f, 60_000f, 60_000f))
+        assertEquals(0f, EditMath.trimEdge(true, -5_000f, 0f, 60_000f, 60_000f))
+        assertEquals(21_000f, EditMath.trimEdge(false, 3_000f, 20_000f, 60_000f, 60_000f))
+        assertEquals(60_000f, EditMath.trimEdge(false, 90_000f, 20_000f, 60_000f, 60_000f))
+        // A set under a second can't keep the gap, but must not throw.
+        assertEquals(0f, EditMath.trimEdge(true, 300f, 0f, 500f, 500f))
+        assertEquals(500f, EditMath.trimEdge(false, 100f, 0f, 500f, 500f))
     }
 }

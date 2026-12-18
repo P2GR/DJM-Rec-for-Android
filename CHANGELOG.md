@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.48.2 (2026-12-18)
+
+### Improved
+- **Sets open in the editor at once the second time.** The editor keeps what it worked out
+  while reading your last ten sets, so reopening one skips the wait. A set or track you
+  replaced is read again. The mic's **Auto** line-up button now answers instantly too.
+- **Sets with a phone mic open in the editor about a third faster the first time.** The mic
+  file is now read at the same time as the set, and lining it up uses all of the phone's cores.
+- **Easier trimming.** Trim now sits right below the play controls. Play or scrub to a moment
+  and tap **Set start here** or **Set end here**, or drag the green flags above the timeline:
+  zoom in to trim to the tenth of a second. The trim slider is still there for big jumps.
+- **The set editor's waveform looks like the recorder's again.** Zoomed in, every kick shows as
+  its own peak instead of a solid block of colour. Zoomed out, you see the shape of your set:
+  intros, breakdowns and drops.
+- **No more losing an edit by accident.** Back or ✕ now asks before throwing away your trim,
+  fades, loudness and format choices. Mic sections were already saved as you go.
+- **A tidier set editor.** Loudness choices now say what they are for (*Quieter -16*,
+  *Streaming -14*, *Loud -11*) and run from quiet to loud. Every time on the screen uses the
+  same format, with tenths only when you zoom in. A plain set no longer shows a Tracks card with
+  nothing to mute, zoom levels longer than the set are hidden, and the jump-to-mic-section
+  buttons only show once there are sections. On a wide screen the zoom buttons sit next to the
+  time, so more of the timeline fits in landscape.
+- **Large text in the set editor.** The *Listen at start* and *Listen at end* buttons no longer
+  cut their text off at larger text sizes, and TalkBack now describes the timeline as one lane
+  per track.
+
 ## v0.48.1 (2026-12-16)
 
 ### Improved

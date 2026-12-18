@@ -720,6 +720,9 @@
 
     <!-- Set editor -->
     <string name="editor_keep_level">Keep level</string>
+    <string name="editor_target_quieter">Quieter %d</string>
+    <string name="editor_target_streaming">Streaming %d</string>
+    <string name="editor_target_loud">Loud %d</string>
     <string name="editor_hint_off">The level stays as recorded.</string>
     <string name="editor_hint_streaming">Matches YouTube, Spotify, SoundCloud and Mixcloud playback.</string>
     <string name="editor_hint_podcast">A little quieter, with more headroom; suits Apple Music.</string>
@@ -729,6 +732,13 @@
     <string name="editor_reading">Reading your set</string>
     <string name="editor_reading_hint">Measuring loudness and drawing the waveform. Long sets take a minute.</string>
     <string name="editor_trim">Trim</string>
+    <string name="editor_set_start">Set start here</string>
+    <string name="editor_set_end">Set end here</string>
+    <string name="editor_trim_hint">Drag the green flags above the timeline, or play to a moment and set the start or end there.</string>
+    <string name="editor_discard_title">Discard this edit?</string>
+    <string name="editor_discard_text">Your trim, fades, loudness and format choices will be lost. Mic sections are already saved.</string>
+    <string name="editor_discard">Discard</string>
+    <string name="editor_keep_editing">Keep editing</string>
     <string name="editor_trim_range">Start and end of the kept part</string>
     <string name="editor_start">Start</string>
     <string name="editor_length">Length</string>
@@ -766,7 +776,6 @@
     <string name="editor_another">Make another version</string>
     <!-- %1$s: MP3, WAV or FLAC -->
     <string name="editor_export">Export %1$s</string>
-    <string name="editor_waveform">Waveform overview of the set</string>
     <!-- Editor errors, kept in English by the editor and shown translated -->
     <string name="editor_read_failed">Could not read this set: %1$s</string>
     <string name="editor_unsupported_file">unsupported file</string>
@@ -898,7 +907,6 @@
     <!-- Alignment -->
     <string name="mic_editor_offset" translatable="false">%1$s ms</string>
     <string name="mic_editor_not_aligned">Not lined up</string>
-    <string name="mic_editor_aligning">Lining up…</string>
     <string name="mic_editor_align_description">Mic lined up with the set, %1$s. Adjust</string>
     <string name="mic_editor_align_hint">The mic is lined up with the set automatically. Nudge it if mic sections sound doubled.</string>
     <string name="mic_editor_align_failed">The mic could not be lined up automatically. Nudge it until mic sections no longer sound doubled.</string>
@@ -910,7 +918,7 @@
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MIC</string>
     <string name="mic_editor_track">Track %1$d</string>
-    <string name="mic_editor_timeline">Set and mic timeline. Swipe to move, pinch to zoom, tap a mic section to select it.</string>
+    <string name="mic_editor_timeline">Timeline with one lane per track. Swipe to move, pinch to zoom, tap a mic section to select it.</string>
 
     <!-- Transport -->
     <string name="mic_editor_previous">Previous mic section</string>

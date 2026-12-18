@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import com.audiopro.djmrec.editor.HopBands
 import com.audiopro.djmrec.ui.theme.WaveformCdjAll
 import com.audiopro.djmrec.ui.theme.WaveformCdjHi
 import com.audiopro.djmrec.ui.theme.WaveformCdjLow
@@ -48,6 +49,28 @@ internal object ThreeBand {
     /** Shortest band, the tie order reversed so it never equals [longest]. */
     fun shortest(low: Float, mid: Float, high: Float): Int =
         if (high <= mid && high <= low) 2 else if (mid <= low) 1 else 0
+
+    /**
+     * [band]'s level (0-1) over the column from [from] to [from] + [length] ms of [bands] (low,
+     * mid, high per [HopBands.HOP_MILLIS] hop, 0-255): the average of the hops that start in it,
+     * or the hop under it when none does. Zoomed in, every kick keeps its own peak; zoomed out,
+     * the set's shape shows instead of a solid block of its loudest hits.
+     */
+    fun columnLevel(bands: ByteArray, from: Double, length: Double, band: Int): Float {
+        val hops = bands.size / 3
+        var first = ceil(from / HopBands.HOP_MILLIS).toInt()
+        var end = ceil((from + length) / HopBands.HOP_MILLIS).toInt()
+        if (end <= first) {
+            first = floor(from / HopBands.HOP_MILLIS).toInt()
+            end = first + 1
+        }
+        first = first.coerceAtLeast(0)
+        end = end.coerceAtMost(hops)
+        if (end <= first) return 0f
+        var sum = 0
+        for (hop in first until end) sum += bands[hop * 3 + band].toInt() and 0xFF
+        return sum / (255f * (end - first))
+    }
 }
 
 /**
@@ -85,21 +108,30 @@ internal class ThreeBandPaths {
     }
 
     /**
-     * Adds the column from [x0] to [x1] for the 100 ms hops between [from] and [to] ms of [bands]
-     * (low, mid, high per hop, as the editor's analysis makes them), each band at its loudest.
+     * Adds the columns [first] to [last] of [length] ms each (column k starts at k * [length]
+     * ms, drawn from [x] of its start) for [bands], as the editor's analysis makes them: each
+     * column at [ThreeBand.columnLevel], ramping into the next as on the recorder.
      */
-    fun addHops(bands: FloatArray, from: Double, to: Double, x0: Float, x1: Float, center: Float, height: Float) {
-        val first = floor(from / HOP_MILLIS).toInt().coerceAtLeast(0)
-        val last = max(first + 1, ceil(to / HOP_MILLIS).toInt()).coerceAtMost(bands.size / 3)
-        var low = 0f
-        var mid = 0f
-        var high = 0f
-        for (hop in first until last) {
-            low = max(low, bands[hop * 3])
-            mid = max(mid, bands[hop * 3 + 1])
-            high = max(high, bands[hop * 3 + 2])
+    fun addHops(bands: ByteArray, length: Double, first: Long, last: Long, x: (Double) -> Float, center: Float, height: Float) {
+        val end = bands.size / 3 * HopBands.HOP_MILLIS.toDouble()
+        fun low(at: Double) = ThreeBand.lowExtent(ThreeBand.columnLevel(bands, at, length, 0))
+        fun mid(at: Double) = ThreeBand.midExtent(ThreeBand.columnLevel(bands, at, length, 1))
+        fun high(at: Double) = ThreeBand.highExtent(ThreeBand.columnLevel(bands, at, length, 2))
+        var from = first * length
+        var low = low(from)
+        var mid = mid(from)
+        var high = high(from)
+        repeat((last - first + 1).toInt()) {
+            val to = from + length
+            val lowNext = low(to)
+            val midNext = mid(to)
+            val highNext = high(to)
+            if (to > 0.0 && from < end) addColumn(x(from), x(to) + 0.25f, center, height, low, mid, high, lowNext, midNext, highNext)
+            from = to
+            low = lowNext
+            mid = midNext
+            high = highNext
         }
-        addColumn(x0, x1, center, height, ThreeBand.lowExtent(low), ThreeBand.midExtent(mid), ThreeBand.highExtent(high))
     }
 
     /** Below full [alpha] the regions are dimmed as one layer within [bounds], so the nested spans do not show through. */
@@ -128,6 +160,5 @@ internal class ThreeBandPaths {
         /** Single bands, then pairs, then all three: each layer lies inside the one before. */
         val DRAW_ORDER = intArrayOf(1, 2, 4, 3, 5, 6, 7)
         const val MIN_SPAN = 0.25f
-        const val HOP_MILLIS = 100.0
     }
 }

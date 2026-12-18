@@ -38,9 +38,9 @@ class EditorAnalysis internal constructor(
     val sourceChannels: Int,
     val bitsPerSample: Int,
     val totalFrames: Long,
-    /** The recorder's 3-band waveform: low, mid and high (0-1) of every 100 ms hop. */
-    val hopBands: FloatArray,
-    private val meter: LoudnessMeter,
+    /** The recorder's 3-band waveform: low, mid and high (0-255) of every [HopBands.HOP_MILLIS] hop. */
+    val hopBands: ByteArray,
+    internal val meter: LoudnessMeter,
     /** The phone-mic track, when the set has one the editor could read. */
     val mic: MicAnalysis? = null,
     /** The set has a phone-mic file, but it could not be read or does not match the set. */
@@ -61,7 +61,7 @@ class EditorAnalysis internal constructor(
 }
 
 /** A recorded track next to the set, with its 3-band waveform; null when it cannot be read or runs at another rate. */
-class TrackAnalysis internal constructor(val track: LibraryTrack, val hopBands: FloatArray?)
+class TrackAnalysis internal constructor(val track: LibraryTrack, val hopBands: ByteArray?)
 
 sealed interface EditorState {
     data object Idle : EditorState
@@ -145,18 +145,25 @@ object SetEditor {
         _state.value = EditorState.Idle
     }
 
-    private suspend fun analyze(context: Context, recording: LibraryRecording): EditorAnalysis = coroutineScope {
+    private suspend fun analyze(context: Context, recording: LibraryRecording): EditorAnalysis {
+        val analysis = AnalysisCache.read(context, recording)
+            ?: readSet(context, recording).also { AnalysisCache.write(context, recording, it) }
+        analysis.mic?.let { it.mix = lineUp(context, recording, it.autoOffsetMicros) }
+        return analysis
+    }
+
+    private suspend fun readSet(context: Context, recording: LibraryRecording): EditorAnalysis = coroutineScope {
         PcmDecoders.open(context, recording.uri, recording.extension).use { decoder ->
             val rate = decoder.sampleRate
             val meter = LoudnessMeter(rate, 2)
             val bands = HopBands(rate)
             val expectedFrames = max(1L, recording.duration * rate / 1000)
             val micTrack = PhoneMicTrack.find(recording)
-            // The other tracks only need their waveform, so each is read on its own thread while the set is read here.
+            // Every track, the mic too, is read on its own thread while the set is read here.
             val tracks = recording.partTracks.filter { it != micTrack }
                 .map { track -> async { TrackAnalysis(track, trackBands(context, track, rate)) } }
-            // The mic file is read in step with the set, so this one pass serves both.
-            var mic = micTrack?.let { openMic(context, it, rate, expectedFrames) }
+            val mic = micTrack?.let { MicAnalyzer(it, rate, expectedFrames) }
+            val micRead = mic?.let { async { readMic(context, it, rate) } }
             try {
                 val source = DoubleArray(BLOCK_FRAMES * max(1, decoder.channels))
                 val stereo = DoubleArray(BLOCK_FRAMES * 2)
@@ -169,13 +176,7 @@ object SetEditor {
                     toStereo(source, decoder.channels, stereo, frames)
                     meter.process(stereo, frames)
                     bands.add(stereo, 2, frames)
-                    mic?.let { analyzer ->
-                        runCatching { analyzer.feed(stereo, frames) }.onFailure { error ->
-                            Log.w(TAG, "Phone mic file unreadable; editing without it", error)
-                            analyzer.close()
-                            mic = null
-                        }
-                    }
+                    mic?.feedSet(stereo, frames)
                     total += frames
                     val progress = (total.toFloat() / expectedFrames).coerceAtMost(0.99f)
                     if (progress - lastProgress >= 0.01f) {
@@ -184,21 +185,20 @@ object SetEditor {
                     }
                 }
                 if (total == 0L) throw java.io.IOException("the file holds no audio")
-                val micAnalysis = mic?.let { analyzer -> analyzer.result(lineUp(context, recording, analyzer.windows())) }
+                val micAnalysis = mic?.takeIf { micRead?.await() == true }?.result(total)
                 EditorAnalysis(
                     recording, rate, decoder.channels, decoder.bitsPerSample, total,
                     bands.toArray(), meter, micAnalysis, micUnreadable = micTrack != null && micAnalysis == null,
                     tracks = tracks.awaitAll()
                 )
             } finally {
-                mic?.close()
                 bands.close()
             }
         }
     }
 
     /** 3-band waveform of [track], or null when it cannot be read or does not run at the set's [rate]. */
-    private suspend fun trackBands(context: Context, track: LibraryTrack, rate: Int): FloatArray? = try {
+    private suspend fun trackBands(context: Context, track: LibraryTrack, rate: Int): ByteArray? = try {
         PcmDecoders.open(context, track.uri, track.extension).use { decoder ->
             if (decoder.sampleRate != rate) throw java.io.IOException("it runs at ${decoder.sampleRate} Hz, the set at $rate Hz")
             val channels = max(1, decoder.channels)
@@ -220,22 +220,32 @@ object SetEditor {
         null
     }
 
-    /** The mic analyzer for [track], or null when its file cannot be read or does not match the set. */
-    private fun openMic(context: Context, track: LibraryTrack, rate: Int, expectedFrames: Long): MicAnalyzer? = runCatching {
-        val decoder = PcmDecoders.open(context, track.uri, track.extension)
-        if (decoder.sampleRate != rate) {
-            decoder.close()
-            throw java.io.IOException("the mic file runs at ${decoder.sampleRate} Hz, the set at $rate Hz")
+    /** Reads the mic file into [mic]; false when it cannot be read or does not run at the set's [rate]. */
+    private suspend fun readMic(context: Context, mic: MicAnalyzer, rate: Int): Boolean = try {
+        PcmDecoders.open(context, mic.track.uri, mic.track.extension).use { decoder ->
+            if (decoder.sampleRate != rate) throw java.io.IOException("the mic file runs at ${decoder.sampleRate} Hz, the set at $rate Hz")
+            val channels = max(1, decoder.channels)
+            val block = DoubleArray(BLOCK_FRAMES * channels)
+            while (true) {
+                coroutineContext.ensureActive()
+                val frames = decoder.read(block, BLOCK_FRAMES)
+                if (frames <= 0) break
+                mic.feedMic(block, channels, frames)
+            }
         }
-        MicAnalyzer(track, decoder, rate, expectedFrames)
-    }.onFailure { Log.w(TAG, "Phone mic file unusable; editing without it", it) }.getOrNull()
+        true
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        Log.w(TAG, "Phone mic file unreadable; editing without it", error)
+        false
+    }
 
     /** The stored mic mix; lined up and saved first if it never was. */
-    private fun lineUp(context: Context, recording: LibraryRecording, windows: List<AlignWindow>): MicMix {
+    private fun lineUp(context: Context, recording: LibraryRecording, autoOffsetMicros: Long?): MicMix {
         val mix = MicMixStore.read(context, recording.uri)
-        if (mix.offsetMicros != null) return mix
-        val offset = MicAligner.offsetMicros(windows) ?: return mix
-        return mix.copy(offsetMicros = offset).also { lined ->
+        if (mix.offsetMicros != null || autoOffsetMicros == null) return mix
+        return mix.copy(offsetMicros = autoOffsetMicros).also { lined ->
             runCatching { MicMixStore.write(context, recording.uri, lined) }.onFailure { Log.w(TAG, "Could not save the mic offset", it) }
         }
     }

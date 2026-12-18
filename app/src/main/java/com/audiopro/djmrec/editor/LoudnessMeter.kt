@@ -43,6 +43,9 @@ class LoudnessMeter(sampleRate: Int, private val channels: Int) {
         }
     }
 
+    /** The hop energies measured so far, to keep for [restored]. */
+    internal fun hops(): DoubleArray = hops.copyOf(hopCount)
+
     private fun closeHop() {
         var sum = 0.0
         for (channel in 0 until channels) {
@@ -79,6 +82,13 @@ class LoudnessMeter(sampleRate: Int, private val channels: Int) {
         const val ABSOLUTE_GATE_LUFS = -70.0
         const val RELATIVE_GATE_LU = -10.0
         const val HOP_MILLIS = 100L
+
+        /** A meter that measured [hops] and [samplePeak] before; it can measure ranges but takes no more audio. */
+        internal fun restored(sampleRate: Int, hops: DoubleArray, samplePeak: Double) = LoudnessMeter(sampleRate, 2).also {
+            it.hops = hops
+            it.hopCount = hops.size
+            it.samplePeak = samplePeak
+        }
 
         fun loudness(meanSquare: Double): Double =
             if (meanSquare <= 0.0) Double.NEGATIVE_INFINITY else -0.691 + 10.0 * log10(meanSquare)

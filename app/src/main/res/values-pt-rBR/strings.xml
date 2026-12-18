@@ -682,6 +682,9 @@
     <string name="camera_gain_locked">O ganho fica bloqueado durante a gravação ou enquanto um set é salvo.</string>
 
     <string name="editor_keep_level">Manter nível</string>
+    <string name="editor_target_quieter">Mais baixo %d</string>
+    <string name="editor_target_streaming">Streaming %d</string>
+    <string name="editor_target_loud">Alto %d</string>
     <string name="editor_hint_off">O nível fica como foi gravado.</string>
     <string name="editor_hint_streaming">Igual à reprodução do YouTube, Spotify, SoundCloud e Mixcloud.</string>
     <string name="editor_hint_podcast">Um pouco mais baixo, com mais headroom; ideal para o Apple Music.</string>
@@ -691,6 +694,13 @@
     <string name="editor_reading">Lendo seu set</string>
     <string name="editor_reading_hint">Medindo o loudness e desenhando a forma de onda. Sets longos levam um minuto.</string>
     <string name="editor_trim">Corte</string>
+    <string name="editor_set_start">Início aqui</string>
+    <string name="editor_set_end">Fim aqui</string>
+    <string name="editor_trim_hint">Arraste as bandeiras verdes acima da linha do tempo, ou toque até um momento e defina ali o início ou o fim.</string>
+    <string name="editor_discard_title">Descartar esta edição?</string>
+    <string name="editor_discard_text">O corte, os fades, a loudness e o formato serão perdidos. Os trechos do microfone já estão salvos.</string>
+    <string name="editor_discard">Descartar</string>
+    <string name="editor_keep_editing">Continuar editando</string>
     <string name="editor_trim_range">Início e fim da parte mantida</string>
     <string name="editor_start">Início</string>
     <string name="editor_length">Duração</string>
@@ -725,7 +735,6 @@
     <string name="editor_share_title">Compartilhar set editado</string>
     <string name="editor_another">Fazer outra versão</string>
     <string name="editor_export">Exportar %1$s</string>
-    <string name="editor_waveform">Visão geral da forma de onda do set</string>
     <string name="editor_read_failed">Não foi possível ler este set: %1$s</string>
     <string name="editor_unsupported_file">arquivo não compatível</string>
     <string name="editor_export_failed">Falha na exportação: %1$s</string>
@@ -831,7 +840,6 @@
     <string name="mic_editor_zoom_1m_description">Zoom: 1 minuto</string>
     <string name="mic_editor_zoom_10s_description">Zoom: 10 segundos</string>
     <string name="mic_editor_not_aligned">Não alinhado</string>
-    <string name="mic_editor_aligning">Alinhando…</string>
     <string name="mic_editor_align_description">Alinhamento do microfone com o set: %1$s. Ajustar</string>
     <string name="mic_editor_align_hint">O microfone é alinhado com o set automaticamente. Faça um ajuste fino se os trechos do microfone soarem duplicados.</string>
     <string name="mic_editor_align_failed">Não foi possível alinhar o microfone automaticamente. Ajuste até os trechos do microfone não soarem mais duplicados.</string>
@@ -841,7 +849,7 @@
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MIC</string>
     <string name="mic_editor_track">Faixa %1$d</string>
-    <string name="mic_editor_timeline">Linha do tempo do set e do microfone. Deslize para mover, use o gesto de pinça para dar zoom, toque em um trecho do microfone para selecioná-lo.</string>
+    <string name="mic_editor_timeline">Linha do tempo com uma faixa por trilha. Deslize para mover, use o gesto de pinça para dar zoom, toque em um trecho do microfone para selecioná-lo.</string>
     <string name="mic_editor_previous">Trecho do microfone anterior</string>
     <string name="mic_editor_next">Próximo trecho do microfone</string>
     <string name="mic_editor_back_10_description">Voltar 10 segundos</string>

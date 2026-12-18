@@ -1,5 +1,8 @@
 package com.audiopro.djmrec.editor
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -88,8 +91,8 @@ internal class AlignWindow(val params: AlignParams, val start: Long) {
     private val micHigh = Biquad.highPass(params.sampleRate, HIGH_PASS_HZ)
     private val micLow = Biquad.lowPass(params.sampleRate, LOW_PASS_HZ)
 
-    /** Takes what it needs from a block of [frames] frames starting at set frame [blockStart]. */
-    fun feed(stereo: DoubleArray, mic: DoubleArray, frames: Int, blockStart: Long) {
+    /** Takes what it needs from a block of [frames] stereo set frames starting at frame [blockStart]. */
+    fun feedSet(stereo: DoubleArray, frames: Int, blockStart: Long) {
         val decimation = params.decimation
         val blockEnd = blockStart + frames
         for (frame in max(start - params.warmUpFrames, blockStart) until min(start + params.windowFrames, blockEnd)) {
@@ -101,6 +104,12 @@ internal class AlignWindow(val params: AlignParams, val start: Long) {
             val coarse = frame - start
             if (coarse >= 0 && coarse % decimation == 0L) coarseSet[(coarse / decimation).toInt()] = low.toFloat()
         }
+    }
+
+    /** Takes what it needs from a block of [frames] mono mic frames starting at frame [blockStart]. */
+    fun feedMic(mic: DoubleArray, frames: Int, blockStart: Long) {
+        val decimation = params.decimation
+        val blockEnd = blockStart + frames
         for (frame in max(micStart - params.warmUpFrames, blockStart) until min(endFrame, blockEnd)) {
             val i = (frame - blockStart).toInt()
             val high = micHigh.process(mic[i])
@@ -123,11 +132,13 @@ internal class AlignWindow(val params: AlignParams, val start: Long) {
 
 /**
  * Captures up to [MAX_WINDOWS] alignment windows spread over [spanFrames] (the set's expected
- * length) from blocks fed in order: about 1 MB each, whatever the set's length.
+ * length) from blocks fed in order: about 1 MB each, whatever the set's length. The set and the
+ * mic are fed separately, each from its own thread; read [windows] once both are done.
  */
 internal class AlignCapture(params: AlignParams, spanFrames: Long) {
     private val windows: List<AlignWindow>
-    private var position = 0L
+    private var setPosition = 0L
+    private var micPosition = 0L
 
     init {
         val slot = params.windowFrames + 2 * params.lagFrames
@@ -138,13 +149,18 @@ internal class AlignCapture(params: AlignParams, spanFrames: Long) {
         }
     }
 
-    fun feed(stereo: DoubleArray, mic: DoubleArray, frames: Int) {
-        windows.forEach { it.feed(stereo, mic, frames, position) }
-        position += frames
+    fun feedSet(stereo: DoubleArray, frames: Int) {
+        windows.forEach { it.feedSet(stereo, frames, setPosition) }
+        setPosition += frames
     }
 
-    /** The windows the file was long enough to fill. */
-    fun windows(): List<AlignWindow> = windows.filter { position >= it.endFrame }
+    fun feedMic(mic: DoubleArray, frames: Int) {
+        windows.forEach { it.feedMic(mic, frames, micPosition) }
+        micPosition += frames
+    }
+
+    /** The windows both files were long enough to fill. */
+    fun windows(): List<AlignWindow> = windows.filter { min(setPosition, micPosition) >= it.endFrame }
 
     private companion object {
         const val MAX_WINDOWS = 12
@@ -159,19 +175,23 @@ internal object MicAligner {
     private const val MIN_SCORE = 0.1
     private const val MAX_WINDOWS = 8
 
-    /** How late the mic hears the set, in microseconds, or null when no window lines up. */
-    fun offsetMicros(windows: List<AlignWindow>): Long? {
+    /** How late the mic hears the set, in microseconds, or null when no window lines up. Windows are searched in parallel. */
+    suspend fun offsetMicros(windows: List<AlignWindow>): Long? {
         val params = windows.firstOrNull()?.params ?: return null
         val loudest = windows.map { it to min(rms(it.coarseSet), rms(it.coarseMic)) }
             .filter { it.second > SILENT_RMS }
             .sortedByDescending { it.second }
             .take(MAX_WINDOWS)
             .map { it.first }
-        val found = loudest.mapNotNull { window ->
-            peak(window.coarseSet, window.coarseMic, params.coarseLag)
-                ?.takeIf { it.score >= MIN_SCORE }
-                ?.let { window to it.lag * params.decimation }
-        }
+        val found = coroutineScope {
+            loudest.map { window ->
+                async {
+                    peak(window.coarseSet, window.coarseMic, params.coarseLag)
+                        ?.takeIf { it.score >= MIN_SCORE }
+                        ?.let { window to it.lag * params.decimation }
+                }
+            }.awaitAll()
+        }.filterNotNull()
         if (found.isEmpty()) return null
         val coarse = median(found.map { it.second })
         // Refine at full rate within 1 ms (plus a decimation step) of the coarse lag, over the windows that agree.

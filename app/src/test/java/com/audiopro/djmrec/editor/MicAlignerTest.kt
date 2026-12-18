@@ -1,5 +1,6 @@
 package com.audiopro.djmrec.editor
 
+import kotlinx.coroutines.runBlocking
 import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.test.Test
@@ -12,7 +13,7 @@ class MicAlignerTest {
 
     /**
      * A 60 s "set" of filtered noise, silent for its first 20 s, and a mic that hears it
-     * [delayFrames] late, quieter and with room noise, fed through the capture in odd blocks.
+     * [delayFrames] late, quieter and with room noise, each fed through the capture in its own odd blocks.
      */
     private fun offset(delayFrames: Int, silentMic: Boolean = false): Long? {
         val random = Random(7)
@@ -27,14 +28,15 @@ class MicAlignerTest {
             if (silentMic) 0.0 else 0.4 * set.getOrElse(i - delayFrames) { 0.0 } + 0.02 * (random.nextDouble() * 2 - 1)
         }
         val capture = AlignCapture(AlignParams(rate, windowMillis = 4_000), frames.toLong())
-        var position = 0
-        while (position < frames) {
+        for (position in 0 until frames step 3_001) {
             val count = minOf(3_001, frames - position)
-            val stereo = DoubleArray(count * 2) { set[position + it / 2] }
-            capture.feed(stereo, mic.copyOfRange(position, position + count), count)
-            position += count
+            capture.feedSet(DoubleArray(count * 2) { set[position + it / 2] }, count)
         }
-        return MicAligner.offsetMicros(capture.windows())
+        for (position in 0 until frames step 1_777) {
+            val count = minOf(1_777, frames - position)
+            capture.feedMic(mic.copyOfRange(position, position + count), count)
+        }
+        return runBlocking { MicAligner.offsetMicros(capture.windows()) }
     }
 
     @Test

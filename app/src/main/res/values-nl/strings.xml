@@ -670,6 +670,9 @@
     <string name="camera_gain_locked">Gain is vergrendeld tijdens het opnemen of opslaan van een set.</string>
 
     <string name="editor_keep_level">Niveau behouden</string>
+    <string name="editor_target_quieter">Zachter %d</string>
+    <string name="editor_target_streaming">Streaming %d</string>
+    <string name="editor_target_loud">Luid %d</string>
     <string name="editor_hint_off">Het niveau blijft zoals opgenomen.</string>
     <string name="editor_hint_streaming">Past bij het afspelen op YouTube, Spotify, SoundCloud en Mixcloud.</string>
     <string name="editor_hint_podcast">Iets zachter, met meer headroom; geschikt voor Apple Music.</string>
@@ -679,6 +682,13 @@
     <string name="editor_reading">Je set wordt gelezen</string>
     <string name="editor_reading_hint">Luidheid meten en golfvorm tekenen. Lange sets duren een minuutje.</string>
     <string name="editor_trim">Inkorten</string>
+    <string name="editor_set_start">Begin hier</string>
+    <string name="editor_set_end">Einde hier</string>
+    <string name="editor_trim_hint">Sleep de groene vlaggetjes boven de tijdlijn, of speel tot een moment en zet daar het begin of einde.</string>
+    <string name="editor_discard_title">Bewerking weggooien?</string>
+    <string name="editor_discard_text">Inkorten, fades, luidheid en formaat gaan verloren. Micfragmenten zijn al opgeslagen.</string>
+    <string name="editor_discard">Weggooien</string>
+    <string name="editor_keep_editing">Verder bewerken</string>
     <string name="editor_trim_range">Begin en einde van het deel dat je bewaart</string>
     <string name="editor_start">Begin</string>
     <string name="editor_length">Lengte</string>
@@ -712,7 +722,6 @@
     <string name="editor_share_title">Bewerkte set delen</string>
     <string name="editor_another">Nog een versie maken</string>
     <string name="editor_export">%1$s exporteren</string>
-    <string name="editor_waveform">Golfvormoverzicht van de set</string>
     <string name="editor_read_failed">Kan deze set niet lezen: %1$s</string>
     <string name="editor_unsupported_file">niet-ondersteund bestand</string>
     <string name="editor_export_failed">Exporteren mislukt: %1$s</string>
@@ -817,7 +826,6 @@
     <string name="mic_editor_zoom_1m_description">Zoom: 1 minuut</string>
     <string name="mic_editor_zoom_10s_description">Zoom: 10 seconden</string>
     <string name="mic_editor_not_aligned">Niet uitgelijnd</string>
-    <string name="mic_editor_aligning">Uitlijnen…</string>
     <string name="mic_editor_align_description">Mic uitgelijnd met de set, %1$s. Aanpassen</string>
     <string name="mic_editor_align_hint">De mic wordt automatisch uitgelijnd met de set. Stel hem bij als micfragmenten dubbel klinken.</string>
     <string name="mic_editor_align_failed">De mic kon niet automatisch worden uitgelijnd. Stel hem bij tot micfragmenten niet meer dubbel klinken.</string>
@@ -827,7 +835,7 @@
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MIC</string>
     <string name="mic_editor_track">Track %1$d</string>
-    <string name="mic_editor_timeline">Tijdlijn van set en mic. Veeg om te verschuiven, knijp om te zoomen, tik op een micfragment om het te selecteren.</string>
+    <string name="mic_editor_timeline">Tijdlijn met een baan per track. Veeg om te verschuiven, knijp om te zoomen, tik op een micfragment om het te selecteren.</string>
     <string name="mic_editor_previous">Vorig micfragment</string>
     <string name="mic_editor_next">Volgend micfragment</string>
     <string name="mic_editor_back_10_description">10 seconden terug</string>

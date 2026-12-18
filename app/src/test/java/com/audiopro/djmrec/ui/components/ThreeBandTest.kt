@@ -53,4 +53,17 @@ class ThreeBandTest {
         assertEquals(0, ThreeBand.longest(0.5f, 0.5f, 0.5f))
         assertEquals(1, ThreeBand.longest(0.2f, 0.5f, 0.5f))
     }
+
+    @Test fun aColumnAveragesTheHopsStartingInItOrTakesTheHopUnderIt() {
+        // Low band of four 25 ms hops: 255, 0, 51, 102.
+        val bands = byteArrayOf(255.toByte(), 0, 0, 0, 0, 0, 51, 0, 0, 102, 0, 0)
+        // Zoomed out: 0-100 ms holds all four hops.
+        assertEquals((255 + 0 + 51 + 102) / 4f / 255f, ThreeBand.columnLevel(bands, 0.0, 100.0, 0), 1e-6f)
+        // Zoomed in: 30-40 ms starts no hop, so it shows hop 1 under it, not a blend.
+        assertEquals(0f, ThreeBand.columnLevel(bands, 30.0, 10.0, 0), 0f)
+        assertEquals(1f, ThreeBand.columnLevel(bands, 5.0, 10.0, 0), 0f)
+        // Past either end of the set.
+        assertEquals(0f, ThreeBand.columnLevel(bands, -50.0, 20.0, 0), 0f)
+        assertEquals(0f, ThreeBand.columnLevel(bands, 100.0, 50.0, 0), 0f)
+    }
 }

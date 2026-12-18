@@ -47,6 +47,11 @@ object EditMath {
 
     fun dbToLinear(db: Double): Double = 10.0.pow(db / 20.0)
 
+    /** Where a trim edge moved to [to] ms lands: inside the set and at least a second from the other edge, if the set allows. */
+    fun trimEdge(start: Boolean, to: Float, trimStart: Float, trimEnd: Float, duration: Float): Float =
+        if (start) to.coerceIn(0f, max(0f, trimEnd - 1000f))
+        else to.coerceIn(min(trimStart + 1000f, duration), duration)
+
     /** [sample] rounded to 16 bits with TPDF dither (+/-1 LSB triangular), as left-justified int32. */
     fun dither16(sample: Double, random: Random): Int =
         ((sample * 32768.0 + random.nextDouble() - random.nextDouble()).roundToLong().coerceIn(-32768L, 32767L) shl 16).toInt()

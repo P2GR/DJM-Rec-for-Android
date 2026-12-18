@@ -2,7 +2,6 @@ package com.audiopro.djmrec.editor
 
 import com.audiopro.djmrec.storage.LibraryTrack
 import com.audiopro.djmrec.storage.MicMix
-import java.io.Closeable
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -26,40 +25,40 @@ internal class HopPeaks(sampleRate: Int) {
         }
     }
 
-    fun toArray(): FloatArray = peaks.copyOf(count)
+    /** The peaks of the first [frames] frames, silent past what was fed, so the mic lane lasts exactly as long as the set. */
+    fun toArray(frames: Long): FloatArray = peaks.copyOf(count).copyOf((frames / hopFrames).toInt())
 }
 
 /** What the editor knows about a set's phone-mic track after its analysis pass. */
 class MicAnalysis internal constructor(
     val track: LibraryTrack,
-    /** Peak level (0-1) of every 100 ms hop of the mic file, like [EditorAnalysis.hopPeaks]. */
+    /** Peak level (0-1) of every 100 ms hop of the mic file. */
     val hopPeaks: FloatArray,
-    internal val windows: List<AlignWindow>,
-    mix: MicMix
+    /** How late the mic hears the set, as lined up from the two files; null when they would not line up. */
+    val autoOffsetMicros: Long?
 ) {
     /** The editor's latest mix (lined up if it was not yet), so a recreated screen picks up where it was. */
-    @Volatile var mix: MicMix = mix
+    @Volatile var mix: MicMix = MicMix()
         internal set
 }
 
-/** Reads the phone-mic file in step with the set during the editor's analysis pass. */
-internal class MicAnalyzer(private val track: LibraryTrack, decoder: PcmDecoder, sampleRate: Int, spanFrames: Long) : Closeable {
-    private val feed = MicFeed(decoder)
+/** The phone mic's waveform and line-up, from the set's and the mic's analysis passes, each on its own thread. */
+internal class MicAnalyzer(val track: LibraryTrack, sampleRate: Int, spanFrames: Long) {
     private val peaks = HopPeaks(sampleRate)
     private val capture = AlignCapture(AlignParams(sampleRate), spanFrames)
     private var mono = DoubleArray(0)
 
-    /** Reads as many mic frames as the set block [stereo] holds. */
-    fun feed(stereo: DoubleArray, frames: Int) {
+    /** The set's side of the line-up. */
+    fun feedSet(stereo: DoubleArray, frames: Int) = capture.feedSet(stereo, frames)
+
+    /** The next [frames] frames of the mic file, of which only the first channel is used. */
+    fun feedMic(block: DoubleArray, channels: Int, frames: Int) {
         if (mono.size < frames) mono = DoubleArray(frames)
-        feed.read(mono, frames)
+        for (frame in 0 until frames) mono[frame] = block[frame * channels]
         peaks.add(mono, 1, frames)
-        capture.feed(stereo, mono, frames)
+        capture.feedMic(mono, frames)
     }
 
-    fun windows(): List<AlignWindow> = capture.windows()
-
-    fun result(mix: MicMix): MicAnalysis = MicAnalysis(track, peaks.toArray(), capture.windows(), mix)
-
-    override fun close() = feed.close()
+    /** Lining up takes a few seconds, so it runs once here and the result is kept, cached with the rest. */
+    suspend fun result(setFrames: Long): MicAnalysis = MicAnalysis(track, peaks.toArray(setFrames), MicAligner.offsetMicros(capture.windows()))
 }

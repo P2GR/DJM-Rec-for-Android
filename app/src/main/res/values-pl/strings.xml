@@ -694,6 +694,9 @@
     <string name="camera_gain_locked">Wzmocnienie jest zablokowane podczas nagrywania lub zapisywania setu.</string>
 
     <string name="editor_keep_level">Zachowaj poziom</string>
+    <string name="editor_target_quieter">Ciszej %d</string>
+    <string name="editor_target_streaming">Streaming %d</string>
+    <string name="editor_target_loud">Głośno %d</string>
     <string name="editor_hint_off">Poziom pozostaje taki jak w nagraniu.</string>
     <string name="editor_hint_streaming">Pasuje do odtwarzania w YouTube, Spotify, SoundCloud i Mixcloud.</string>
     <string name="editor_hint_podcast">Trochę ciszej, z większym zapasem; pasuje do Apple Music.</string>
@@ -703,6 +706,13 @@
     <string name="editor_reading">Wczytywanie setu</string>
     <string name="editor_reading_hint">Pomiar głośności i rysowanie przebiegu fali. Długie sety zajmują minutę.</string>
     <string name="editor_trim">Przycinanie</string>
+    <string name="editor_set_start">Początek tutaj</string>
+    <string name="editor_set_end">Koniec tutaj</string>
+    <string name="editor_trim_hint">Przeciągnij zielone flagi nad osią czasu albo odtwórz do wybranego miejsca i ustaw tam początek lub koniec.</string>
+    <string name="editor_discard_title">Odrzucić tę edycję?</string>
+    <string name="editor_discard_text">Przycięcie, fade, głośność i format zostaną utracone. Fragmenty mikrofonu są już zapisane.</string>
+    <string name="editor_discard">Odrzuć</string>
+    <string name="editor_keep_editing">Edytuj dalej</string>
     <string name="editor_trim_range">Początek i koniec zachowanej części</string>
     <string name="editor_start">Początek</string>
     <string name="editor_length">Długość</string>
@@ -738,7 +748,6 @@
     <string name="editor_share_title">Udostępnij edytowany set</string>
     <string name="editor_another">Utwórz kolejną wersję</string>
     <string name="editor_export">Eksportuj %1$s</string>
-    <string name="editor_waveform">Przegląd przebiegu fali setu</string>
     <string name="editor_read_failed">Nie udało się odczytać setu: %1$s</string>
     <string name="editor_unsupported_file">nieobsługiwany plik</string>
     <string name="editor_export_failed">Eksport nie powiódł się: %1$s</string>
@@ -846,7 +855,6 @@
     <string name="mic_editor_zoom_1m_description">Powiększenie: 1 minuta</string>
     <string name="mic_editor_zoom_10s_description">Powiększenie: 10 sekund</string>
     <string name="mic_editor_not_aligned">Nie wyrównano</string>
-    <string name="mic_editor_aligning">Wyrównywanie…</string>
     <string name="mic_editor_align_description">Wyrównanie mikrofonu do setu: %1$s. Dostosuj</string>
     <string name="mic_editor_align_hint">Mikrofon jest automatycznie wyrównywany do setu. Przesuń go lekko, jeśli fragmenty mikrofonu brzmią podwójnie.</string>
     <string name="mic_editor_align_failed">Nie udało się automatycznie wyrównać mikrofonu. Przesuwaj go, aż fragmenty mikrofonu przestaną brzmieć podwójnie.</string>
@@ -856,7 +864,7 @@
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MIKROFON</string>
     <string name="mic_editor_track">Utwór %1$d</string>
-    <string name="mic_editor_timeline">Oś czasu setu i mikrofonu. Przesuń palcem, aby przewinąć, zsuń lub rozsuń palce, aby zmienić powiększenie, dotknij fragmentu mikrofonu, aby go wybrać.</string>
+    <string name="mic_editor_timeline">Oś czasu z osobnym pasem dla każdej ścieżki. Przesuń palcem, aby przewinąć, zsuń lub rozsuń palce, aby zmienić powiększenie, dotknij fragmentu mikrofonu, aby go wybrać.</string>
     <string name="mic_editor_previous">Poprzedni fragment mikrofonu</string>
     <string name="mic_editor_next">Następny fragment mikrofonu</string>
     <string name="mic_editor_back_10_description">10 sekund do tyłu</string>

@@ -670,6 +670,9 @@
     <string name="camera_gain_locked">Gain ist gesperrt, während ein Set aufgenommen oder gespeichert wird.</string>
 
     <string name="editor_keep_level">Pegel beibehalten</string>
+    <string name="editor_target_quieter">Leiser %d</string>
+    <string name="editor_target_streaming">Streaming %d</string>
+    <string name="editor_target_loud">Laut %d</string>
     <string name="editor_hint_off">Der Pegel bleibt wie aufgenommen.</string>
     <string name="editor_hint_streaming">Passt zur Wiedergabe auf YouTube, Spotify, SoundCloud und Mixcloud.</string>
     <string name="editor_hint_podcast">Etwas leiser, mit mehr Headroom; passt zu Apple Music.</string>
@@ -679,6 +682,13 @@
     <string name="editor_reading">Dein Set wird gelesen</string>
     <string name="editor_reading_hint">Lautheit wird gemessen und die Wellenform gezeichnet. Lange Sets dauern eine Minute.</string>
     <string name="editor_trim">Zuschneiden</string>
+    <string name="editor_set_start">Anfang hier setzen</string>
+    <string name="editor_set_end">Ende hier setzen</string>
+    <string name="editor_trim_hint">Ziehe die grünen Fähnchen über der Zeitleiste, oder spiele bis zu einer Stelle und setze dort Anfang oder Ende.</string>
+    <string name="editor_discard_title">Bearbeitung verwerfen?</string>
+    <string name="editor_discard_text">Zuschnitt, Fades, Lautheit und Format gehen verloren. Mikro-Abschnitte sind bereits gespeichert.</string>
+    <string name="editor_discard">Verwerfen</string>
+    <string name="editor_keep_editing">Weiter bearbeiten</string>
     <string name="editor_trim_range">Anfang und Ende des behaltenen Teils</string>
     <string name="editor_start">Anfang</string>
     <string name="editor_length">Länge</string>
@@ -712,7 +722,6 @@
     <string name="editor_share_title">Bearbeitetes Set teilen</string>
     <string name="editor_another">Weitere Version erstellen</string>
     <string name="editor_export">%1$s exportieren</string>
-    <string name="editor_waveform">Wellenform-Übersicht des Sets</string>
     <string name="editor_read_failed">Dieses Set konnte nicht gelesen werden: %1$s</string>
     <string name="editor_unsupported_file">nicht unterstützte Datei</string>
     <string name="editor_export_failed">Export fehlgeschlagen: %1$s</string>
@@ -817,7 +826,6 @@
     <string name="mic_editor_zoom_1m_description">Zoom: 1 Minute</string>
     <string name="mic_editor_zoom_10s_description">Zoom: 10 Sekunden</string>
     <string name="mic_editor_not_aligned">Nicht ausgerichtet</string>
-    <string name="mic_editor_aligning">Wird ausgerichtet…</string>
     <string name="mic_editor_align_description">Mikro am Set ausgerichtet, %1$s. Anpassen</string>
     <string name="mic_editor_align_hint">Das Mikro wird automatisch am Set ausgerichtet. Verschiebe es ein wenig, wenn Mikro-Abschnitte doppelt klingen.</string>
     <string name="mic_editor_align_failed">Das Mikro konnte nicht automatisch ausgerichtet werden. Verschiebe es, bis Mikro-Abschnitte nicht mehr doppelt klingen.</string>
@@ -827,7 +835,7 @@
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MIKRO</string>
     <string name="mic_editor_track">Track %1$d</string>
-    <string name="mic_editor_timeline">Zeitleiste von Set und Mikro. Wische zum Verschieben, zoome mit zwei Fingern, tippe auf einen Mikro-Abschnitt, um ihn auszuwählen.</string>
+    <string name="mic_editor_timeline">Zeitleiste mit einer Spur pro Track. Wische zum Verschieben, zoome mit zwei Fingern, tippe auf einen Mikro-Abschnitt, um ihn auszuwählen.</string>
     <string name="mic_editor_previous">Vorheriger Mikro-Abschnitt</string>
     <string name="mic_editor_next">Nächster Mikro-Abschnitt</string>
     <string name="mic_editor_back_10_description">10 Sekunden zurück</string>

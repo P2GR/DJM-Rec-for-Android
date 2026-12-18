@@ -704,6 +704,9 @@
 
     <!-- Set editor -->
     <string name="editor_keep_level">レベルを維持</string>
+    <string name="editor_target_quieter">控えめ %d</string>
+    <string name="editor_target_streaming">ストリーミング %d</string>
+    <string name="editor_target_loud">大音量 %d</string>
     <string name="editor_hint_off">録音時のレベルのままです。</string>
     <string name="editor_hint_streaming">YouTube、Spotify、SoundCloud、Mixcloudの再生レベルに合わせます。</string>
     <string name="editor_hint_podcast">少し控えめで、ヘッドルームに余裕があります。Apple Musicに適しています。</string>
@@ -713,6 +716,13 @@
     <string name="editor_reading">セットを読み込み中</string>
     <string name="editor_reading_hint">ラウドネスを測定し、波形を描画しています。長いセットでは1分ほどかかります。</string>
     <string name="editor_trim">トリム</string>
+    <string name="editor_set_start">ここを開始に</string>
+    <string name="editor_set_end">ここを終了に</string>
+    <string name="editor_trim_hint">タイムライン上の緑の旗をドラッグするか、再生して止めた位置を開始または終了にします。</string>
+    <string name="editor_discard_title">この編集を破棄しますか？</string>
+    <string name="editor_discard_text">トリム、フェード、ラウドネス、形式の設定は失われます。マイク区間は保存済みです。</string>
+    <string name="editor_discard">破棄</string>
+    <string name="editor_keep_editing">編集を続ける</string>
     <string name="editor_trim_range">残す部分の開始と終了</string>
     <string name="editor_start">開始</string>
     <string name="editor_length">長さ</string>
@@ -749,7 +759,6 @@
     <string name="editor_another">別のバージョンを作成</string>
     <!-- %1$s: MP3, WAV or FLAC -->
     <string name="editor_export">%1$s形式でエクスポート</string>
-    <string name="editor_waveform">セット全体の波形</string>
     <!-- Editor errors, kept in English by the editor and shown translated -->
     <string name="editor_read_failed">このセットを読み込めませんでした：%1$s</string>
     <string name="editor_unsupported_file">対応していないファイルです</string>
@@ -859,7 +868,6 @@
     <string name="mic_editor_zoom_1m_description">ズーム：1分</string>
     <string name="mic_editor_zoom_10s_description">ズーム：10秒</string>
     <string name="mic_editor_not_aligned">未調整</string>
-    <string name="mic_editor_aligning">位置合わせ中…</string>
     <string name="mic_editor_align_description">マイクとセットの位置合わせ：%1$s。調整</string>
     <string name="mic_editor_align_hint">マイクはセットに自動で位置合わせされます。マイク区間の音が二重に聞こえる場合は微調整してください。</string>
     <string name="mic_editor_align_failed">マイクを自動で位置合わせできませんでした。マイク区間の音が二重に聞こえなくなるまで微調整してください。</string>
@@ -869,7 +877,7 @@
     <string name="mic_editor_lane_set">セット</string>
     <string name="mic_editor_lane_mic">マイク</string>
     <string name="mic_editor_track">トラック%1$d</string>
-    <string name="mic_editor_timeline">セットとマイクのタイムライン。スワイプで移動、ピンチでズーム、マイク区間をタップで選択します。</string>
+    <string name="mic_editor_timeline">トラックごとにレーンが並ぶタイムライン。スワイプで移動、ピンチでズーム、マイク区間をタップで選択します。</string>
     <string name="mic_editor_previous">前のマイク区間</string>
     <string name="mic_editor_next">次のマイク区間</string>
     <string name="mic_editor_back_10_description">10秒戻る</string>

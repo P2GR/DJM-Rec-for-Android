@@ -654,6 +654,9 @@
     <string name="camera_gain_hint">Le gain modifie l\'audio envoyé aux spectateurs. Attention à la saturation.</string>
     <string name="camera_gain_locked">Le gain est verrouillé pendant l\'enregistrement ou la sauvegarde d\'un set.</string>
     <string name="editor_keep_level">Garder le niveau</string>
+    <string name="editor_target_quieter">Moins fort %d</string>
+    <string name="editor_target_streaming">Streaming %d</string>
+    <string name="editor_target_loud">Fort %d</string>
     <string name="editor_hint_off">Le niveau reste tel qu\'enregistré.</string>
     <string name="editor_hint_streaming">Correspond à la lecture sur YouTube, Spotify, SoundCloud et Mixcloud.</string>
     <string name="editor_hint_podcast">Un peu moins fort, avec plus de marge ; convient à Apple Music.</string>
@@ -663,6 +666,13 @@
     <string name="editor_reading">Lecture de votre set</string>
     <string name="editor_reading_hint">Mesure de la loudness et tracé de la forme d\'onde. Les longs sets prennent une minute.</string>
     <string name="editor_trim">Coupe</string>
+    <string name="editor_set_start">Début ici</string>
+    <string name="editor_set_end">Fin ici</string>
+    <string name="editor_trim_hint">Faites glisser les drapeaux verts au-dessus de la chronologie, ou lisez jusqu’à un moment et placez-y le début ou la fin.</string>
+    <string name="editor_discard_title">Abandonner cette édition ?</string>
+    <string name="editor_discard_text">La coupe, les fondus, le volume et le format seront perdus. Les sections micro sont déjà enregistrées.</string>
+    <string name="editor_discard">Abandonner</string>
+    <string name="editor_keep_editing">Continuer</string>
     <string name="editor_trim_range">Début et fin de la partie conservée</string>
     <string name="editor_start">Début</string>
     <string name="editor_length">Durée</string>
@@ -697,7 +707,6 @@
     <string name="editor_share_title">Partager le set édité</string>
     <string name="editor_another">Créer une autre version</string>
     <string name="editor_export">Exporter en %1$s</string>
-    <string name="editor_waveform">Aperçu de la forme d\'onde du set</string>
     <string name="editor_read_failed">Impossible de lire ce set : %1$s</string>
     <string name="editor_unsupported_file">fichier non pris en charge</string>
     <string name="editor_export_failed">Échec de l\'export : %1$s</string>
@@ -800,7 +809,6 @@
     <string name="mic_editor_zoom_1m_description">Zoom : 1 minute</string>
     <string name="mic_editor_zoom_10s_description">Zoom : 10 secondes</string>
     <string name="mic_editor_not_aligned">Non aligné</string>
-    <string name="mic_editor_aligning">Alignement…</string>
     <string name="mic_editor_align_description">Micro aligné sur le set, %1$s. Ajuster</string>
     <string name="mic_editor_align_hint">Le micro est aligné automatiquement sur le set. Décalez-le si les sections micro sonnent en double.</string>
     <string name="mic_editor_align_failed">Le micro n\'a pas pu être aligné automatiquement. Décalez-le jusqu\'à ce que les sections micro ne sonnent plus en double.</string>
@@ -810,7 +818,7 @@
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MICRO</string>
     <string name="mic_editor_track">Morceau %1$d</string>
-    <string name="mic_editor_timeline">Chronologie du set et du micro. Balayez pour vous déplacer, pincez pour zoomer, appuyez sur une section micro pour la sélectionner.</string>
+    <string name="mic_editor_timeline">Chronologie avec une ligne par piste. Balayez pour vous déplacer, pincez pour zoomer, appuyez sur une section micro pour la sélectionner.</string>
     <string name="mic_editor_previous">Section micro précédente</string>
     <string name="mic_editor_next">Section micro suivante</string>
     <string name="mic_editor_back_10_description">Reculer de 10 secondes</string>

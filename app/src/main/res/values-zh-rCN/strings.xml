@@ -658,6 +658,9 @@
     <string name="camera_gain_locked">录制或保存混音时，增益已锁定。</string>
 
     <string name="editor_keep_level">保持电平</string>
+    <string name="editor_target_quieter">较安静 %d</string>
+    <string name="editor_target_streaming">流媒体 %d</string>
+    <string name="editor_target_loud">响亮 %d</string>
     <string name="editor_hint_off">电平保持录制时的原样。</string>
     <string name="editor_hint_streaming">匹配 YouTube、Spotify、SoundCloud 和 Mixcloud 的播放响度。</string>
     <string name="editor_hint_podcast">稍微安静一些，留有更多余量；适合 Apple Music。</string>
@@ -667,6 +670,13 @@
     <string name="editor_reading">正在读取你的混音</string>
     <string name="editor_reading_hint">正在测量响度并绘制波形。较长的混音需要大约一分钟。</string>
     <string name="editor_trim">裁剪</string>
+    <string name="editor_set_start">设为开头</string>
+    <string name="editor_set_end">设为结尾</string>
+    <string name="editor_trim_hint">拖动时间线上方的绿色旗标，或播放到某处后将其设为开头或结尾。</string>
+    <string name="editor_discard_title">放弃此次编辑？</string>
+    <string name="editor_discard_text">裁剪、淡入淡出、响度和格式设置将会丢失。麦克风片段已保存。</string>
+    <string name="editor_discard">放弃</string>
+    <string name="editor_keep_editing">继续编辑</string>
     <string name="editor_trim_range">保留部分的开始和结束</string>
     <string name="editor_start">开始</string>
     <string name="editor_length">时长</string>
@@ -699,7 +709,6 @@
     <string name="editor_share_title">分享编辑后的混音</string>
     <string name="editor_another">再制作一个版本</string>
     <string name="editor_export">导出 %1$s</string>
-    <string name="editor_waveform">混音的波形概览</string>
     <string name="editor_read_failed">无法读取此混音：%1$s</string>
     <string name="editor_unsupported_file">文件不受支持</string>
     <string name="editor_export_failed">导出失败：%1$s</string>
@@ -801,7 +810,6 @@
     <string name="mic_editor_zoom_1m_description">缩放：1 分钟</string>
     <string name="mic_editor_zoom_10s_description">缩放：10 秒</string>
     <string name="mic_editor_not_aligned">未对齐</string>
-    <string name="mic_editor_aligning">正在对齐…</string>
     <string name="mic_editor_align_description">麦克风与混音对齐，%1$s。调整</string>
     <string name="mic_editor_align_hint">麦克风会自动与混音对齐。如果麦克风片段听起来像有回声，请微调。</string>
     <string name="mic_editor_align_failed">无法自动对齐麦克风。请微调，直到麦克风片段听起来不再有回声。</string>
@@ -811,7 +819,7 @@
     <string name="mic_editor_lane_set">混音</string>
     <string name="mic_editor_lane_mic">麦克风</string>
     <string name="mic_editor_track">曲目 %1$d</string>
-    <string name="mic_editor_timeline">混音与麦克风时间线。滑动可移动，双指张合可缩放，点按麦克风片段可将其选中。</string>
+    <string name="mic_editor_timeline">每个音轨一条通道的时间线。滑动可移动，双指张合可缩放，点按麦克风片段可将其选中。</string>
     <string name="mic_editor_previous">上一个麦克风片段</string>
     <string name="mic_editor_next">下一个麦克风片段</string>
     <string name="mic_editor_back_10_description">后退 10 秒</string>

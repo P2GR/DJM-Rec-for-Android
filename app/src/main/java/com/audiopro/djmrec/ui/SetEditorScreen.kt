@@ -1,7 +1,6 @@
 package com.audiopro.djmrec.ui
 
 import android.content.Intent
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,8 +18,10 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -52,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -67,7 +69,6 @@ import com.audiopro.djmrec.editor.EditorState
 import com.audiopro.djmrec.editor.SetEditor
 import com.audiopro.djmrec.storage.LibraryRecording
 import com.audiopro.djmrec.translated
-import com.audiopro.djmrec.ui.components.ThreeBandPaths
 import com.audiopro.djmrec.ui.theme.AccentGreen
 import com.audiopro.djmrec.ui.theme.BackgroundDark
 import com.audiopro.djmrec.ui.theme.SurfaceDark
@@ -78,12 +79,12 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToLong
 
-/** Loudness targets offered by the editor, with where they fit. */
-private enum class LoudnessTarget(val lufs: Double?, @StringRes val hint: Int) {
-    OFF(null, R.string.editor_hint_off),
-    STREAMING(-14.0, R.string.editor_hint_streaming),
-    PODCAST(-16.0, R.string.editor_hint_podcast),
-    LOUD(-11.0, R.string.editor_hint_loud)
+/** Loudness targets offered by the editor, quietest first, with a plain name and where they fit. */
+private enum class LoudnessTarget(val lufs: Double?, @StringRes val label: Int, @StringRes val hint: Int) {
+    OFF(null, R.string.editor_keep_level, R.string.editor_hint_off),
+    PODCAST(-16.0, R.string.editor_target_quieter, R.string.editor_hint_podcast),
+    STREAMING(-14.0, R.string.editor_target_streaming, R.string.editor_hint_streaming),
+    LOUD(-11.0, R.string.editor_target_loud, R.string.editor_hint_loud)
 }
 
 /**
@@ -93,6 +94,8 @@ private enum class LoudnessTarget(val lufs: Double?, @StringRes val hint: Int) {
 /** Keeps the editor session (playhead, zoom, mute, solo, levels, undo) while the screen is recreated, such as after a rotation. */
 class SessionHolder : ViewModel() {
     internal var model: SessionModel? = null
+    /** Whether the trim, fades or export choices differ from a fresh open, so closing would lose them. */
+    internal var changed = false
 }
 
 @Composable
@@ -101,20 +104,37 @@ fun SetEditorDialog(recording: LibraryRecording, onClose: () -> Unit) {
     val session = viewModel<SessionHolder>()
     // Already open after a rotation: keep its analysis or export running instead of reading the set again.
     LaunchedEffect(recording.uri) { if (SetEditor.recording?.uri != recording.uri) SetEditor.open(context, recording) }
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     val close = {
         SetEditor.close()
         session.model = null
+        session.changed = false
         onClose()
     }
-    Dialog(onDismissRequest = { if (SetEditor.state.value !is EditorState.Exporting) close() },
+    // The trim, fades and export choices live only on this screen (mic sections save themselves), so ask before dropping them.
+    val requestClose = {
+        if (session.changed && SetEditor.state.value !is EditorState.Exported) confirmDiscard = true else close()
+    }
+    Dialog(onDismissRequest = { if (SetEditor.state.value !is EditorState.Exporting) requestClose() },
         properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = BackgroundDark) {
             val state by SetEditor.state.collectAsState()
+            if (confirmDiscard) AlertDialog(
+                onDismissRequest = { confirmDiscard = false },
+                title = { Text(stringResource(R.string.editor_discard_title)) },
+                text = { Text(stringResource(R.string.editor_discard_text)) },
+                confirmButton = {
+                    TextButton(onClick = { confirmDiscard = false; close() }) { Text(stringResource(R.string.editor_discard)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.editor_keep_editing)) }
+                }
+            )
             Column(Modifier.fillMaxSize()) {
                 // SurfaceDark like the main screens' top app bar.
                 Row(Modifier.fillMaxWidth().background(SurfaceDark).padding(horizontal = 8.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = close, enabled = state !is EditorState.Exporting) {
+                    IconButton(onClick = requestClose, enabled = state !is EditorState.Exporting) {
                         Icon(Icons.Default.Close, stringResource(R.string.editor_close))
                     }
                     Column(Modifier.weight(1f)) {
@@ -216,17 +236,30 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
             ?: SessionModel(analysis, names[0], names[1], names[2], names[3]).also { session.model = it }
     }
     MicAutosave(model)
+    val changed = trimStart > 0f || trimEnd < duration || fadeIn > 0f || fadeOut > 0f || target != LoudnessTarget.OFF ||
+        format != RecordingFormat.MP3 || !includeTracks || rate != null || settings.bitDepth != 24
+    SideEffect { session.changed = changed }
 
-    SessionEditor(model, trimStart.roundToLong(), trimEnd.roundToLong(), bottomBar = { pause ->
+    /** Moves one trim edge, from the buttons or the timeline's flags. */
+    fun setTrim(start: Boolean, millis: Long) {
+        if (exporting) return
+        val to = EditMath.trimEdge(start, millis.toFloat(), trimStart, trimEnd, duration)
+        if (start) trimStart = to else trimEnd = to
+    }
+
+    SessionEditor(model, trimStart.roundToLong(), trimEnd.roundToLong(), ::setTrim, bottomBar = { pause ->
         ExportBar(state, format, keptMillis, onClose) {
             pause()
             model.save(context)
             SetEditor.export(context, analysis, settings)
         }
-    }) { listen ->
+    }, trim = { listen ->
         EditorSection(stringResource(R.string.editor_trim)) {
-            OverviewWaveform(analysis, trimStart / duration, trimEnd / duration,
-                fadeIn / duration, fadeOut / duration)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TimeLabel(stringResource(R.string.editor_start), trimStart.roundToLong(), model.tenths)
+                TimeLabel(stringResource(R.string.editor_length), keptMillis, model.tenths)
+                TimeLabel(stringResource(R.string.editor_end), trimEnd.roundToLong(), model.tenths)
+            }
             RangeSlider(
                 value = trimStart..trimEnd,
                 onValueChange = { range ->
@@ -237,11 +270,17 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
                 enabled = !exporting,
                 modifier = Modifier.semantics { contentDescription = trimDescription }
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TimeLabel(stringResource(R.string.editor_start), trimStart.roundToLong())
-                TimeLabel(stringResource(R.string.editor_length), keptMillis)
-                TimeLabel(stringResource(R.string.editor_end), trimEnd.roundToLong())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = { setTrim(true, model.playhead.longValue) }, enabled = !exporting,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.editor_set_start), textAlign = TextAlign.Center)
+                }
+                FilledTonalButton(onClick = { setTrim(false, model.playhead.longValue) }, enabled = !exporting,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.editor_set_end), textAlign = TextAlign.Center)
+                }
             }
+            Text(stringResource(R.string.editor_trim_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ListenButton(stringResource(R.string.editor_listen_start), Modifier.weight(1f)) { listen(trimStart.roundToLong()) }
                 ListenButton(stringResource(R.string.editor_listen_end), Modifier.weight(1f)) {
@@ -251,6 +290,7 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
             Text(stringResource(R.string.editor_preview_hint),
                 style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
+    }) {
         EditorSection(stringResource(R.string.editor_fades)) {
             val maxFadeIn = min(10_000f, keptMillis / 2f)
             val maxFadeOut = min(30_000f, keptMillis / 2f)
@@ -266,7 +306,7 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LoudnessTarget.entries.forEach { option ->
                     FilterChip(selected = target == option, onClick = { target = option }, enabled = !exporting,
-                        label = { Text(option.lufs?.let { "${it.toInt()} LUFS" } ?: stringResource(R.string.editor_keep_level)) })
+                        label = { Text(stringResource(option.label, option.lufs?.toInt() ?: 0)) })
                 }
             }
             Text(stringResource(target.hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
@@ -375,10 +415,10 @@ internal fun EditorSection(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun TimeLabel(label: String, millis: Long) {
+private fun TimeLabel(label: String, millis: Long, tenths: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-        Text(elapsedText(millis), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelLarge)
+        Text(clockText(millis, tenths), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -402,46 +442,11 @@ private fun SliderRow(label: String, value: Float, range: ClosedFloatingPointRan
 private fun ListenButton(label: String, modifier: Modifier, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
         Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp))
-        Text(" $label", maxLines = 1)
-    }
-}
-
-/**
- * Overview of the whole set in the recorder's 3-band waveform: columns outside the kept range
- * are dimmed, and the fade ramps are drawn into the column heights so the result is visible
- * before exporting.
- */
-@Composable
-private fun OverviewWaveform(analysis: EditorAnalysis, start: Float, end: Float, fadeIn: Float, fadeOut: Float) {
-    val description = stringResource(R.string.editor_waveform)
-    val kept = remember { ThreeBandPaths() }
-    val cut = remember { ThreeBandPaths() }
-    Canvas(
-        Modifier.fillMaxWidth().height(96.dp)
-            .background(BackgroundDark, RoundedCornerShape(12.dp))
-            .semantics { contentDescription = description }
-    ) {
-        kept.reset()
-        cut.reset()
-        val slot = size.width / OVERVIEW_COLUMNS
-        val duration = analysis.durationMillis.toDouble()
-        for (index in 0 until OVERVIEW_COLUMNS) {
-            val position = (index + 0.5f) / OVERVIEW_COLUMNS
-            val inside = position in start..end
-            var factor = 1f
-            if (inside && fadeIn > 0f && position < start + fadeIn) factor = (position - start) / fadeIn
-            if (inside && fadeOut > 0f && position > end - fadeOut) factor = min(factor, (end - position) / fadeOut)
-            (if (inside) kept else cut).addHops(analysis.hopBands, duration * index / OVERVIEW_COLUMNS,
-                duration * (index + 1) / OVERVIEW_COLUMNS, index * slot, (index + 1) * slot + 0.5f, size.height / 2f,
-                size.height * 0.45f * factor.coerceIn(0f, 1f))
-        }
-        cut.draw(this, 0.35f)
-        kept.draw(this)
+        Text(" $label", textAlign = TextAlign.Center)
     }
 }
 
 private const val PREVIEW_MILLIS = 8_000L
-private const val OVERVIEW_COLUMNS = 160
 
 private fun kiloHertz(rate: Int): String = if (rate % 1000 == 0) "${rate / 1000} kHz" else "${rate / 1000.0} kHz"
 
