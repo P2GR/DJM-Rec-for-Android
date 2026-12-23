@@ -1,7 +1,8 @@
 package com.audiopro.djmrec.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -35,6 +37,8 @@ import com.audiopro.djmrec.ui.components.*
 import com.audiopro.djmrec.ui.theme.*
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** Fixed recording workspace; detailed controls live in a sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,25 +72,21 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
     val active = state is RecordingState.Recording || state is RecordingState.Paused
     val markers by viewModel.markerCount.collectAsState()
     val phoneMic by viewModel.phoneMicState.collectAsState()
-    val crowdMarks by viewModel.crowdMarks.collectAsState()
+    val phoneMicOn by viewModel.phoneMic.collectAsState()
     val micLane = active && phoneMic !is PhoneMicState.Off
     val signal = levels.left.peakDb > -55 || levels.right.peakDb > -55
     // Keep-awake is owned by MainActivity (window flag) so it holds on every screen while a
     // recording is active; this screen no longer toggles it.
     if (inputsOpen) InputPicker(viewModel) { inputsOpen = false }
-    if (setupOpen) ModalBottomSheet(onDismissRequest = { setupOpen = false },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    if (setupOpen) SlidingSheet({ setupOpen = false }) { close ->
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.recorder_setup_title), style = MaterialTheme.typography.headlineSmall)
             RecordingSetupControls(viewModel)
-            Button(onClick = { setupOpen = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) }
+            Button(onClick = close, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) }
         }
     }
-    if (stopPrompt) AlertDialog(onDismissRequest = { stopPrompt = false },
-        title = { Text(stringResource(R.string.recorder_stop_title)) }, text = { Text(stringResource(R.string.recorder_stop_detail)) },
-        confirmButton = { TextButton(onClick = { stopPrompt = false; powerSave = false; viewModel.stopRecording() }) { Text(stringResource(R.string.action_stop_save)) } },
-        dismissButton = { TextButton(onClick = { stopPrompt = false }) { Text(stringResource(R.string.recorder_keep_recording)) } })
+    if (stopPrompt) StopRecordingDialog(active, { stopPrompt = false }) { stopPrompt = false; powerSave = false; viewModel.stopRecording() }
     if (detailsOpen) AlertDialog(onDismissRequest = { detailsOpen = false }, title = { Text(stringResource(R.string.recorder_input_status)) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text((state as? RecordingState.Error)?.message?.let { translated(it) } ?: health.text())
@@ -136,20 +136,29 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
                                 style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
                                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                         }
-                        Text(stringResource(if (advanced && device != null) R.string.recorder_mode_multitrack else if (waveform) R.string.recorder_mode_3band else R.string.recorder_mode_meters),
+                        // Read from the waveform, so only where that shows.
+                        if (waveform && !compact) Tempo(viewModel)
+                        else Text(stringResource(if (advanced && device != null) R.string.recorder_mode_multitrack else R.string.recorder_mode_meters),
                             style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     }
                     if (advanced && device != null && !compact) {
                         // Advanced mode: one lane per input pair; the master lane carries the set's meter.
                         MultitrackPanel(viewModel, onOpenSetup = { setupOpen = true }, modifier = Modifier.fillMaxWidth().weight(1f))
                     } else {
-                        if (waveform && !compact) LiveRgbWaveform(viewModel.waveformBins, Modifier.fillMaxWidth().weight(1f), smooth = smooth,
+                        if (waveform && !compact) LiveRgbWaveform(viewModel.waveformBins, viewModel.beats, Modifier.fillMaxWidth().weight(1f), smooth = smooth,
                             active = state is RecordingState.Monitoring || active, onVisible = viewModel::setWaveformVisible)
                         else if (!compact) Spacer(Modifier.weight(1f))
                         StereoVuMeter(levels)
                     }
                 }
             }
+        }
+    }
+    // The mic's lane grows in under the waveform, which shrinks along with it.
+    val signals: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
+            Box(Modifier.weight(1f)) { signalPanel() }
+            AnimatedVisibility(micLane) { PhoneMicLane(phoneMic, Modifier.padding(top = 8.dp)) }
         }
     }
     val transport: @Composable (Boolean) -> Unit = { compact ->
@@ -171,7 +180,7 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
                 (active && (levels.left.isClipping || levels.right.isClipping || limiterReduction >= 3f)) ||
                 health.level == RecordingHealthLevel.LOW_BATTERY || health.level == RecordingHealthLevel.OVERHEATING
             Surface(shape = RoundedCornerShape(14.dp), color = SurfaceVariantDark.copy(alpha = 0.5f)) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { detailsOpen = true }
+                Row(Modifier.fillMaxWidth().animateContentSize().heightIn(min = 48.dp).clickable { detailsOpen = true }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -187,7 +196,9 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
             Text(elapsedText(elapsed), style = MaterialTheme.typography.headlineLarge.copy(fontFamily = FontFamily.Monospace))
             val armedTracks = if (multitrackActive) multitrackTracks.count { it.armed } else 0
             Text(listOfNotNull("${format.name} / ${if (gain > 0) "+" else ""}$gain dB",
-                if (armedTracks > 0) pluralStringResource(R.plurals.recorder_extra_tracks, armedTracks, armedTracks) else null
+                if (armedTracks > 0) pluralStringResource(R.plurals.recorder_extra_tracks, armedTracks, armedTracks) else null,
+                // Before Record too, so it is clear the mic will run; while recording its own lane says so.
+                if (phoneMicOn && !micLane) "+" + stringResource(R.string.mic_editor_tab_mic) else null
             ).joinToString(" / "), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
         }
         val reducedMotion = rememberReducedMotion()
@@ -204,18 +215,6 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
                 Icon(Icons.Default.BookmarkAdd, null)
                 Text(" " + if (markers == 0) stringResource(R.string.recorder_mark_track) else stringResource(R.string.recorder_mark_track_count, markers))
             }
-            if (micLane) {
-                // A phone-mic section around this moment, for the set editor; the set itself is untouched.
-                val canMark = state is RecordingState.Recording && phoneMic is PhoneMicState.Recording && !saving
-                OutlinedButton(onClick = viewModel::addCrowdMark, enabled = canMark,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentAmber),
-                    border = BorderStroke(1.dp, AccentAmber.copy(alpha = if (canMark) 1f else 0.38f))) {
-                    Icon(Icons.Default.Groups, null)
-                    Text(" " + if (crowdMarks == 0) stringResource(R.string.phone_mic_mark)
-                        else pluralStringResource(R.plurals.phone_mic_mark_count, crowdMarks, crowdMarks))
-                }
-            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (transportActive) {
@@ -230,7 +229,8 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
                     Text(" " + stringResource(if (saving) R.string.recorder_saving else R.string.recorder_save_set))
                 }
             } else {
-                Button(onClick = viewModel::startRecording, enabled = device != null && state !is RecordingState.Preparing && !saving,
+                val withMicrophone = rememberMicrophoneAccess()
+                Button(onClick = { withMicrophone(viewModel::startRecording) }, enabled = device != null && state !is RecordingState.Preparing && !saving,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AccentRed, contentColor = BackgroundDark)) {
                     if (state is RecordingState.Preparing) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -267,16 +267,14 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     inputHeader()
-                    Box(Modifier.weight(1f)) { signalPanel() }
-                    if (micLane) PhoneMicLane(phoneMic)
+                    signals(Modifier.weight(1f))
                 }
                 Column(Modifier.weight(1f).align(Alignment.CenterVertically)) { transport(true) }
             }
         } else {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 inputHeader()
-                Box(Modifier.weight(1f)) { signalPanel() }
-                if (micLane) PhoneMicLane(phoneMic)
+                signals(Modifier.weight(1f))
                 transport(false)
             }
         }
@@ -298,6 +296,17 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
             confirmButton = { TextButton(onClick = { viewModel.dismissSavedRecording(); onOpenLibrary() }) { Text(stringResource(R.string.recorder_open_sets)) } },
             dismissButton = { TextButton(onClick = viewModel::dismissSavedRecording) { Text(stringResource(R.string.action_done)) } })
     }
+}
+
+/** Asks before a set is finished and saved; the camera view asks the same. */
+@Composable
+internal fun StopRecordingDialog(active: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    // A recording can end by itself while this asks, such as when the mixer is unplugged.
+    LaunchedEffect(active) { if (!active) onDismiss() }
+    AlertDialog(onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.recorder_stop_title)) }, text = { Text(stringResource(R.string.recorder_stop_detail)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_stop_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.recorder_keep_recording)) } })
 }
 
 @Composable
@@ -378,12 +387,26 @@ internal fun RecordingSetupControls(viewModel: MainViewModel) {
     }
 }
 
+/** The tempo of the incoming sound; dashes until the beat is sure, as on a CDJ. */
+@Composable
+private fun Tempo(viewModel: MainViewModel) {
+    val bpm by remember(viewModel) {
+        viewModel.beats.map { beats -> beats?.takeIf { it.sure }?.let { String.format(Locale.US, "%.1f", it.bpm) } }.distinctUntilChanged()
+    }.collectAsState(null)
+    Row(if (bpm == null) Modifier.clearAndSetSemantics { } else Modifier.semantics(mergeDescendants = true) { },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text((bpm ?: "--.-").padStart(5), style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace),
+            fontWeight = FontWeight.Bold, color = if (bpm == null) TextSecondary else TextPrimary)
+        Text("BPM", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+    }
+}
+
 /**
  * The phone mic while a set records with it: amber like the other attention-but-not-recording
  * accents, status and a one-bar meter, under the signal panel.
  */
 @Composable
-private fun PhoneMicLane(mic: PhoneMicState) {
+private fun PhoneMicLane(mic: PhoneMicState, modifier: Modifier) {
     val recording = mic as? PhoneMicState.Recording
     val status = when (mic) {
         is PhoneMicState.Recording -> stringResource(R.string.phone_mic_status_recording)
@@ -395,7 +418,7 @@ private fun PhoneMicLane(mic: PhoneMicState) {
     val level = recording?.let { "${it.peakDb.roundToInt()} dB".replace('-', '\u2212') }
     val levelDescription = stringResource(R.string.phone_mic_level_description, level ?: "\u221260 dB")
     val attention = mic is PhoneMicState.Failed || (mic as? PhoneMicState.Paused)?.silenced == true
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = SurfaceDark) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = SurfaceDark) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Default.Mic, null, Modifier.size(16.dp), tint = AccentAmber)
@@ -408,7 +431,7 @@ private fun PhoneMicLane(mic: PhoneMicState) {
                 }, style = MaterialTheme.typography.labelMedium, color = if (attention) AccentAmber else TextSecondary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            MonoTrackMeter(recording?.let { ChannelLevel(it.peakDb, it.rmsDb, false) } ?: ChannelLevel(-60f, -60f, false),
+            MonoTrackMeter(recording?.let { ChannelLevel(it.peakDb, it.rmsDb, isClipping = it.peakDb > -0.1f) } ?: ChannelLevel(-60f, -60f, false),
                 Modifier.fillMaxWidth().height(8.dp).semantics { contentDescription = levelDescription })
         }
     }

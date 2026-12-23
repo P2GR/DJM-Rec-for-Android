@@ -37,6 +37,17 @@ class MicMixTest {
     }
 
     @Test
+    fun `touching sections glide between their levels without a gap`() {
+        val low = 10.0.pow(-12.0 / 20)
+        val envelope = MicEnvelope(listOf(MicSection(0, 2_000, 0f, 500), MicSection(2_000, 4_000, -12f, 500)), 1_000)
+        assertEquals(1.0, envelope.gainAt(1_999), 1e-9)
+        assertEquals(1.0, envelope.gainAt(2_000), 1e-9)
+        assertEquals((1.0 + low) / 2, envelope.gainAt(2_250), 1e-9)
+        assertEquals(low, envelope.gainAt(3_000), 1e-9)
+        assertEquals(0.0, envelope.gainAt(3_999))
+    }
+
+    @Test
     fun `fades never take more than half a short section`() {
         val envelope = MicEnvelope(listOf(MicSection(0, 1_000, gainDb = 0f, fadeMillis = 2_000)), 1_000)
         assertEquals(1.0, envelope.gainAt(500), 1e-4)

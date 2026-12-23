@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.SystemClock
+import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.RepeatMode
@@ -75,10 +76,13 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
     val live by viewModel.liveStreamState.collectAsState()
     val youtube by viewModel.youtubeBroadcastState.collectAsState()
     val recording by viewModel.recordingState.collectAsState()
+    val recordingActive = recording is RecordingState.Recording || recording is RecordingState.Paused
     val elapsed by viewModel.elapsedMillis.collectAsState()
     val gain by viewModel.recordingGainDb.collectAsState()
     val saving by viewModel.saving.collectAsState()
-    var confirmStop by rememberSaveable { mutableStateOf(false) }
+    val askBeforeStop by viewModel.confirmStop.collectAsState()
+    var stopPrompt by rememberSaveable { mutableStateOf(false) }
+    var confirmEnd by rememberSaveable { mutableStateOf(false) }
     var settings by rememberSaveable { mutableStateOf(false) }
     var grid by rememberSaveable { mutableStateOf(false) }
     var awake by rememberSaveable { mutableStateOf(true) }
@@ -113,7 +117,6 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
         view.keepScreenOn = awake
         onDispose { view.keepScreenOn = previous }
     }
-    DisposableEffect(Unit) { onDispose { viewModel.detachLivePreview() } }
     LaunchedEffect(Unit) { while (true) { now = SystemClock.elapsedRealtime(); delay(1000) } }
     // Back leaves the console WITHOUT ending the stream — the console is a view on a running
     // service stream. Ending the stream is always the explicit red button.
@@ -133,16 +136,9 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
             itemVerticalAlignment = Alignment.CenterVertically) {
             FlowRow(itemVerticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Explicit, labeled exit: leaves the console while the stream keeps
-                // running (the red End stream button is the only way to stop the show).
-                Row(
-                    modifier = Modifier.clickable { viewModel.cameraConsoleOpen.value = false }
-                        .heightIn(min = 48.dp).padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(18.dp))
-                    Text(stringResource(R.string.camera_exit), style = MaterialTheme.typography.labelMedium)
+                // Leaves this view while the stream keeps running: only the red End stream button stops the show.
+                IconButton(onClick = { viewModel.cameraConsoleOpen.value = false }) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.camera_exit))
                 }
                 LiveDot(live.status)
                 Text(
@@ -180,47 +176,50 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
             }
         }
         CameraAudioMeter(viewModel)
-        Text(when {
+        // Quiet while all is well: a line here means there is something to know.
+        when {
             live.overheated -> stringResource(R.string.camera_overheating)
-            live.localOnly -> live.videoMessage?.let { translated(it) } ?: stringResource(R.string.notification_recording_video)
-            live.status == LiveStreamStatus.RECONNECTING -> stringResource(R.string.camera_reconnecting)
+            live.status != LiveStreamStatus.LIVE -> translated(live.message)
+            live.localOnly -> live.videoMessage?.let { translated(it) }
             live.platform == LivePlatform.YOUTUBE && youtube.status != YouTubeBroadcastStatus.LIVE -> translated(youtube.message)
             youtube.healthIssues.isNotEmpty() -> youtube.healthIssues.first()
-            live.audioFramesSent == 0L -> stringResource(R.string.camera_waiting_audio)
-            else -> stringResource(R.string.camera_audio_sent, live.audioPeakDb.roundToInt())
-        }, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            else -> null
+        }?.let { Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 2) }
     }
     val controlsPanel: @Composable () -> Unit = {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        // The recording and its button stay together, so its Stop is not taken for ending the stream.
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically) {
             Text(when (recording) {
                 is RecordingState.Recording -> stringResource(R.string.camera_rec_time, cameraTime(elapsed))
                 is RecordingState.Paused -> stringResource(R.string.camera_paused_time, cameraTime(elapsed))
-                else -> stringResource(if (live.localOnly) R.string.camera_video_only else R.string.camera_streaming_only)
-            }, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelLarge)
-            Text(listOfNotNull(
-                stringResource(R.string.camera_gain, signedGain),
-                "${live.bitrateBitsPerSecond / 1000} kbps".takeIf { !live.localOnly },
-                stringResource(R.string.camera_saving_video).takeIf { live.recordingVideo }
-            ).joinToString(" · "), style = MaterialTheme.typography.labelMedium)
-        }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            val recordingActive =
-                recording is RecordingState.Recording || recording is RecordingState.Paused
-            Button(
+                else -> stringResource(R.string.camera_not_recording)
+            }, fontFamily = FontFamily.Monospace.takeIf { recordingActive }, style = MaterialTheme.typography.labelLarge)
+            OutlinedButton(
                 onClick = {
-                    if (recordingActive) viewModel.stopRecording() else viewModel.startRecording()
+                    if (!recordingActive) viewModel.startRecording()
+                    else if (askBeforeStop) stopPrompt = true
+                    else viewModel.stopRecording()
                 },
                 enabled = !saving && (recordingActive || recording is RecordingState.Monitoring),
-                colors = ButtonDefaults.buttonColors(containerColor = AccentRed)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
             ) {
-                Icon(Icons.Default.FiberManualRecord, null)
+                Icon(if (recordingActive) Icons.Default.Stop else Icons.Default.FiberManualRecord, null)
                 Text(" " + stringResource(if (recordingActive) R.string.action_stop else R.string.camera_rec))
             }
+        }
+        Text(listOfNotNull(
+            stringResource(R.string.camera_gain, signedGain),
+            "${live.bitrateBitsPerSecond / 1000} kbps".takeIf { !live.localOnly },
+            stringResource(R.string.camera_saving_video).takeIf { live.recordingVideo }
+        ).joinToString(" · "), style = MaterialTheme.typography.labelMedium)
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = viewModel::switchLiveCamera, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.Cameraswitch, stringResource(R.string.camera_switch))
             }
-            Button(onClick = { confirmStop = true }, colors = ButtonDefaults.buttonColors(containerColor = AccentRed)) {
+            Button(onClick = { confirmEnd = true }, enabled = live.status != LiveStreamStatus.ENDING,
+                colors = ButtonDefaults.buttonColors(containerColor = AccentRed)) {
                 Icon(Icons.Default.Stop, null); Text(stringResource(if (live.localOnly) R.string.live_stop_video else R.string.live_end_stream))
             }
             IconButton(onClick = { settings = true }, modifier = Modifier.size(48.dp)) {
@@ -234,7 +233,17 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
         val sidePanel = landscape && controlsShown
         Box(Modifier.fillMaxSize().padding(end = if (sidePanel) SIDE_PANEL_WIDTH else 0.dp)) {
             AndroidView(
-                factory = { SurfaceView(it).also(viewModel::attachLivePreview) },
+                factory = {
+                    SurfaceView(it).apply {
+                        // The surface goes when the app is hidden and comes back with it.
+                        holder.addCallback(object : SurfaceHolder.Callback {
+                            override fun surfaceCreated(holder: SurfaceHolder) = Unit
+                            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) =
+                                viewModel.attachLivePreview(this@apply)
+                            override fun surfaceDestroyed(holder: SurfaceHolder) = viewModel.detachLivePreview(this@apply)
+                        })
+                    }
+                },
                 modifier = Modifier.fillMaxSize()
             )
             if (grid) Canvas(Modifier.fillMaxSize()) {
@@ -286,7 +295,8 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
             }
         }
     }
-    if (confirmStop) EndLiveDialog(live.localOnly, { confirmStop = false }) { confirmStop = false; viewModel.stopLiveStream() }
+    if (stopPrompt) StopRecordingDialog(recordingActive, { stopPrompt = false }) { stopPrompt = false; viewModel.stopRecording() }
+    if (confirmEnd) EndLiveDialog(live, { confirmEnd = false }) { confirmEnd = false; viewModel.stopLiveStream() }
     if (settings) ModalBottomSheet(onDismissRequest = { settings = false }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -372,7 +382,7 @@ internal fun cameraTime(millis: Long): String {
 private fun LiveDot(status: LiveStreamStatus) {
     val color = when (status) {
         LiveStreamStatus.LIVE, LiveStreamStatus.ERROR -> AccentRed
-        LiveStreamStatus.PREPARING, LiveStreamStatus.CONNECTING, LiveStreamStatus.RECONNECTING -> AccentAmber
+        LiveStreamStatus.PREPARING, LiveStreamStatus.CONNECTING, LiveStreamStatus.RECONNECTING, LiveStreamStatus.ENDING -> AccentAmber
         LiveStreamStatus.IDLE -> Color.White
     }
     val reducedMotion = rememberReducedMotion()

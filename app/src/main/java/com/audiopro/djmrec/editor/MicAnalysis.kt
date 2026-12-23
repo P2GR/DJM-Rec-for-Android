@@ -2,8 +2,11 @@ package com.audiopro.djmrec.editor
 
 import com.audiopro.djmrec.storage.LibraryTrack
 import com.audiopro.djmrec.storage.MicMix
+import com.audiopro.djmrec.storage.MicMixStore
 import kotlin.math.abs
+import kotlin.math.log10
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /** Peak level (0-1) of every 100 ms hop of what is fed in, for waveforms. */
 internal class HopPeaks(sampleRate: Int) {
@@ -40,6 +43,20 @@ class MicAnalysis internal constructor(
     /** The editor's latest mix (lined up if it was not yet), so a recreated screen picks up where it was. */
     @Volatile var mix: MicMix = MicMix()
         internal set
+
+    /** Level a new section starts at. */
+    val sectionGainDb: Float by lazy { sectionGainDb(hopPeaks) }
+}
+
+/**
+ * The gain, in whole dB, that puts the mic's loud moments at -6 dBFS peaks: a quiet room is heard
+ * over the set and a hot mic does not drown it. The loudest 0.5% is left out, so a knock on the
+ * phone does not set the level.
+ */
+internal fun sectionGainDb(hopPeaks: FloatArray): Float {
+    val loud = hopPeaks.sortedArray().getOrElse(((hopPeaks.size - 1) * 0.995).toInt()) { 0f }
+    if (loud <= 0f) return MicMixStore.DEFAULT_GAIN_DB
+    return (-6 - 20 * log10(loud)).roundToInt().toFloat().coerceIn(-12f, 18f)
 }
 
 /** The phone mic's waveform and line-up, from the set's and the mic's analysis passes, each on its own thread. */

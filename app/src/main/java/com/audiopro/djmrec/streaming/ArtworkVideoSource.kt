@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.net.Uri
 import android.graphics.SurfaceTexture
 import android.view.Surface
+import com.pedro.encoder.input.sources.OrientationConfig
 import com.pedro.encoder.input.sources.video.VideoSource
 import kotlin.math.min
 
@@ -25,24 +26,27 @@ class ArtworkVideoSource(
     private var worker: Thread? = null
     private var surface: Surface? = null
     private var artwork: Bitmap? = null
-    /** Capture rotation from prepareVideo, kept under a distinct name (VideoSource has `rotation`). */
-    private var frameRotation = 0
+    private var portrait = false
 
     override fun create(width: Int, height: Int, fps: Int, rotation: Int): Boolean {
-        frameRotation = ((rotation % 360) + 360) % 360
-        artwork = runCatching { decodeArtwork(width, height) }.getOrNull()
+        portrait = rotation == 90 || rotation == 270
+        artwork = runCatching { if (portrait) decodeArtwork(height, width) else decodeArtwork(width, height) }.getOrNull()
         return artwork != null
     }
+
+    /** The artwork is drawn upright, so it must not get the turn RootEncoder gives a camera picture. */
+    override fun getOrientationConfig() = OrientationConfig(cameraOrientation = 0, isPortrait = portrait)
 
     override fun start(surfaceTexture: SurfaceTexture) {
         if (running) return
         this.surfaceTexture = surfaceTexture
-        surfaceTexture.setDefaultBufferSize(width, height)
-        surface = Surface(surfaceTexture)
-        if (artwork == null) {
-            onFailure("Selected artwork could not be opened")
+        val picture = artwork
+        if (picture == null) {
+            onFailure(ARTWORK_UNUSABLE)
             return
         }
+        surfaceTexture.setDefaultBufferSize(picture.width, picture.height)
+        surface = Surface(surfaceTexture)
         running = true
         worker = Thread({
             val frameDelay = (1_000L / fps.coerceAtLeast(1)).coerceAtLeast(1)
@@ -91,6 +95,7 @@ class ArtworkVideoSource(
 
     override fun isRunning(): Boolean = running
 
+    /** The artwork as viewers see it: whole, centred on black in a [width] x [height] frame. */
     private fun decodeArtwork(width: Int, height: Int): Bitmap {
         require(artworkUri != Uri.EMPTY) { "Artwork URI is missing" }
         val source = ImageDecoder.createSource(context.contentResolver, artworkUri)
@@ -100,41 +105,20 @@ class ArtworkVideoSource(
             val targetLongestSide = maxOf(width, height) * 2
             decoder.setTargetSampleSize((longestSide / targetLongestSide).coerceAtLeast(1))
         }
-        val rotated = frameRotation == 90 || frameRotation == 270
-        // Compose the artwork upright on the OUTPUT frame viewers should see (letterboxed 16:9
-        // landscape, or 9:16 portrait).
-        val outputWidth = if (rotated) height else width
-        val outputHeight = if (rotated) width else height
-        val output = Bitmap.createBitmap(outputWidth, outputHeight, Bitmap.Config.ARGB_8888)
+        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
         canvas.drawColor(Color.BLACK)
-        val scale = min(outputWidth.toFloat() / decoded.width, outputHeight.toFloat() / decoded.height)
+        val scale = min(width.toFloat() / decoded.width, height.toFloat() / decoded.height)
         val drawnWidth = decoded.width * scale
         val drawnHeight = decoded.height * scale
         val destination = RectF(
-            (outputWidth - drawnWidth) / 2f,
-            (outputHeight - drawnHeight) / 2f,
-            (outputWidth + drawnWidth) / 2f,
-            (outputHeight + drawnHeight) / 2f
+            (width - drawnWidth) / 2f,
+            (height - drawnHeight) / 2f,
+            (width + drawnWidth) / 2f,
+            (height + drawnHeight) / 2f
         )
         canvas.drawBitmap(decoded, null, destination, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         decoded.recycle()
-        if (!rotated) return output
-        // The encoder rotates capture buffers to upright -- the same transform that corrects
-        // camera sensor frames (a portrait camera buffer needs a 90 degree clockwise correction,
-        // per Android's camera display-orientation math). So the buffer content must sit one
-        // inverse rotation away from upright: pre-rotate the finished artwork by -rotation into
-        // the capture buffer and the encoder transform yields exactly the upright frame above.
-        val buffer = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val bufferCanvas = Canvas(buffer)
-        bufferCanvas.drawColor(Color.BLACK)
-        val matrix = android.graphics.Matrix().apply {
-            postTranslate(-outputWidth / 2f, -outputHeight / 2f)
-            postRotate(-frameRotation.toFloat())
-            postTranslate(width / 2f, height / 2f)
-        }
-        bufferCanvas.drawBitmap(output, matrix, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-        output.recycle()
-        return buffer
+        return output
     }
 }

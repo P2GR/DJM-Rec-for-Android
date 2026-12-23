@@ -39,12 +39,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
@@ -73,6 +71,7 @@ import com.audiopro.djmrec.audio.ChannelLevel
 import com.audiopro.djmrec.audio.RecordingState
 import com.audiopro.djmrec.audio.StereoLevels
 import com.audiopro.djmrec.audio.TrackWaveformHistory
+import com.audiopro.djmrec.ui.components.SlidingSheet
 import com.audiopro.djmrec.ui.components.StereoVuMeter
 import com.audiopro.djmrec.ui.components.TimelineRuler
 import com.audiopro.djmrec.ui.components.TimelineWaveform
@@ -444,7 +443,7 @@ private fun TrackSheet(
     onDismiss: () -> Unit
 ) {
     var value by remember(track.index) { mutableFloatStateOf(track.gainDb) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    SlidingSheet(onDismiss) { close ->
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.multitrack_track_title, track.index + 1), style = MaterialTheme.typography.headlineSmall)
@@ -492,7 +491,7 @@ private fun TrackSheet(
             Text(stringResource(R.string.multitrack_gain_hint),
                 style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             StereoVuMeter(levels)
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) }
+            Button(onClick = close, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) }
             Spacer(Modifier.height(8.dp))
         }
     }

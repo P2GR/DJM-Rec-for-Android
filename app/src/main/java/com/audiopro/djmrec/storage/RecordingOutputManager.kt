@@ -120,11 +120,17 @@ object RecordingOutputManager {
         var failed = 0
         val pending = runCatching { pendingOutputs(context) }
             .getOrElse { return RecoverySummary(0, 0, 1) }
-        pending.forEach { pendingOutput ->
-            val journalPart = journalUris[pendingOutput.first.toString()]
+        pending.forEach { (uri, path) ->
+            // An export cut short is no recording, and the set it was made from is untouched.
+            if (isEditedCopy(path)) {
+                runCatching { context.contentResolver.delete(uri, null, null) }
+                return@forEach
+            }
+            val name = path.substringAfterLast('/')
+            val journalPart = journalUris[uri.toString()]
             val format = journalPart?.format?.let { runCatching { RecordingFormat.valueOf(it) }.getOrNull() }
-                ?: formatFromName(pendingOutput.second)
-            val result = recoverOne(context, pendingOutput.first, pendingOutput.second, format)
+                ?: formatFromName(name)
+            val result = recoverOne(context, uri, name, format)
             when (result) {
                 RecoveryResult.RECOVERED -> recovered++
                 RecoveryResult.REMOVED -> removed++
@@ -134,6 +140,11 @@ object RecordingOutputManager {
         if (failed == 0) RecordingSessionStore.complete(context)
         return RecoverySummary(recovered, removed, failed)
     }
+
+    private val EDITED_COPY = Regex(" \\(edit\\)( \\(\\d+\\))?(\\.| tracks/)")
+
+    /** "Music/DJMRec/<set> (edit).wav", or a track in "<set> (edit) tracks/": see SetEditor.editedName. */
+    internal fun isEditedCopy(path: String): Boolean = EDITED_COPY.containsMatchIn(path)
 
     internal fun wavHeaderSizes(fileSize: Long): Pair<Int, Int>? {
         if (fileSize < MIN_RECOVERABLE_WAV_BYTES || fileSize - 8 > UInt.MAX_VALUE.toLong()) return null
@@ -177,25 +188,22 @@ object RecordingOutputManager {
         }
     }.getOrDefault(RecoveryResult.FAILED)
 
+    /** Every unfinished file under Music/DJMRec, with its full path. */
     private fun pendingOutputs(context: Context): List<Pair<Uri, String>> {
-        val projection = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DISPLAY_NAME)
+        val projection = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.RELATIVE_PATH, MediaStore.Audio.Media.DISPLAY_NAME)
         val selection = "${MediaStore.Audio.Media.IS_PENDING}=1 AND " +
             "${MediaStore.Audio.Media.RELATIVE_PATH} LIKE ?"
         val result = mutableListOf<Pair<Uri, String>>()
         context.contentResolver.query(
-            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            includingPending(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI),
             projection,
             selection,
             arrayOf("$RELATIVE_PATH%"),
             null
         )?.use { cursor ->
-            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-            val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
             while (cursor.moveToNext()) {
-                result += ContentUris.withAppendedId(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                    cursor.getLong(idColumn)
-                ) to cursor.getString(nameColumn)
+                result += ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cursor.getLong(0)) to
+                    cursor.getString(1).orEmpty() + cursor.getString(2)
             }
         }
         return result
@@ -269,3 +277,10 @@ object RecordingOutputManager {
 
     private enum class RecoveryResult { RECOVERED, REMOVED, FAILED }
 }
+
+/**
+ * [collection] with unfinished files included: a plain query hides pending rows, even the app's own.
+ * shortcut: legacy flag, deprecated since Android 11 but still honoured in 15; switch to QUERY_ARG_MATCH_PENDING if a MediaProvider drops it.
+ */
+@Suppress("DEPRECATION")
+internal fun includingPending(collection: Uri): Uri = MediaStore.setIncludePending(collection)

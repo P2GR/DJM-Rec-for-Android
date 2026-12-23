@@ -97,9 +97,6 @@
     <string name="onboarding_camera_title">라이브 영상용 카메라</string>
     <string name="onboarding_camera_detail">선택 사항이에요. 라이브 중에 카메라 화면을 스트리밍할 때만 사용해요. 건너뛰어도 녹음에는 영향이 없어요.</string>
     <string name="onboarding_camera_action">카메라 허용</string>
-    <string name="onboarding_dnd_title">방해 금지 모드 접근</string>
-    <string name="onboarding_dnd_detail">녹음하는 동안 DJM REC가 휴대폰을 방해 금지 모드로 전환해 알림음이 세트에 섞이지 않게 할 수 있어요. Android에서는 ‘방해 금지 모드 접근’이라는 특별 접근 권한으로만 이를 허용해요.</string>
-    <string name="onboarding_dnd_action">방해 금지 모드 접근 설정 열기</string>
     <string name="onboarding_background_title">끊김 없는 백그라운드 캡처</string>
     <string name="onboarding_background_detail">긴 세트는 화면이 꺼진 상태로 녹음돼요. 녹음 도중 Android가 캡처를 절전 상태로 만들지 않도록 백그라운드 사용(배터리 최적화 제외)을 허용하세요.</string>
     <string name="onboarding_background_action">백그라운드 사용 허용</string>
@@ -127,7 +124,6 @@
     <string name="onboarding_pending_title">아직 허용되지 않음</string>
     <string name="onboarding_pending_microphone">마이크</string>
     <string name="onboarding_pending_notifications">알림</string>
-    <string name="onboarding_pending_dnd">방해 금지 모드 접근</string>
     <string name="onboarding_pending_background">백그라운드 사용</string>
     <!-- %1$s: the items above joined with " · " -->
     <string name="onboarding_pending_detail">%1$s. 모든 기능을 사용하려면 나중에 Android 설정에서 허용하세요.</string>
@@ -175,7 +171,6 @@
     <string name="recorder_status_no_signal">준비됨 / 신호 없음</string>
     <string name="recorder_status_standby">스탠바이</string>
     <string name="recorder_mode_multitrack">멀티트랙</string>
-    <string name="recorder_mode_3band">3밴드</string>
     <string name="recorder_mode_meters">미터</string>
     <string name="recorder_finalizing">녹음을 마무리하는 중...</string>
     <string name="recorder_clipping">클리핑: 믹서 출력을 낮추세요</string>
@@ -290,7 +285,6 @@
     </plurals>
     <string name="library_actions_for">%1$s 작업</string>
     <string name="library_play">재생</string>
-    <string name="library_edit">편집: 트림, 페이드, 라우드니스</string>
     <string name="library_share">공유</string>
     <string name="library_tracklist">트랙리스트 및 챕터</string>
     <string name="library_export_copy">사본 내보내기</string>
@@ -435,7 +429,7 @@
     <string name="action_share">공유</string>
 
     <!-- Livestream screen -->
-    <string name="live_platform_custom">사용자 지정</string>
+    <string name="live_platform_custom">사용자 지정 서버</string>
     <string name="live_platform_local">휴대폰에만 저장(동영상 녹화)</string>
     <string name="live_mode_artwork">사용자 지정 아트워크</string>
     <string name="live_mode_rear">후면 카메라</string>
@@ -451,6 +445,7 @@
     <string name="live_status_connecting">연결 중</string>
     <string name="live_status_reconnecting">재연결 중</string>
     <string name="live_status_live">라이브</string>
+    <string name="live_status_ending">종료 중</string>
     <string name="live_status_error">오류</string>
     <string name="live_orientation_portrait">세로 (9:16)</string>
     <string name="live_orientation_portrait_centred">세로, 16:9 화면 가운데 배치</string>
@@ -464,11 +459,8 @@
     <string name="live_google_no_token">Google에서 액세스 토큰을 반환하지 않았어요</string>
     <string name="live_youtube_auth_unavailable">YouTube 인증을 사용할 수 없어요</string>
     <string name="live_google_signin_failed">Google 로그인을 열 수 없어요. 다시 시도하세요.</string>
-    <string name="live_google_auth_failed">Google 인증에 실패했어요</string>
+    <string name="live_google_auth_failed">Google 로그인에 실패했어요(코드 %1$d). 인터넷 연결과 Google Play 서비스를 확인한 후 다시 시도하세요.</string>
     <string name="live_camera_denied">카메라 권한이 거부되었어요. ‘사용자 지정 아트워크’를 선택하거나 카메라를 허용하세요.</string>
-    <string name="live_active_local">카메라 영상과 믹서 오디오를 Movies/DJMRec에 저장하고 있어요.</string>
-    <string name="live_active_camera">카메라와 믹서 오디오를 시청자에게 스트리밍하고 있어요.</string>
-    <string name="live_active_artwork">아트워크와 믹서 오디오를 스트리밍하고 있어요. 로컬 녹음도 계속할 수 있어요.</string>
     <string name="live_overheating">휴대폰이 과열되었어요: 식을 때까지 프레임 레이트와 동영상 비트레이트를 낮춰요.</string>
     <string name="live_stop_saving_video">동영상 저장 중지</string>
     <string name="live_return_to_camera">카메라로 돌아가기</string>
@@ -478,8 +470,6 @@
     <string name="live_broadcast_still_open">YouTube 방송이 아직 열려 있어요</string>
     <string name="live_resume_broadcast">방송 재개</string>
     <string name="live_end_broadcast">방송 종료</string>
-    <string name="live_share_title">세트 공유</string>
-    <string name="live_intro">송출 대상과 화면을 선택한 뒤 라이브를 시작하세요. USB 믹서는 자동으로 준비돼요.</string>
     <string name="live_step_connect">연결</string>
     <string name="live_step_picture">화면</string>
     <string name="live_step_go_live">라이브 시작</string>
@@ -487,17 +477,19 @@
     <string name="live_step">%1$d %2$s</string>
     <string name="live_where">어디로 스트리밍하나요?</string>
     <string name="live_youtube_ready">YouTube 송출 대상 준비됨</string>
+    <string name="live_youtube_hint">YouTube에서 처음 방송하나요? YouTube를 열어 채널의 실시간 스트리밍을 켜세요. 최대 24시간이 걸릴 수 있어요.</string>
     <string name="live_open_broadcast">방송 열기</string>
     <string name="live_broadcast_title">방송 제목</string>
     <string name="live_required">필수</string>
     <string name="live_title_hint">YouTube에서 시청자에게 표시돼요.</string>
     <string name="live_mixcloud_hint">Mixcloud를 열어 로그인한 다음 스트림 키를 여기에 복사하세요. Mixcloud Pro가 필요해요.</string>
-    <string name="live_open_mixcloud">Mixcloud 설정 열기</string>
-    <string name="live_mixcloud_key">Mixcloud 스트림 키</string>
-    <string name="live_custom_hint">스트리밍 서비스에서 서버와 스트림 키를 복사하세요.</string>
+    <string name="live_twitch_hint">Twitch를 열어 로그인한 다음 스트림 키를 여기에 복사하세요.</string>
+    <string name="live_open_platform">%1$s 열기</string>
+    <string name="live_custom_hint">Kick, Facebook, Instagram 등 다른 서비스용이에요. 해당 서비스의 라이브 설정에서 서버와 스트림 키를 복사하세요.</string>
     <string name="live_server_label">RTMP, RTMPS 또는 SRT 서버</string>
     <string name="live_stream_key">스트림 키</string>
-    <string name="live_also_stream">추가 송출 대상(선택 사항)</string>
+    <string name="live_key_kept">이 휴대폰에 암호화되어 저장되므로 한 번만 입력하면 돼요.</string>
+    <string name="live_also_stream">다른 곳에도 동시에 송출</string>
     <string name="live_extra_hint">각 주소를 키와 함께 붙여 넣으세요(예: rtmp://live.twitch.tv/app/YOUR-KEY). 대상마다 전체 스트림을 다시 업로드하므로 먼저 업로드 속도를 확인하세요.</string>
     <string name="live_extra_destination">추가 송출 대상 %1$d</string>
     <string name="live_connecting_google">Google에 연결 중...</string>
@@ -511,7 +503,6 @@
     <string name="live_stream_quality">스트림 화질</string>
     <string name="live_resolution">해상도</string>
     <string name="live_bitrate">비트레이트: %1$d Mbps</string>
-    <string name="live_mixcloud_cap">Mixcloud에는 버퍼링 방지를 위해 권장되는 3.5 Mbps보다 낮은 최대 %1$d Mbps의 동영상과 320 kbps 오디오를 보내요.</string>
     <string name="live_bandwidth_hint">해상도와 비트레이트가 높을수록 빠른 업로드 연결이 필요해요. 시청자 화면이 끊기거나 스트림이 끊어지면 720p를 선택하거나 비트레이트를 낮추세요.</string>
     <string name="live_private_overlay">미터, 타이머, 컨트롤은 내 휴대폰에만 표시돼요. 시청자에게는 카메라 영상이나 아트워크만 보여요.</string>
     <string name="live_ready_record">녹화할 준비가 되었나요?</string>
@@ -523,12 +514,12 @@
     <string name="live_monitoring_auto">라이브를 시작하면 믹서 모니터링이 자동으로 시작돼요.</string>
     <string name="live_also_record">세트도 녹음</string>
     <string name="live_also_record_stream">스트리밍하는 동안 무손실 오디오(선택한 형식)를 저장해요. 스트림은 압축되고 플랫폼에서 DJ 세트를 음소거할 수도 있으므로, 이 파일이 안전한 사본이 돼요.</string>
-    <string name="live_also_record_film">촬영하는 동안 무손실 오디오(선택한 형식)를 저장해요. 스트림은 압축되고 플랫폼에서 DJ 세트를 음소거할 수도 있으므로, 이 파일이 안전한 사본이 돼요.</string>
+    <string name="live_also_record_film">촬영하는 동안 무손실 오디오(선택한 형식)를 저장해요.</string>
     <string name="live_save_video">동영상을 휴대폰에 저장</string>
     <string name="live_save_video_detail">카메라 영상과 320 kbps 믹서 오디오를 MP4로 Movies/DJMRec에 저장해요. 스트림 비트레이트를 낮춰야 할 때도 최고 화질로 저장돼요.</string>
     <string name="live_video_per_hour">동영상 1시간당 약 %1$.1f GB예요.</string>
     <string name="live_video_room">동영상 1시간당 약 %1$.1f GB예요. 이 휴대폰에 %2$d시간 %3$d분 분량의 공간이 있어요.</string>
-    <string name="live_check_meters">시작하기 전에 음악을 재생하고 두 미터를 모두 확인하세요. 휴대폰 마이크는 사용하지 않아요.</string>
+    <string name="live_check_meters">시작하기 전에 음악을 틀고 양쪽 미터를 확인하세요. 시청자에게는 휴대전화 마이크 소리가 들리지 않아요.</string>
     <string name="live_experimental">라이브 스트리밍은 아직 실험적 기능이에요. 연결 후 서비스의 미리보기를 확인하세요.</string>
     <string name="live_stop_video">동영상 중지</string>
     <string name="live_end_stream">스트림 종료</string>
@@ -556,8 +547,6 @@
     <string name="live_mixer_waiting">믹서 오디오: PCM 대기 중</string>
     <string name="live_mixer_level">믹서 오디오: %1$.1f dBFS</string>
     <string name="live_upload">업로드 %1$.2f Mbps</string>
-    <string name="live_camera_open">카메라 열림 | %1$d프레임 캡처됨</string>
-    <string name="live_camera_opening">카메라 여는 중 | %1$d프레임 캡처됨</string>
     <string name="live_dropped">드롭 오디오 %1$d | 동영상 %2$d</string>
 
     <!-- Livestream status and errors. The code builds these in English for diagnostics and the screen
@@ -576,12 +565,11 @@
     <string name="live_msg_url_invalid">올바른 서버 URL을 입력하세요</string>
     <string name="live_msg_srt_port">SRT에는 포트가 필요해요(예: srt://example.com:9000)</string>
     <string name="live_msg_extra_reconnecting">%1$d초 후 재연결</string>
-    <string name="live_msg_extra_stopped">중지됨(%1$s)</string>
     <string name="live_msg_extra_key_refused">스트림 키가 거부됨</string>
     <string name="live_msg_video_stopped">동영상 녹화 중지됨: %1$s</string>
     <string name="live_msg_invalid_settings">스트리밍 설정이 잘못되었어요</string>
     <string name="live_msg_choose_camera">동영상을 녹화하려면 후면 또는 전면 카메라를 선택하세요</string>
-    <string name="live_msg_preparing">AAC 및 H.264 인코더 준비 중</string>
+    <string name="live_msg_preparing">준비 중</string>
     <string name="live_msg_setup_failed">라이브 스트림 설정에 실패했어요(%1$s). 카메라 접근 권한을 확인하고 다시 시도하세요.</string>
     <string name="live_msg_choose_artwork">라이브를 시작하기 전에 사용자 지정 아트워크를 선택하세요</string>
     <string name="live_msg_unsupported_rate">믹서가 지원되지 않는 샘플레이트 %1$d Hz를 보고했어요. 믹서를 다시 연결해 클록을 다시 감지하세요.</string>
@@ -589,66 +577,58 @@
     <!-- %1$s: AAC or H.264; %2$s: technical detail -->
     <string name="live_msg_encoder_failed">%1$s 인코더 오류: %2$s</string>
     <string name="live_msg_aac_failed">%1$d Hz 스테레오 AAC 오디오 준비에 실패했어요. 기기의 인코더 지원 여부를 확인하세요.</string>
-    <string name="live_msg_artwork_failed">아트워크/H.264 준비에 실패했어요. 읽을 수 있는 이미지를 선택하세요.</string>
-    <string name="live_msg_camera_prep_failed">카메라/H.264 준비에 실패했어요. 다른 카메라 앱을 닫고 카메라 권한을 확인하세요.</string>
+    <string name="live_msg_artwork_failed">이 이미지는 사용할 수 없어요. 다른 이미지를 선택하세요.</string>
+    <string name="live_msg_camera_prep_failed">카메라를 시작할 수 없어요. 다른 카메라 앱을 닫거나 화질을 낮춘 뒤 다시 시도하세요.</string>
     <string name="live_msg_preparation_failed">라이브 스트림 준비에 실패했어요</string>
     <string name="live_msg_video_start_failed">동영상 녹화를 시작할 수 없어요. 저장 공간과 카메라 접근 권한을 확인하세요.</string>
     <string name="live_msg_recording_video">Movies/DJMRec에 동영상 녹화 중</string>
-    <string name="live_msg_connecting">%1$s에 보안 연결 중</string>
+    <string name="live_msg_connecting">%1$s에 연결 중</string>
     <string name="live_msg_no_video_storage">동영상을 저장할 공간이 부족해요</string>
-    <string name="live_msg_start_failed">카메라, 인코더 또는 RTMP 연결을 시작할 수 없어요</string>
     <string name="live_msg_video_not_started">동영상 녹화를 시작할 수 없어요</string>
     <string name="live_msg_storage_full">저장 공간이 거의 가득 찼어요: 오디오 녹음을 마칠 수 있도록 동영상을 중지했어요.</string>
     <string name="live_msg_storage_left">저장 공간: 동영상 약 %1$d분 남음</string>
-    <string name="live_msg_validating">RTMP 연결됨. 인코딩된 미디어 확인 중</string>
+    <string name="live_msg_validating">연결됐어요. 소리와 영상을 시작하는 중이에요.</string>
     <string name="live_msg_reconnecting">연결이 끊겼어요. %1$d초 후 다시 연결해요...</string>
-    <string name="live_msg_connection_failed">스트림 연결 실패: %1$s</string>
-    <string name="live_msg_streaming">인코딩된 오디오와 동영상을 스트리밍 중</string>
-    <string name="live_msg_waiting_pcm">RTMP 연결됨. 믹서 PCM 대기 중</string>
-    <string name="live_msg_waiting_aac">믹서 PCM 수신됨. AAC 패킷 대기 중</string>
-    <string name="live_msg_waiting_camera">AAC 준비됨. 카메라 대기 중</string>
-    <string name="live_msg_waiting_h264">AAC 준비됨. H.264 패킷 대기 중</string>
-    <string name="live_msg_disconnected">라이브 스트림 연결이 끊겼어요</string>
-    <string name="live_msg_key_rejected">%1$s에서 스트림 키를 거부했어요</string>
+    <string name="live_msg_retrying">아직 연결되지 않았어요. %1$d초 후 다시 시도해요...</string>
+    <string name="live_msg_connection_failed">연결이 끊긴 뒤 복구되지 않았어요. 인터넷 연결을 확인한 다음 라이브를 다시 시작하세요.</string>
+    <string name="live_msg_unreachable">서버에 연결할 수 없어요. 서버 주소와 인터넷 연결을 확인하세요.</string>
+    <string name="live_msg_streaming">소리와 영상을 스트리밍 중</string>
+    <string name="live_msg_ending">종료하는 중입니다. 잠시만 기다려 주세요.</string>
+    <string name="live_msg_waiting_pcm">연결됐어요. 믹서 소리를 기다리는 중이에요.</string>
+    <string name="live_msg_waiting_camera">연결됐어요. 카메라를 기다리는 중이에요.</string>
+    <string name="live_msg_key_rejected">%1$s에서 스트림을 거부했어요. 스트림 키를 확인하세요.</string>
     <string name="live_msg_camera_failed">카메라 오류: %1$s</string>
     <string name="live_msg_camera_disconnected">카메라 연결이 끊겼어요</string>
-    <string name="live_msg_no_pcm">믹서 PCM이 라이브 스트림 인코더에 도달하지 않았어요</string>
-    <string name="live_msg_no_aac">AAC 인코더가 스트림 패킷을 생성하지 않았어요</string>
-    <string name="live_msg_camera_closed">카메라가 열리지 않았어요</string>
-    <string name="live_msg_no_h264">H.264 인코더가 스트림 패킷을 생성하지 않았어요</string>
-    <string name="live_msg_validation_timeout">라이브 스트림 미디어 확인 시간이 초과되었어요</string>
-    <string name="live_msg_pcm_stalled">라이브 스트림 중 믹서 PCM이 멈췄어요</string>
-    <string name="live_msg_aac_stalled">라이브 스트림 중 송출 AAC 오디오가 멈췄어요</string>
-    <string name="live_msg_h264_stalled">라이브 스트림 중 송출 H.264 동영상이 멈췄어요</string>
-    <string name="live_msg_artwork_unreadable">선택한 아트워크를 열 수 없어요</string>
+    <string name="live_msg_no_pcm">믹서 소리가 방송에 전달되지 않아요. 믹서와 케이블을 확인한 다음 라이브를 다시 시작하세요.</string>
+    <string name="live_msg_no_aac">휴대전화에서 소리를 보내지 못했어요. 라이브를 다시 시작하세요.</string>
+    <string name="live_msg_no_h264">휴대전화에서 화면을 보내지 못했어요. 화질을 낮춘 다음 라이브를 다시 시작하세요.</string>
+    <string name="live_msg_validation_timeout">방송이 시작되지 않았어요. 라이브를 다시 시작하세요.</string>
     <string name="live_msg_artwork_render">휴대폰에서 라이브 스트림 아트워크를 렌더링할 수 없어요</string>
-    <string name="live_msg_audio_unavailable">DJM 오디오 스트림을 사용할 수 없어요</string>
-    <string name="live_msg_pcm_stopped">믹서 PCM이 더 이상 라이브 스트림 인코더에 도달하지 않아요</string>
     <string name="live_msg_pcm_failed">믹서 PCM 전달 실패: %1$s</string>
     <string name="live_msg_segment_create">동영상 세그먼트 %1$d을(를) 만들 수 없어요</string>
     <string name="live_msg_segment_muxer">세그먼트 %1$d의 MP4 멀티플렉서를 열 수 없어요</string>
     <string name="live_msg_segment_start">MP4 세그먼트 %1$d을(를) 시작할 수 없어요</string>
     <string name="live_msg_segment_write">MP4 세그먼트 %1$d에 쓸 수 없어요</string>
-    <string name="live_msg_arming">USB 믹서 준비 중</string>
+    <string name="live_msg_arming">믹서 준비 중</string>
     <string name="live_msg_connect_mixer">라이브를 시작하기 전에 USB 믹서를 연결하세요</string>
     <string name="live_msg_mixer_not_ready">USB 믹서가 준비되지 않았어요. 다시 연결하고 다시 시도하세요.</string>
-    <string name="live_msg_starting">%1$s 인코더 시작 중</string>
     <string name="live_msg_wait_signal">라이브를 시작하기 전에 믹서를 연결하고 신호를 기다리세요</string>
     <string name="live_msg_camera_permission">카메라 스트리밍에는 카메라 권한이 필요해요</string>
     <string name="live_msg_camera_blocked">Android가 카메라 스트리밍을 차단했어요. 앱을 열어 둔 채로 다시 시도하세요.</string>
-    <string name="live_msg_mixer_stopped">믹서 오디오 중지됨: %1$s</string>
+    <string name="live_msg_mixer_stopped">방송이 종료됐어요: %1$s</string>
 
     <!-- YouTube broadcast status, shown translated like the livestream messages above -->
     <string name="youtube_kept_ready">방송은 준비된 상태로 유지돼요. 입력/카메라 문제를 해결하고 다시 시도하세요.</string>
     <!-- %1$s: why the stream dropped -->
-    <string name="youtube_dropped">스트림이 끊겼어요: %1$s. 방송은 열려 있으므로 시청자는 같은 링크를 계속 사용할 수 있어요. 재개해서 계속하거나 방송을 종료하세요.</string>
+    <string name="youtube_dropped">스트림이 끊겼어요. 방송은 열려 있으므로 시청자는 같은 링크를 계속 사용할 수 있어요. 재개해서 계속하거나 방송을 종료하세요.</string>
     <string name="youtube_creating">YouTube 방송 만드는 중</string>
     <string name="youtube_planned">방송이 예약되었어요. 스트리밍을 시작하면 라이브가 시작돼요.</string>
     <string name="youtube_ready">YouTube 방송 준비됨</string>
     <string name="youtube_setup_failed">YouTube 설정에 실패했어요</string>
-    <string name="youtube_connecting">YouTube에 RTMP 피드 연결 중</string>
+    <string name="youtube_not_enabled">이 YouTube 채널에서 실시간 스트리밍이 켜져 있지 않아요. YouTube를 열어 켜세요.</string>
+    <string name="youtube_unreachable">YouTube에 연결할 수 없어요. 인터넷 연결을 확인하세요.</string>
     <string name="youtube_rtmp_timeout">YouTube RTMP 연결 시간이 초과되었어요</string>
-    <string name="youtube_starting">YouTube에서 RTMP를 감지했어요. 방송 시작 중...</string>
+    <string name="youtube_starting">YouTube에서 스트림을 받고 있어요. 방송 시작 중...</string>
     <string name="youtube_live">방송이 시작되었어요. 지금 공유할 수 있어요</string>
     <string name="youtube_start_failed">YouTube에서 방송을 시작할 수 없어요</string>
     <string name="youtube_finishing">YouTube 방송 종료 중...</string>
@@ -665,7 +645,7 @@
     <string name="youtube_feed_rejected_details">YouTube가 수신한 RTMP 피드를 거부했어요: %1$s</string>
 
     <!-- Camera console -->
-    <string name="camera_exit">나가기</string>
+    <string name="camera_exit">앱으로 돌아가기</string>
     <string name="camera_rec_phone">REC · 휴대폰</string>
     <string name="camera_live_on">라이브 · %1$s</string>
     <string name="camera_watching">시청 중</string>
@@ -673,13 +653,9 @@
     <string name="camera_hide_controls">컨트롤 숨기기</string>
     <string name="camera_show_controls">컨트롤 표시</string>
     <string name="camera_overheating">과열: 휴대폰이 식을 때까지 15 fps와 낮은 비트레이트 사용</string>
-    <string name="camera_reconnecting">재연결 중 — 네트워크를 확인하세요</string>
-    <string name="camera_waiting_audio">송출 오디오 대기 중</string>
-    <string name="camera_audio_sent">AAC 오디오 전송 중 · 피크 %1$d dBFS</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">녹음 일시정지 · %1$s</string>
-    <string name="camera_video_only">동영상만 · 오디오 녹음 꺼짐</string>
-    <string name="camera_streaming_only">스트리밍만 · 로컬 녹음 꺼짐</string>
+    <string name="camera_not_recording">세트를 녹음하고 있지 않아요</string>
     <!-- %1$s: gain with its sign, such as +3 -->
     <string name="camera_gain">게인 %1$s dB</string>
     <string name="camera_saving_video">동영상 저장 중</string>
@@ -715,15 +691,16 @@
     <string name="editor_title">세트 편집</string>
     <string name="editor_reading">세트 읽는 중</string>
     <string name="editor_reading_hint">라우드니스를 측정하고 파형을 그리는 중이에요. 긴 세트는 1분 정도 걸려요.</string>
+    <string name="editor_zoom_in">확대</string>
+    <string name="editor_zoom_out">축소</string>
     <string name="editor_trim">트림</string>
     <string name="editor_set_start">여기를 시작으로</string>
     <string name="editor_set_end">여기를 끝으로</string>
     <string name="editor_trim_hint">타임라인 위의 초록색 깃발을 끌거나, 원하는 곳까지 재생한 뒤 그곳을 시작이나 끝으로 정하세요.</string>
     <string name="editor_discard_title">이 편집을 버릴까요?</string>
-    <string name="editor_discard_text">트림, 페이드, 라우드니스, 형식 설정이 사라져요. 마이크 구간은 이미 저장됐어요.</string>
+    <string name="editor_discard_text">트림과 페이드 설정이 사라져요. 마이크 구간은 이미 저장됐어요.</string>
     <string name="editor_discard">버리기</string>
     <string name="editor_keep_editing">계속 편집</string>
-    <string name="editor_trim_range">남길 부분의 시작과 끝</string>
     <string name="editor_start">시작</string>
     <string name="editor_length">길이</string>
     <string name="editor_end">끝</string>
@@ -740,7 +717,6 @@
     <string name="editor_selection">선택 구간: %1$.1f LUFS · 피크 %2$.1f dBFS</string>
     <string name="editor_silent">선택 구간이 무음이에요</string>
     <string name="editor_level_change">레벨 변경: %1$+.1f dB</string>
-    <string name="editor_save_as">저장 형식</string>
     <string name="editor_sample_rate">샘플레이트</string>
     <!-- %1$s: sample rate, such as 96 kHz -->
     <string name="editor_original_rate">원본(%1$s)</string>
@@ -752,6 +728,7 @@
         <item quantity="other">트랙 %1$d개도 트림</item>
     </plurals>
     <string name="editor_tracks_hint">트랙에도 같은 트림과 페이드가 적용돼요. 무손실 상태로 레벨, 샘플레이트, 비트 심도를 그대로 유지하며 편집본 옆의 트랙 폴더에 저장돼요.</string>
+    <string name="editor_export_title">내보내기</string>
     <string name="editor_exporting">내보내는 중 %1$d%%</string>
     <string name="editor_cancel_export">내보내기 취소</string>
     <string name="editor_saved">%1$s 저장됨</string>
@@ -838,11 +815,6 @@
     <string name="phone_mic_status_silenced">일시정지됨: 통화 또는 다른 앱이 마이크를 사용 중</string>
     <string name="phone_mic_status_failed">녹음 안 됨: %1$s</string>
     <string name="phone_mic_level_description">휴대폰 마이크 레벨 %1$s</string>
-    <string name="phone_mic_mark">관객 반응 마크</string>
-    <plurals name="phone_mic_mark_count">
-        <item quantity="other">관객 반응 마크 · %1$d개 마크됨</item>
-    </plurals>
-    <string name="phone_mic_mark_failed">관객 반응 마크를 저장할 수 없어요. 오디오는 계속 녹음 중이에요.</string>
     <string name="phone_mic_saved">휴대폰 마이크를 %1$s에 별도 트랙으로 저장했어요.</string>
     <string name="phone_mic_notice_without">휴대폰 마이크 없이 녹음했어요: %1$s.</string>
     <string name="phone_mic_notice_stopped">세트 도중 휴대폰 마이크가 멈췄어요: %1$s.</string>
@@ -860,15 +832,8 @@
     <plurals name="mic_editor_section_count">
         <item quantity="other">구간 %1$d개</item>
     </plurals>
-    <string name="mic_editor_show_list">마이크 구간 모두 보기</string>
     <string name="mic_editor_overview">마이크 구간이 표시된 세트 전체예요. 탭하면 그 지점으로 이동해요.</string>
-    <string name="mic_editor_zoom_set">세트</string>
-    <string name="mic_editor_zoom_set_description">확대/축소: 세트 전체</string>
-    <string name="mic_editor_zoom_10m_description">확대/축소: 10분</string>
-    <string name="mic_editor_zoom_1m_description">확대/축소: 1분</string>
-    <string name="mic_editor_zoom_10s_description">확대/축소: 10초</string>
-    <string name="mic_editor_not_aligned">정렬 안 됨</string>
-    <string name="mic_editor_align_description">세트와 마이크 정렬, %1$s. 조정</string>
+    <string name="mic_editor_show_timeline">타임라인 표시</string>
     <string name="mic_editor_align_hint">마이크는 세트에 자동으로 정렬돼요. 마이크 구간이 겹쳐 들리면 조금씩 옮겨 맞추세요.</string>
     <string name="mic_editor_align_failed">마이크를 자동으로 정렬할 수 없었어요. 마이크 구간이 더 이상 겹쳐 들리지 않을 때까지 조금씩 옮겨 맞추세요.</string>
     <string name="mic_editor_mic_earlier">마이크 1 ms 앞으로</string>
@@ -884,45 +849,26 @@
     <string name="mic_editor_forward_10_description">10초 앞으로</string>
     <string name="mic_editor_play">재생 위치부터 믹스 재생</string>
     <string name="mic_editor_pause">일시정지</string>
-    <string name="mic_editor_start_section">여기서 마이크 구간 시작</string>
-    <string name="mic_editor_end_section">마이크 구간 종료 · %1$s</string>
     <string name="mic_editor_section_title">구간 %1$d/%2$d</string>
-    <string name="mic_editor_marked_live">현장 마크</string>
     <string name="mic_editor_delete">이 구간 삭제</string>
     <string name="mic_editor_volume">볼륨</string>
     <string name="mic_editor_volume_description">이 구간의 마이크 볼륨</string>
-    <string name="mic_editor_start">시작</string>
-    <string name="mic_editor_end">끝</string>
-    <string name="mic_editor_start_earlier">시작점 %1$s 앞으로</string>
-    <string name="mic_editor_start_later">시작점 %1$s 뒤로</string>
-    <string name="mic_editor_end_earlier">끝점 %1$s 앞으로</string>
-    <string name="mic_editor_end_later">끝점 %1$s 뒤로</string>
     <string name="mic_editor_split">재생 위치에서 분할</string>
-    <string name="mic_editor_fade">페이드 %1$s</string>
-    <string name="mic_editor_fade_description">페이드 길이 %1$s, 탭해 변경</string>
-    <string name="mic_editor_play_section">구간 재생</string>
-    <string name="mic_editor_empty_title">여기에는 구간이 없어요</string>
-    <string name="mic_editor_empty_hint">마이크는 구간 밖에서는 들리지 않아요. 재생하거나 스와이프해 원하는 지점으로 간 다음 ‘여기서 마이크 구간 시작’을 탭하세요. 또는 목록을 열어 구간으로 이동하세요.</string>
-    <string name="mic_editor_adding">마이크 구간 추가 중</string>
-    <string name="mic_editor_adding_hint">%1$s에서 시작했어요. 계속 재생하거나 그 순간이 끝나는 지점까지 스와이프한 다음 ‘마이크 구간 종료’를 탭하세요.</string>
+    <string name="mic_editor_tab">마이크</string>
+    <string name="mic_editor_add">여기에 마이크 추가</string>
+    <string name="mic_editor_add_whole">세트 전체에 추가</string>
+    <string name="mic_editor_add_hint">마이크는 추가하기 전까지 소리가 나지 않아요. 재생하거나 밀어서 원하는 순간으로 이동한 뒤 여기에 마이크 추가를 누르세요. 녹음된 소리를 모두 들으려면 트랙에서 솔로로 켜세요.</string>
+    <string name="mic_editor_pick_hint">타임라인의 노란색 구간을 누르거나 화살표로 이동하세요.</string>
+    <string name="mic_editor_timing">마이크 타이밍</string>
     <string name="mic_editor_deleted">구간을 삭제했어요</string>
     <string name="mic_editor_split_done">구간을 둘로 나눴어요</string>
-    <string name="mic_editor_joined">겹치는 구간과 합쳤어요</string>
     <string name="mic_editor_undo">실행 취소</string>
-    <string name="mic_editor_list_title">마이크 구간</string>
-    <plurals name="mic_editor_list_summary">
-        <item quantity="other">구간 %1$d개 · 세트에 들어간 마이크 %2$s</item>
-    </plurals>
-    <string name="mic_editor_close_list">목록 닫기</string>
-    <string name="mic_editor_during_track">트랙 %1$d 중</string>
-    <string name="mic_editor_marked_live_meta">현장 마크</string>
     <!-- Set editor: tracks -->
     <string name="session_track_set">세트</string>
     <string name="session_tracks_title">트랙</string>
     <string name="session_mute_description">%1$s 음소거</string>
     <string name="session_solo_description">%1$s 솔로</string>
-    <string name="session_level_description">%1$s의 모니터 레벨이에요. 내보내기에는 영향을 주지 않아요.</string>
     <string name="session_track_unreadable">이 트랙을 읽을 수 없어서 표시하거나 재생하지 않아요.</string>
-    <string name="session_tracks_hint">음소거, 솔로, 모니터 레벨은 여기서 듣는 소리만 바꾸고 내보내기에는 영향을 주지 않아요.</string>
-    <string name="session_tracks_muted_hint">믹서 채널 트랙은 이미 세트에 들어 있어서 처음에는 음소거돼 있어요. 따로 들으려면 솔로로 켜세요. 음소거, 솔로, 모니터 레벨은 여기서 듣는 소리만 바꾸고 내보내기에는 영향을 주지 않아요.</string>
+    <string name="session_tracks_hint">음소거와 솔로는 여기서 듣는 소리만 바꾸고 내보내기에는 영향을 주지 않아요.</string>
+    <string name="session_tracks_muted_hint">믹서 채널 트랙은 이미 세트에 들어 있어서 처음에는 음소거돼 있어요. 따로 들으려면 솔로로 켜세요. 음소거와 솔로는 여기서 듣는 소리만 바꾸고 내보내기에는 영향을 주지 않아요.</string>
 </resources>

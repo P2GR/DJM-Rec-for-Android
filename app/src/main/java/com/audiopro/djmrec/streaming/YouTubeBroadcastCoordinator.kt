@@ -24,7 +24,7 @@ class YouTubeBroadcastCoordinator {
                     stopLifecycleJobs()
                     _youtubeBroadcastState.value = _youtubeBroadcastState.value.copy(
                         status = YouTubeBroadcastStatus.INTERRUPTED,
-                        message = "Stream dropped: ${state.message}. The broadcast stays open, so viewers keep " +
+                        message = "Stream dropped. The broadcast stays open, so viewers keep " +
                             "the same link. Resume to continue, or end the broadcast.",
                         viewerCount = null
                     )
@@ -46,7 +46,8 @@ class YouTubeBroadcastCoordinator {
     private var youtubeTransitionRequested = false
 
     private companion object {
-        const val STATS_POLL_INTERVAL_MS = 15_000L
+        /** Every check counts towards the daily YouTube limit that all users of the app share. */
+        const val STATS_POLL_INTERVAL_MS = 60_000L
     }
 
     private fun stopLifecycleJobs() {
@@ -108,12 +109,13 @@ class YouTubeBroadcastCoordinator {
         youtubeLifecycleJob = scope.launch {
             _youtubeBroadcastState.value = YouTubeBroadcastState(
                 YouTubeBroadcastStatus.WAITING_FOR_INGEST,
-                "Connecting RTMP feed to YouTube",
+                "Connecting to YouTube",
                 session.watchUrl,
                 session.studioUrl
             )
             try {
-                val rtmpState = withTimeoutOrNull(30_000L) {
+                // Longer than the stream's own three connection attempts.
+                val rtmpState = withTimeoutOrNull(60_000L) {
                     liveStreamState.first { state ->
                         state.platform == LivePlatform.YOUTUBE &&
                             (state.status == LiveStreamStatus.LIVE ||
@@ -125,7 +127,7 @@ class YouTubeBroadcastCoordinator {
                 }
                 _youtubeBroadcastState.value = _youtubeBroadcastState.value.copy(
                     status = YouTubeBroadcastStatus.STARTING,
-                    message = "YouTube detected RTMP. Starting broadcast..."
+                    message = "YouTube receives your stream. Starting the broadcast..."
                 )
                 youtubeTransitionRequested = true
                 StreamingSetupRepository.startYouTubeBroadcast(session)

@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -66,6 +67,7 @@ private val BarSlot = 4.dp
 /** About the recorder's column width, so a kick shows as a spike rather than a block. */
 private val BandSlot = 0.75.dp
 private val HandleReach = 24.dp
+private val HandleWidth = 8.dp
 private val FlagWidth = 12.dp
 /** How far into the first lane a trim flag still takes the touch, so its target is 48 dp tall. */
 private val FlagReach = 26.dp
@@ -97,7 +99,8 @@ private class View(model: SessionModel, width: Float) {
     val duration = model.durationMillis.toDouble()
     val whole = model.wholeSet
     val window = if (whole) duration else model.windowMillis.toDouble()
-    val start = if (whole) 0.0 else model.playhead.longValue - window / 2
+    // Just under the whole set the view is still sliding to the playhead, so a zoom never makes it jump.
+    val start = if (whole) 0.0 else (model.playhead.longValue - window / 2) * min(1.0, (duration - window) / (duration / 2))
     private val scale = width / window
 
     fun x(millis: Double): Float = ((millis - start) * scale).toFloat()
@@ -106,8 +109,9 @@ private class View(model: SessionModel, width: Float) {
 
 /**
  * One lane per track around the playhead, each in its own colour and dimmed while it is not
- * heard; the trimmed-off ends are shaded. Swipe to scrub, tap to jump (or to select a mic
- * section), pinch to zoom, drag the selected section's edges or the trim flags in the ruler.
+ * heard; the trimmed-off ends are shaded. Swipe to scrub, tap to jump there and select the mic
+ * section under the tap (or none), pinch to zoom, drag the selected section's edges or the trim
+ * flags in the ruler.
  * Everything that moves is read in the draw phase, so playback redraws the canvas without
  * recomposing the screen.
  */
@@ -118,9 +122,12 @@ internal fun SessionTimeline(
     trimStart: Long,
     trimEnd: Long,
     onTrim: (start: Boolean, millis: Long) -> Unit,
+    onSelect: (section: Int?) -> Unit,
     onSeek: (Long) -> Unit,
     onScrub: (started: Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Placed exactly over the set's lane. */
+    setLane: Modifier = Modifier
 ) {
     val resources = LocalResources.current
     val measurer = rememberTextMeasurer(cacheSize = 32)
@@ -131,6 +138,7 @@ internal fun SessionTimeline(
         markers.indices.map { resources.getString(R.string.mic_editor_track, it + 1) to "${it + 1}" }
     }
     val description = stringResource(R.string.mic_editor_timeline)
+    val select by rememberUpdatedState(onSelect)
     val seek by rememberUpdatedState(onSeek)
     val scrub by rememberUpdatedState(onScrub)
     val trim by rememberUpdatedState(onTrim)
@@ -209,9 +217,8 @@ internal fun SessionTimeline(
                         when (mode) {
                             Gesture.NONE -> {
                                 val at = view.time(down.position.x).toLong()
-                                val hit = if (rows.mic != null && down.position.y >= rows.tops[rows.mic].toPx()) model.edit.indexAt(at) else null
-                                if (hit != null) model.edit = model.edit.select(hit)
-                                else seek(at.coerceIn(0L, model.durationMillis))
+                                select(if (rows.mic != null && down.position.y >= rows.tops[rows.mic].toPx()) model.edit.indexAt(at) else null)
+                                seek(at.coerceIn(0L, model.durationMillis))
                             }
                             Gesture.SCRUB -> scrub(false)
                             else -> Unit
@@ -224,10 +231,14 @@ internal fun SessionTimeline(
             drawRuler(view, measurer, rulerStyle, trimStart, trimEnd)
             drawMarkers(view, rows, markers, trackLabels, measurer, tagStyle)
             drawBars(model, rows, view, lanePaths)
-            drawSections(model, rows, view, measurer, gainStyle) { resources.getString(R.string.mic_editor_db, dbText(it)) }
+            // Half a handle past the lanes, so one at the very start or end still shows whole.
+            clipRect(-HandleWidth.toPx() / 2f, 0f, size.width + HandleWidth.toPx() / 2f) {
+                drawSections(model, rows, view, measurer, gainStyle) { resources.getString(R.string.mic_editor_db, dbText(it)) }
+            }
             drawTrim(view, rows, trimStart, trimEnd)
             drawPlayhead(model, view)
         }
+        Box(Modifier.offset(y = rows.tops.first()).fillMaxWidth().height(rows.heights.first()).then(setLane))
         model.lanes.forEachIndexed { index, lane ->
             LaneTag(lane.tag, if (model.heard(lane)) lane.color else TextSecondary, Modifier.offset(6.dp, rows.tops[index] + 3.dp))
         }
@@ -240,9 +251,12 @@ private enum class Gesture { NONE, SCRUB, EDGE, TRIM, PINCH }
 private fun Density.handleAt(model: SessionModel, rows: Rows, view: View, position: Offset): Boolean? {
     val section = model.edit.current ?: return null
     if (rows.mic == null || position.y < rows.tops[rows.mic].toPx()) return null
-    val toStart = abs(position.x - view.x(section.startMillis.toDouble()))
-    val toEnd = abs(position.x - view.x(section.endMillis.toDouble()))
+    val start = view.x(section.startMillis.toDouble())
+    val end = view.x(section.endMillis.toDouble())
     val reach = HandleReach.toPx()
+    if (end - start < reach) return null // too narrow to show handles
+    val toStart = abs(position.x - start)
+    val toEnd = abs(position.x - end)
     return when {
         toStart > reach && toEnd > reach -> null
         else -> toStart <= toEnd
@@ -364,8 +378,8 @@ private class LanePaths {
 /**
  * Columns on absolute time buckets, so they slide instead of shimmering; a lane that is not
  * heard is dimmed. The set and the tracks show the recorder's 3-band waveform. The mic is grey
- * outside sections and amber inside, scaled by the section's gain and fades: what the export
- * will hold.
+ * outside sections, at the level a new section would get so its loud moments stand out, and amber
+ * inside, scaled by the section's gain and fades.
  */
 private fun DrawScope.drawBars(model: SessionModel, rows: Rows, view: View, lanePaths: List<LanePaths>) {
     val slot = BarSlot.toPx()
@@ -397,16 +411,19 @@ private fun DrawScope.drawBars(model: SessionModel, rows: Rows, view: View, lane
             return@forEachIndexed
         }
         val hops = lane.hopPeaks ?: return@forEachIndexed
-        for (k in first..first + count + 1) {
-            val from = k * bucket
-            val to = from + bucket
-            if (to <= 0.0 || from >= view.duration) continue
-            val x = view.x(from)
-            val gain = envelope.gainAt(((from + to) / 2).toLong())
-            val mic = peakIn(hops, from + offset, to + offset) * if (gain > 0.0) gain.toFloat() else 1f
-            val bar = (mic * height * 0.9f).coerceIn(2f, height * 0.95f)
-            drawRoundRect(if (gain > 0.0) lane.color.copy(alpha = alpha) else dim, Offset(x, top + (height - bar) / 2f),
-                Size(barWidth, bar), radius)
+        clipRect(0f, top, size.width, top + height) {
+            for (k in first..first + count + 1) {
+                val from = k * bucket
+                val to = from + bucket
+                if (to <= 0.0 || from >= view.duration) continue
+                val x = view.x(from)
+                val gain = envelope.gainAt(((from + to) / 2).toLong())
+                val mic = peakIn(hops, from + offset, to + offset) * (if (gain > 0.0) gain else model.sectionGain).toFloat()
+                // A -6 dBFS peak, where new sections put the loud moments, fills the lane.
+                val bar = (mic * height * 1.8f).coerceIn(2f, height * 0.95f)
+                drawRoundRect(if (gain > 0.0) lane.color.copy(alpha = alpha) else dim, Offset(x, top + (height - bar) / 2f),
+                    Size(barWidth, bar), radius)
+            }
         }
     }
 }
@@ -428,7 +445,7 @@ private fun DrawScope.drawSections(model: SessionModel, rows: Rows, view: View, 
         drawRoundRect(if (selected) TextPrimary else AccentAmber.copy(alpha = 0.8f), Offset(left, top), Size(width, height), radius,
             style = Stroke((if (selected) 2.dp else 1.5.dp).toPx()))
         if (selected && width >= HandleReach.toPx()) {
-            val handle = Size(8.dp.toPx(), 48.dp.toPx())
+            val handle = Size(HandleWidth.toPx(), 48.dp.toPx())
             val y = top + (height - handle.height) / 2f
             drawRoundRect(TextPrimary, Offset(left - handle.width / 2f, y), handle, CornerRadius(handle.width / 2f))
             drawRoundRect(TextPrimary, Offset(left + width - handle.width / 2f, y), handle, CornerRadius(handle.width / 2f))
@@ -443,15 +460,6 @@ private fun DrawScope.drawSections(model: SessionModel, rows: Rows, view: View, 
             drawText(layout, topLeft = origin + Offset(pad, 0f))
         }
     }
-    model.openStart?.let { open ->
-        val playhead = model.playhead.longValue
-        val left = view.x(min(open, playhead).toDouble()).coerceAtLeast(0f)
-        val right = view.x(max(open, playhead).toDouble()).coerceAtMost(size.width)
-        val width = max(3.dp.toPx(), right - left)
-        drawRoundRect(AccentAmber.copy(alpha = 0.12f), Offset(left, top), Size(width, height), radius)
-        drawRoundRect(AccentAmber, Offset(left, top), Size(width, height), radius, style = Stroke(2.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))))
-    }
 }
 
 private fun DrawScope.drawPlayhead(model: SessionModel, view: View) {
@@ -465,17 +473,18 @@ private fun DrawScope.drawPlayhead(model: SessionModel, view: View) {
 }
 
 /**
- * The whole set: its waveform, amber ticks for the mic sections, the timeline's window and the
- * playhead. Tap or drag to jump anywhere.
+ * The whole set: its waveform with the trimmed-off ends shaded, amber ticks for the mic sections, the
+ * timeline's window and the playhead. Tap or drag to jump anywhere.
  */
 @Composable
-internal fun SessionMinimap(model: SessionModel, onSeek: (Long) -> Unit, onScrub: (started: Boolean) -> Unit) {
+internal fun SessionMinimap(model: SessionModel, trimStart: Long, trimEnd: Long, onSeek: (Long) -> Unit, onScrub: (started: Boolean) -> Unit,
+                            modifier: Modifier = Modifier, drawing: Modifier = Modifier) {
     val description = stringResource(R.string.mic_editor_overview)
     val seek by rememberUpdatedState(onSeek)
     val scrub by rememberUpdatedState(onScrub)
     fun timeAt(x: Float, width: Int) = (x / width * model.durationMillis).toLong().coerceIn(0L, model.durationMillis)
     Box(
-        Modifier.fillMaxWidth().height(48.dp)
+        modifier.fillMaxWidth().height(48.dp)
             .semantics { contentDescription = description }
             .pointerInput(model) { detectTapGestures { seek(timeAt(it.x, size.width)) } }
             .pointerInput(model) {
@@ -489,24 +498,28 @@ internal fun SessionMinimap(model: SessionModel, onSeek: (Long) -> Unit, onScrub
                 }
             }
             .padding(vertical = 6.dp)
+            .then(drawing)
             .drawWithCache {
-                val waveHeight = size.height - 10.dp.toPx()
                 val columns = max(1, (size.width / BandSlot.toPx()).toInt())
                 val length = model.durationMillis.toDouble() / columns
                 val paths = ThreeBandPaths()
                 paths.addHops(model.analysis.hopBands, length, 0, columns - 1L, { (it / length * size.width / columns).toFloat() },
-                    waveHeight / 2f + 1.dp.toPx(), waveHeight * 0.4f)
-                onDrawBehind { drawMinimap(model, paths) }
+                    size.height / 2f, size.height * 0.45f)
+                onDrawBehind { drawMinimap(model, paths, trimStart, trimEnd) }
             }
     )
 }
 
-private fun DrawScope.drawMinimap(model: SessionModel, paths: ThreeBandPaths) {
+private fun DrawScope.drawMinimap(model: SessionModel, paths: ThreeBandPaths, trimStart: Long, trimEnd: Long) {
     val width = size.width
     val duration = model.durationMillis.toFloat().coerceAtLeast(1f)
     fun x(millis: Long) = millis / duration * width
     drawRoundRect(BackgroundDark, cornerRadius = CornerRadius(8.dp.toPx()))
-    paths.draw(this, 0.6f)
+    // Dimmed under the window's frame only.
+    paths.draw(this, if (model.wholeSet) 1f else 0.6f)
+    val shade = BackgroundDark.copy(alpha = 0.7f)
+    drawRect(shade, size = Size(x(trimStart), size.height))
+    drawRect(shade, Offset(x(trimEnd), 0f), Size(width - x(trimEnd), size.height))
     val tickTop = size.height - 8.dp.toPx()
     model.edit.sections.forEach { section ->
         drawRect(AccentAmber, Offset(x(section.startMillis), tickTop),

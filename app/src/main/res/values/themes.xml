@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DjmRec" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- BackgroundDark and SurfaceDark of the Compose theme, so the window is dark before the first frame is drawn.
+         Named, because Android 12's splash screen skips a colour written in the style itself. -->
+    <color name="window_background">#101416</color>
+    <color name="window_bars">#1B2125</color>
+    <style name="Theme.DjmRec" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@color/window_bars</item>
+        <item name="android:navigationBarColor">@color/window_bars</item>
+    </style>
 </resources>

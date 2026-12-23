@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.RecordingState
+import com.audiopro.djmrec.ui.components.SlidingSheet
 import com.audiopro.djmrec.usb.UsbAudioDeviceInfo
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,7 +33,7 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
     val locked = saving || live.isActive || state is RecordingState.Recording ||
         state is RecordingState.Paused || state is RecordingState.Preparing
     LaunchedEffect(Unit) { viewModel.rescanUsbDevices() }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    SlidingSheet(onDismiss) { close ->
         LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -52,7 +53,7 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
                 Surface(shape = RoundedCornerShape(16.dp), tonalElevation = if (selected) 4.dp else 1.dp) {
                     Row(Modifier.fillMaxWidth().clickable(enabled = !locked && input.captureCandidate && !selected) {
                         viewModel.selectInput(input.deviceName)
-                        onDismiss()
+                        close()
                     }.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(if (selected) Icons.Default.CheckCircle else Icons.Default.Usb, null)
@@ -73,7 +74,7 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
                 Text(stringResource(input.allInOneProfile?.setupHint ?: R.string.input_generic_hint),
                     style = MaterialTheme.typography.bodySmall)
             } }
-            item { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) } }
+            item { Button(onClick = close, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) } }
         }
     }
 }

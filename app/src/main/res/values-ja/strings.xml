@@ -97,9 +97,6 @@
     <string name="onboarding_camera_title">ライブ映像用のカメラ</string>
     <string name="onboarding_camera_detail">任意です。ライブ配信中にカメラ映像を配信する場合にのみ使用します。スキップしても録音には影響しません。</string>
     <string name="onboarding_camera_action">カメラを許可</string>
-    <string name="onboarding_dnd_title">サイレントモードへのアクセス</string>
-    <string name="onboarding_dnd_detail">録音中にDJM RECがスマートフォンをサイレントモードにするので、通知音がセットに混ざりません。Androidでは、「サイレントモードへのアクセス」という特別なアクセス権限でのみこれを許可できます。</string>
-    <string name="onboarding_dnd_action">サイレントモードのアクセス設定を開く</string>
     <string name="onboarding_background_title">途切れないバックグラウンドキャプチャ</string>
     <string name="onboarding_background_detail">長いセットは画面オフのまま録音されます。録音中にAndroidがキャプチャをスリープさせないよう、バックグラウンドでの使用（バッテリー最適化の対象外）を許可してください。</string>
     <string name="onboarding_background_action">バックグラウンドでの使用を許可</string>
@@ -127,7 +124,6 @@
     <string name="onboarding_pending_title">まだ許可されていません</string>
     <string name="onboarding_pending_microphone">マイク</string>
     <string name="onboarding_pending_notifications">通知</string>
-    <string name="onboarding_pending_dnd">サイレントモードへのアクセス</string>
     <string name="onboarding_pending_background">バックグラウンドでの使用</string>
     <!-- %1$s: the items above joined with " · " -->
     <string name="onboarding_pending_detail">%1$s。すべての機能を使うには、後からAndroidの設定で許可してください。</string>
@@ -175,7 +171,6 @@
     <string name="recorder_status_no_signal">準備完了 / 信号なし</string>
     <string name="recorder_status_standby">スタンバイ</string>
     <string name="recorder_mode_multitrack">マルチトラック</string>
-    <string name="recorder_mode_3band">3バンド</string>
     <string name="recorder_mode_meters">メーター</string>
     <string name="recorder_finalizing">録音を仕上げています…</string>
     <string name="recorder_clipping">クリッピング：ミキサーの出力を下げてください</string>
@@ -290,7 +285,6 @@
     </plurals>
     <string name="library_actions_for">%1$s の操作</string>
     <string name="library_play">再生</string>
-    <string name="library_edit">編集：トリム、フェード、ラウドネス</string>
     <string name="library_share">共有</string>
     <string name="library_tracklist">トラックリストとチャプター</string>
     <string name="library_export_copy">コピーをエクスポート</string>
@@ -435,7 +429,7 @@
     <string name="action_share">共有</string>
 
     <!-- Livestream screen -->
-    <string name="live_platform_custom">カスタム</string>
+    <string name="live_platform_custom">カスタムサーバー</string>
     <string name="live_platform_local">スマートフォンのみ（動画を録画）</string>
     <string name="live_mode_artwork">カスタムアートワーク</string>
     <string name="live_mode_rear">背面カメラ</string>
@@ -451,6 +445,7 @@
     <string name="live_status_connecting">接続中</string>
     <string name="live_status_reconnecting">再接続中</string>
     <string name="live_status_live">ライブ</string>
+    <string name="live_status_ending">終了中</string>
     <string name="live_status_error">エラー</string>
     <string name="live_orientation_portrait">縦向き (9:16)</string>
     <string name="live_orientation_portrait_centred">縦向き、16:9の中央に配置</string>
@@ -464,11 +459,8 @@
     <string name="live_google_no_token">Googleからアクセストークンが返されませんでした</string>
     <string name="live_youtube_auth_unavailable">YouTubeの認証を利用できません</string>
     <string name="live_google_signin_failed">Googleのログイン画面を開けませんでした。もう一度お試しください。</string>
-    <string name="live_google_auth_failed">Googleの認証に失敗しました</string>
+    <string name="live_google_auth_failed">Googleへのログインに失敗しました（コード%1$d）。インターネット接続とGoogle Play開発者サービスを確認して、もう一度お試しください。</string>
     <string name="live_camera_denied">カメラの権限が拒否されました。「カスタムアートワーク」を選ぶか、カメラを許可してください。</string>
-    <string name="live_active_local">カメラ映像とミキサーの音声をMovies/DJMRecに保存しています。</string>
-    <string name="live_active_camera">カメラ映像とミキサーの音声を視聴者に配信しています。</string>
-    <string name="live_active_artwork">アートワークとミキサーの音声を配信しています。ローカルでの録音も続けられます。</string>
     <string name="live_overheating">スマートフォンが過熱しています：冷えるまでフレームレートと動画のビットレートを下げています。</string>
     <string name="live_stop_saving_video">動画の保存を停止</string>
     <string name="live_return_to_camera">カメラに戻る</string>
@@ -478,8 +470,6 @@
     <string name="live_broadcast_still_open">YouTubeの配信がまだ開いています</string>
     <string name="live_resume_broadcast">配信を再開</string>
     <string name="live_end_broadcast">配信を終了</string>
-    <string name="live_share_title">セットを共有</string>
-    <string name="live_intro">配信先と映像を選んで、ライブ配信を始めましょう。USBミキサーは自動で準備されます。</string>
     <string name="live_step_connect">接続</string>
     <string name="live_step_picture">映像</string>
     <string name="live_step_go_live">配信開始</string>
@@ -487,17 +477,19 @@
     <string name="live_step">%1$d %2$s</string>
     <string name="live_where">どこで配信しますか？</string>
     <string name="live_youtube_ready">YouTubeの配信先の準備完了</string>
+    <string name="live_youtube_hint">YouTubeでの配信は初めてですか？YouTubeを開いて、チャンネルのライブ配信を有効にしてください。最大24時間かかることがあります。</string>
     <string name="live_open_broadcast">配信を開く</string>
     <string name="live_broadcast_title">配信タイトル</string>
     <string name="live_required">必須</string>
     <string name="live_title_hint">YouTubeで視聴者に表示されます。</string>
     <string name="live_mixcloud_hint">Mixcloudを開いてログインし、ストリームキーをここにコピーしてください。Mixcloud Proが必要です。</string>
-    <string name="live_open_mixcloud">Mixcloudの設定を開く</string>
-    <string name="live_mixcloud_key">Mixcloudのストリームキー</string>
-    <string name="live_custom_hint">配信サービスからサーバーとストリームキーをコピーしてください。</string>
+    <string name="live_twitch_hint">Twitchを開いてログインし、ストリームキーをここにコピーしてください。</string>
+    <string name="live_open_platform">%1$sを開く</string>
+    <string name="live_custom_hint">Kick、Facebook、Instagramなどのサービス用です。各サービスのライブ設定からサーバーとストリームキーをコピーしてください。</string>
     <string name="live_server_label">RTMP、RTMPS、またはSRTサーバー</string>
     <string name="live_stream_key">ストリームキー</string>
-    <string name="live_also_stream">同時配信先（任意）</string>
+    <string name="live_key_kept">このスマートフォンに暗号化して保存されるため、入力は1回だけです。</string>
+    <string name="live_also_stream">別の配信先にも同時配信</string>
     <string name="live_extra_hint">各アドレスをキー付きで貼り付けてください（例：rtmp://live.twitch.tv/app/YOUR-KEY）。配信先ごとにストリーム全体をもう一度アップロードするので、先にアップロード速度を確認してください。</string>
     <string name="live_extra_destination">追加の配信先 %1$d</string>
     <string name="live_connecting_google">Googleに接続中…</string>
@@ -511,7 +503,6 @@
     <string name="live_stream_quality">配信の画質</string>
     <string name="live_resolution">解像度</string>
     <string name="live_bitrate">ビットレート：%1$d Mbps</string>
-    <string name="live_mixcloud_cap">Mixcloudには最大%1$d Mbpsの動画（バッファリングを避けるために推奨される3.5 Mbps未満）と320 kbpsの音声を送信します。</string>
     <string name="live_bandwidth_hint">高い解像度とビットレートには、高速で安定したアップロード回線が必要です。視聴者の映像がカクついたり配信が途切れたりする場合は、720pを選ぶかビットレートを下げてください。</string>
     <string name="live_private_overlay">メーター、タイマー、コントロールはあなたのスマートフォンにのみ表示されます。視聴者に見えるのはカメラ映像またはアートワークだけです。</string>
     <string name="live_ready_record">録画の準備はできましたか？</string>
@@ -523,12 +514,12 @@
     <string name="live_monitoring_auto">ライブ配信を始めると、ミキサーのモニタリングが自動で開始されます。</string>
     <string name="live_also_record">セットも録音する</string>
     <string name="live_also_record_stream">配信中にロスレスの音声（選択した形式）を保存します。配信は圧縮され、プラットフォームによってはDJセットがミュートされることもあるため、これが安全なバックアップになります。</string>
-    <string name="live_also_record_film">撮影中にロスレスの音声（選択した形式）を保存します。配信は圧縮され、プラットフォームによってはDJセットがミュートされることもあるため、これが安全なバックアップになります。</string>
+    <string name="live_also_record_film">撮影中にロスレスの音声（選択した形式）を保存します。</string>
     <string name="live_save_video">動画をスマートフォンに保存</string>
     <string name="live_save_video_detail">カメラ映像と320 kbpsのミキサー音声をMP4としてMovies/DJMRecに保存します。配信のビットレートを下げる必要がある場合でも、フル画質で保存されます。</string>
     <string name="live_video_per_hour">動画1時間あたり約%1$.1f GBです。</string>
     <string name="live_video_room">動画1時間あたり約%1$.1f GBです。このスマートフォンには%2$d時間%3$d分ぶんの空きがあります。</string>
-    <string name="live_check_meters">開始する前に音楽を流して、両方のメーターを確認してください。スマートフォンのマイクが使われることはありません。</string>
+    <string name="live_check_meters">開始前に音楽を再生して、両方のメーターを確認してください。スマートフォンのマイクの音が視聴者に聞こえることはありません。</string>
     <string name="live_experimental">ライブ配信はまだ試験的な機能です。接続後に配信サービス側のプレビューを確認してください。</string>
     <string name="live_stop_video">録画を停止</string>
     <string name="live_end_stream">配信を終了</string>
@@ -556,8 +547,6 @@
     <string name="live_mixer_waiting">ミキサー音声：PCMを待っています</string>
     <string name="live_mixer_level">ミキサー音声：%1$.1f dBFS</string>
     <string name="live_upload">アップロード %1$.2f Mbps</string>
-    <string name="live_camera_open">カメラ起動済み | %1$dフレーム取得</string>
-    <string name="live_camera_opening">カメラを起動中 | %1$dフレーム取得</string>
     <string name="live_dropped">ドロップ 音声 %1$d | 映像 %2$d</string>
 
     <!-- Livestream status and errors. The code builds these in English for diagnostics and the screen
@@ -576,12 +565,11 @@
     <string name="live_msg_url_invalid">有効なサーバーURLを入力してください</string>
     <string name="live_msg_srt_port">SRTにはポートが必要です（例：srt://example.com:9000）</string>
     <string name="live_msg_extra_reconnecting">%1$d秒後に再接続</string>
-    <string name="live_msg_extra_stopped">停止しました（%1$s）</string>
     <string name="live_msg_extra_key_refused">ストリームキーが拒否されました</string>
     <string name="live_msg_video_stopped">録画が停止しました：%1$s</string>
     <string name="live_msg_invalid_settings">配信設定が無効です</string>
     <string name="live_msg_choose_camera">動画を録画するには、背面または前面カメラを選んでください</string>
-    <string name="live_msg_preparing">AACとH.264のエンコーダーを準備中</string>
+    <string name="live_msg_preparing">準備中</string>
     <string name="live_msg_setup_failed">ライブ配信のセットアップに失敗しました（%1$s）。カメラへのアクセスを確認して再試行してください。</string>
     <string name="live_msg_choose_artwork">ライブ配信の前にカスタムアートワークを選んでください</string>
     <string name="live_msg_unsupported_rate">ミキサーが非対応のサンプリングレート %1$d Hz を報告しました。ミキサーを再接続して、クロックを再検出してください。</string>
@@ -589,66 +577,58 @@
     <!-- %1$s: AAC or H.264; %2$s: technical detail -->
     <string name="live_msg_encoder_failed">%1$s エンコーダーでエラーが発生しました：%2$s</string>
     <string name="live_msg_aac_failed">%1$d Hz ステレオでのAAC音声の準備に失敗しました。端末のエンコーダー対応状況を確認してください。</string>
-    <string name="live_msg_artwork_failed">アートワーク/H.264の準備に失敗しました。読み込める画像を選んでください。</string>
-    <string name="live_msg_camera_prep_failed">カメラ/H.264の準備に失敗しました。他のカメラアプリを閉じて、カメラの権限を確認してください。</string>
+    <string name="live_msg_artwork_failed">この画像は使用できません。別の画像を選んでください。</string>
+    <string name="live_msg_camera_prep_failed">カメラを起動できませんでした。他のカメラアプリを閉じるか、画質を下げてから、もう一度お試しください。</string>
     <string name="live_msg_preparation_failed">ライブ配信の準備に失敗しました</string>
     <string name="live_msg_video_start_failed">録画を開始できませんでした。ストレージとカメラへのアクセスを確認してください。</string>
     <string name="live_msg_recording_video">Movies/DJMRecに録画中</string>
-    <string name="live_msg_connecting">%1$s に安全に接続中</string>
+    <string name="live_msg_connecting">%1$s に接続中</string>
     <string name="live_msg_no_video_storage">動画を保存するための空き容量が不足しています</string>
-    <string name="live_msg_start_failed">カメラ、エンコーダー、またはRTMP接続を開始できませんでした</string>
     <string name="live_msg_video_not_started">録画を開始できませんでした</string>
     <string name="live_msg_storage_full">ストレージがほぼいっぱいです：音声の録音を完了できるよう、録画を停止しました。</string>
     <string name="live_msg_storage_left">ストレージ：動画の残り約%1$d分</string>
-    <string name="live_msg_validating">RTMP接続済み。エンコードされたメディアを検証中</string>
+    <string name="live_msg_validating">接続しました。音声と映像を開始しています。</string>
     <string name="live_msg_reconnecting">接続が中断されました。%1$d秒後に再接続します…</string>
-    <string name="live_msg_connection_failed">配信の接続に失敗しました：%1$s</string>
-    <string name="live_msg_streaming">エンコードされた音声と映像を配信中</string>
-    <string name="live_msg_waiting_pcm">RTMP接続済み。ミキサーのPCMを待っています</string>
-    <string name="live_msg_waiting_aac">ミキサーのPCMを受信。AACパケットを待っています</string>
-    <string name="live_msg_waiting_camera">AAC準備完了。カメラを待っています</string>
-    <string name="live_msg_waiting_h264">AAC準備完了。H.264パケットを待っています</string>
-    <string name="live_msg_disconnected">ライブ配信が切断されました</string>
-    <string name="live_msg_key_rejected">ストリームキーが %1$s に拒否されました</string>
+    <string name="live_msg_retrying">まだ接続できていません。%1$d秒後に再試行します…</string>
+    <string name="live_msg_connection_failed">接続が切れたまま戻りませんでした。インターネット接続を確認してから、もう一度配信を開始してください。</string>
+    <string name="live_msg_unreachable">サーバーに接続できませんでした。サーバーアドレスとインターネット接続を確認してください。</string>
+    <string name="live_msg_streaming">音声と映像を配信中</string>
+    <string name="live_msg_ending">終了しています。少しお待ちください。</string>
+    <string name="live_msg_waiting_pcm">接続しました。ミキサーからの音声を待っています。</string>
+    <string name="live_msg_waiting_camera">接続しました。カメラを待っています。</string>
+    <string name="live_msg_key_rejected">%1$s が配信を拒否しました。ストリームキーを確認してください。</string>
     <string name="live_msg_camera_failed">カメラのエラー：%1$s</string>
     <string name="live_msg_camera_disconnected">カメラが切断されました</string>
-    <string name="live_msg_no_pcm">ミキサーのPCMがライブ配信のエンコーダーに届きませんでした</string>
-    <string name="live_msg_no_aac">AACエンコーダーがストリームパケットを生成しませんでした</string>
-    <string name="live_msg_camera_closed">カメラが起動しませんでした</string>
-    <string name="live_msg_no_h264">H.264エンコーダーがストリームパケットを生成しませんでした</string>
-    <string name="live_msg_validation_timeout">ライブ配信メディアの検証がタイムアウトしました</string>
-    <string name="live_msg_pcm_stalled">ライブ配信中にミキサーのPCMが止まりました</string>
-    <string name="live_msg_aac_stalled">ライブ配信中に送信中のAAC音声が止まりました</string>
-    <string name="live_msg_h264_stalled">ライブ配信中に送信中のH.264映像が止まりました</string>
-    <string name="live_msg_artwork_unreadable">選択したアートワークを開けませんでした</string>
+    <string name="live_msg_no_pcm">ミキサーの音声が配信に届いていません。ミキサーとケーブルを確認してから、もう一度配信を開始してください。</string>
+    <string name="live_msg_no_aac">スマートフォンから音声を送信できませんでした。もう一度配信を開始してください。</string>
+    <string name="live_msg_no_h264">スマートフォンから映像を送信できませんでした。画質を下げて、もう一度配信を開始してください。</string>
+    <string name="live_msg_validation_timeout">配信が始まりませんでした。もう一度配信を開始してください。</string>
     <string name="live_msg_artwork_render">スマートフォンでライブ配信用のアートワークを描画できませんでした</string>
-    <string name="live_msg_audio_unavailable">DJMのオーディオストリームを利用できません</string>
-    <string name="live_msg_pcm_stopped">ミキサーのPCMがライブ配信のエンコーダーに届かなくなりました</string>
     <string name="live_msg_pcm_failed">ミキサーのPCMの受け渡しに失敗しました：%1$s</string>
     <string name="live_msg_segment_create">動画セグメント%1$dを作成できませんでした</string>
     <string name="live_msg_segment_muxer">セグメント%1$dのMP4マルチプレクサーを開けませんでした</string>
     <string name="live_msg_segment_start">MP4セグメント%1$dを開始できませんでした</string>
     <string name="live_msg_segment_write">MP4セグメント%1$dに書き込めませんでした</string>
-    <string name="live_msg_arming">USBミキサーを準備中</string>
+    <string name="live_msg_arming">ミキサーを準備中</string>
     <string name="live_msg_connect_mixer">ライブ配信の前にUSBミキサーを接続してください</string>
     <string name="live_msg_mixer_not_ready">USBミキサーの準備ができませんでした。再接続して、もう一度お試しください。</string>
-    <string name="live_msg_starting">%1$s エンコーダーを起動中</string>
     <string name="live_msg_wait_signal">ライブ配信の前に、ミキサーを接続して信号を待ってください</string>
     <string name="live_msg_camera_permission">カメラで配信するにはカメラの権限が必要です</string>
     <string name="live_msg_camera_blocked">Androidがカメラでの配信をブロックしました。アプリを開いたままにして、もう一度お試しください。</string>
-    <string name="live_msg_mixer_stopped">ミキサーの音声が停止しました：%1$s</string>
+    <string name="live_msg_mixer_stopped">配信が終了しました：%1$s</string>
 
     <!-- YouTube broadcast status, shown translated like the livestream messages above -->
     <string name="youtube_kept_ready">配信は準備済みのままです。入力/カメラの問題を解決して再試行してください。</string>
     <!-- %1$s: why the stream dropped -->
-    <string name="youtube_dropped">ストリームが切断されました：%1$s。配信は開いたままなので、視聴者は同じリンクで視聴できます。再開して続けるか、配信を終了してください。</string>
+    <string name="youtube_dropped">ストリームが切断されました。配信は開いたままなので、視聴者は同じリンクで視聴できます。再開して続けるか、配信を終了してください。</string>
     <string name="youtube_creating">YouTubeの配信を作成中</string>
     <string name="youtube_planned">配信を予約しました。ストリームを開始するとライブ配信が始まります。</string>
     <string name="youtube_ready">YouTubeの配信の準備完了</string>
     <string name="youtube_setup_failed">YouTubeのセットアップに失敗しました</string>
-    <string name="youtube_connecting">RTMPフィードをYouTubeに接続中</string>
+    <string name="youtube_not_enabled">このYouTubeチャンネルではライブ配信が有効になっていません。YouTubeを開いて有効にしてください。</string>
+    <string name="youtube_unreachable">YouTubeに接続できませんでした。インターネット接続を確認してください。</string>
     <string name="youtube_rtmp_timeout">YouTubeへのRTMP接続がタイムアウトしました</string>
-    <string name="youtube_starting">YouTubeがRTMPを検出しました。配信を開始しています…</string>
+    <string name="youtube_starting">YouTubeが映像と音声を受信しました。配信を開始しています…</string>
     <string name="youtube_live">配信が始まりました。共有できます</string>
     <string name="youtube_start_failed">YouTubeで配信を開始できませんでした</string>
     <string name="youtube_finishing">YouTubeの配信を終了しています…</string>
@@ -665,7 +645,7 @@
     <string name="youtube_feed_rejected_details">YouTubeが受信したRTMPフィードを拒否しました：%1$s</string>
 
     <!-- Camera console -->
-    <string name="camera_exit">終了</string>
+    <string name="camera_exit">アプリに戻る</string>
     <string name="camera_rec_phone">REC · スマートフォン</string>
     <string name="camera_live_on">ライブ · %1$s</string>
     <string name="camera_watching">視聴中</string>
@@ -673,13 +653,9 @@
     <string name="camera_hide_controls">コントロールを非表示</string>
     <string name="camera_show_controls">コントロールを表示</string>
     <string name="camera_overheating">過熱：スマートフォンが冷えるまで15 fps・低ビットレートで配信します</string>
-    <string name="camera_reconnecting">再接続中 — ネットワークを確認してください</string>
-    <string name="camera_waiting_audio">送信する音声を待っています</string>
-    <string name="camera_audio_sent">AAC音声を送信中 · ピーク %1$d dBFS</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">録音を一時停止中 · %1$s</string>
-    <string name="camera_video_only">動画のみ · 音声の録音オフ</string>
-    <string name="camera_streaming_only">配信のみ · ローカル録音オフ</string>
+    <string name="camera_not_recording">セットは録音されていません</string>
     <!-- %1$s: gain with its sign, such as +3 -->
     <string name="camera_gain">ゲイン %1$s dB</string>
     <string name="camera_saving_video">動画を保存中</string>
@@ -715,15 +691,16 @@
     <string name="editor_title">セットを編集</string>
     <string name="editor_reading">セットを読み込み中</string>
     <string name="editor_reading_hint">ラウドネスを測定し、波形を描画しています。長いセットでは1分ほどかかります。</string>
+    <string name="editor_zoom_in">拡大</string>
+    <string name="editor_zoom_out">縮小</string>
     <string name="editor_trim">トリム</string>
     <string name="editor_set_start">ここを開始に</string>
     <string name="editor_set_end">ここを終了に</string>
     <string name="editor_trim_hint">タイムライン上の緑の旗をドラッグするか、再生して止めた位置を開始または終了にします。</string>
     <string name="editor_discard_title">この編集を破棄しますか？</string>
-    <string name="editor_discard_text">トリム、フェード、ラウドネス、形式の設定は失われます。マイク区間は保存済みです。</string>
+    <string name="editor_discard_text">トリムとフェードの設定は失われます。マイク区間は保存済みです。</string>
     <string name="editor_discard">破棄</string>
     <string name="editor_keep_editing">編集を続ける</string>
-    <string name="editor_trim_range">残す部分の開始と終了</string>
     <string name="editor_start">開始</string>
     <string name="editor_length">長さ</string>
     <string name="editor_end">終了</string>
@@ -740,7 +717,6 @@
     <string name="editor_selection">選択範囲：%1$.1f LUFS · ピーク %2$.1f dBFS</string>
     <string name="editor_silent">選択範囲は無音です</string>
     <string name="editor_level_change">レベル変更：%1$+.1f dB</string>
-    <string name="editor_save_as">保存形式</string>
     <string name="editor_sample_rate">サンプリングレート</string>
     <!-- %1$s: sample rate, such as 96 kHz -->
     <string name="editor_original_rate">オリジナル (%1$s)</string>
@@ -752,6 +728,7 @@
         <item quantity="other">%1$d個のトラックもトリムする</item>
     </plurals>
     <string name="editor_tracks_hint">トラックにも同じトリムとフェードが適用されます。ロスレスのままレベル、サンプリングレート、ビット深度も維持され、編集したファイルと同じ場所のトラック用フォルダーに保存されます。</string>
+    <string name="editor_export_title">エクスポート</string>
     <string name="editor_exporting">エクスポート中 %1$d%%</string>
     <string name="editor_cancel_export">エクスポートをキャンセル</string>
     <string name="editor_saved">%1$s を保存しました</string>
@@ -838,11 +815,6 @@
     <string name="phone_mic_status_silenced">一時停止中：通話または他のアプリがマイクを使用しています</string>
     <string name="phone_mic_status_failed">録音していません：%1$s</string>
     <string name="phone_mic_level_description">スマートフォンのマイクのレベル %1$s</string>
-    <string name="phone_mic_mark">観客の盛り上がりをマーク</string>
-    <plurals name="phone_mic_mark_count">
-        <item quantity="other">観客の盛り上がりをマーク · %1$d件</item>
-    </plurals>
-    <string name="phone_mic_mark_failed">盛り上がりのマークを保存できませんでした。音声の録音は続いています。</string>
     <string name="phone_mic_saved">スマートフォンのマイクを別のトラックとして%1$sに保存しました。</string>
     <string name="phone_mic_notice_without">スマートフォンのマイクなしで録音しました：%1$s。</string>
     <string name="phone_mic_notice_stopped">セットの途中でスマートフォンのマイクが停止しました：%1$s。</string>
@@ -860,15 +832,8 @@
     <plurals name="mic_editor_section_count">
         <item quantity="other">%1$d区間</item>
     </plurals>
-    <string name="mic_editor_show_list">マイク区間をすべて表示</string>
     <string name="mic_editor_overview">セット全体とマイク区間。タップするとその位置に移動します。</string>
-    <string name="mic_editor_zoom_set">セット</string>
-    <string name="mic_editor_zoom_set_description">ズーム：セット全体</string>
-    <string name="mic_editor_zoom_10m_description">ズーム：10分</string>
-    <string name="mic_editor_zoom_1m_description">ズーム：1分</string>
-    <string name="mic_editor_zoom_10s_description">ズーム：10秒</string>
-    <string name="mic_editor_not_aligned">未調整</string>
-    <string name="mic_editor_align_description">マイクとセットの位置合わせ：%1$s。調整</string>
+    <string name="mic_editor_show_timeline">タイムラインを表示</string>
     <string name="mic_editor_align_hint">マイクはセットに自動で位置合わせされます。マイク区間の音が二重に聞こえる場合は微調整してください。</string>
     <string name="mic_editor_align_failed">マイクを自動で位置合わせできませんでした。マイク区間の音が二重に聞こえなくなるまで微調整してください。</string>
     <string name="mic_editor_mic_earlier">マイクを1 ms早める</string>
@@ -884,45 +849,26 @@
     <string name="mic_editor_forward_10_description">10秒進む</string>
     <string name="mic_editor_play">再生ヘッドの位置からミックスを再生</string>
     <string name="mic_editor_pause">一時停止</string>
-    <string name="mic_editor_start_section">ここからマイク区間を開始</string>
-    <string name="mic_editor_end_section">マイク区間を終了 · %1$s</string>
     <string name="mic_editor_section_title">区間 %1$d / %2$d</string>
-    <string name="mic_editor_marked_live">ライブ中にマーク</string>
     <string name="mic_editor_delete">この区間を削除</string>
     <string name="mic_editor_volume">音量</string>
     <string name="mic_editor_volume_description">この区間のマイク音量</string>
-    <string name="mic_editor_start">開始</string>
-    <string name="mic_editor_end">終了</string>
-    <string name="mic_editor_start_earlier">開始を%1$s早める</string>
-    <string name="mic_editor_start_later">開始を%1$s遅らせる</string>
-    <string name="mic_editor_end_earlier">終了を%1$s早める</string>
-    <string name="mic_editor_end_later">終了を%1$s遅らせる</string>
     <string name="mic_editor_split">再生ヘッドの位置で分割</string>
-    <string name="mic_editor_fade">フェード %1$s</string>
-    <string name="mic_editor_fade_description">フェードの長さ %1$s、タップして変更</string>
-    <string name="mic_editor_play_section">区間を再生</string>
-    <string name="mic_editor_empty_title">ここには区間がありません</string>
-    <string name="mic_editor_empty_hint">マイクは区間の外では無音です。再生するかスワイプして目的の位置に移動し、「ここからマイク区間を開始」をタップしてください。リストを開いて区間に移動することもできます。</string>
-    <string name="mic_editor_adding">マイク区間を追加中</string>
-    <string name="mic_editor_adding_hint">%1$sから開始しました。再生を続けるかスワイプしてその場面が終わる位置に移動し、「マイク区間を終了」をタップしてください。</string>
+    <string name="mic_editor_tab">マイク</string>
+    <string name="mic_editor_add">ここにマイクを追加</string>
+    <string name="mic_editor_add_whole">セット全体に追加</string>
+    <string name="mic_editor_add_hint">マイクは追加するまで無音です。再生またはスワイプで聞かせたい場面へ移動し、「ここにマイクを追加」をタップしてください。録音された音をすべて聞くには、「トラック」でソロにします。</string>
+    <string name="mic_editor_pick_hint">タイムラインの黄色い区間をタップするか、矢印で順に移動します。</string>
+    <string name="mic_editor_timing">マイクのタイミング</string>
     <string name="mic_editor_deleted">区間を削除しました</string>
     <string name="mic_editor_split_done">区間を2つに分割しました</string>
-    <string name="mic_editor_joined">重なっている区間と結合しました</string>
     <string name="mic_editor_undo">元に戻す</string>
-    <string name="mic_editor_list_title">マイク区間</string>
-    <plurals name="mic_editor_list_summary">
-        <item quantity="other">%1$d区間 · セット内のマイク計%2$s</item>
-    </plurals>
-    <string name="mic_editor_close_list">リストを閉じる</string>
-    <string name="mic_editor_during_track">トラック%1$dの途中</string>
-    <string name="mic_editor_marked_live_meta">ライブ中にマーク</string>
     <!-- Set editor: tracks -->
     <string name="session_track_set">セット</string>
     <string name="session_tracks_title">トラック</string>
     <string name="session_mute_description">%1$sをミュート</string>
     <string name="session_solo_description">%1$sをソロ</string>
-    <string name="session_level_description">%1$sの試聴レベル。エクスポートには影響しません。</string>
     <string name="session_track_unreadable">このトラックを読み込めないため、表示も再生もしません。</string>
-    <string name="session_tracks_hint">ミュート、ソロ、試聴レベルはここで聞こえる音だけを変え、エクスポートには影響しません。</string>
-    <string name="session_tracks_muted_hint">ミキサーの各チャンネルのトラックはすでにセットに含まれているため、最初はミュートされています。単独で聞くにはソロにしてください。ミュート、ソロ、試聴レベルはここで聞こえる音だけを変え、エクスポートには影響しません。</string>
+    <string name="session_tracks_hint">ミュートとソロはここで聞こえる音だけを変え、エクスポートには影響しません。</string>
+    <string name="session_tracks_muted_hint">ミキサーの各チャンネルのトラックはすでにセットに含まれているため、最初はミュートされています。単独で聞くにはソロにしてください。ミュートとソロはここで聞こえる音だけを変え、エクスポートには影響しません。</string>
 </resources>

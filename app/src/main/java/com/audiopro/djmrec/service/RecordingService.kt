@@ -44,7 +44,6 @@ import com.audiopro.djmrec.audio.RecordingState
 import com.audiopro.djmrec.audio.StereoLevels
 import com.audiopro.djmrec.audio.MultitrackLayout
 import com.audiopro.djmrec.audio.TrackRecordingPlan
-import com.audiopro.djmrec.storage.MicMixStore
 import com.audiopro.djmrec.storage.PendingRecordingOutput
 import com.audiopro.djmrec.storage.PhoneMicTrack
 import com.audiopro.djmrec.storage.RecordingOutputManager
@@ -221,9 +220,6 @@ class RecordingService : LifecycleService() {
     // --- Phone mic: opened only while a set records with it ---
     private val micCapture by lazy { MicCapture(applicationContext) }
     val phoneMic: StateFlow<PhoneMicState> get() = micCapture.state
-    /** "Mark crowd moment" taps in the set being recorded. */
-    private val _crowdMarks = MutableStateFlow(0)
-    val crowdMarks: StateFlow<Int> = _crowdMarks.asStateFlow()
     /** The foreground service also carries the microphone type for the phone mic. */
     @Volatile private var micForeground = false
 
@@ -291,7 +287,8 @@ class RecordingService : LifecycleService() {
                     left = ChannelLevel(peakDb = raw[0], rmsDb = raw[1], isClipping = clipping),
                     right = ChannelLevel(peakDb = raw[2], rmsDb = raw[3], isClipping = clipping)
                 )
-                _elapsedMillis.value = AudioEngine.getElapsedMillis()
+                // The engine keeps the length of the last set until the next one starts.
+                _elapsedMillis.value = if (_state.value is RecordingState.Monitoring) 0L else AudioEngine.getElapsedMillis()
                 _awaitingAudio.value = AudioEngine.isAwaitingAudio()
                 _limiterReductionDb.value = AudioEngine.takeLimiterReductionDb()
                 if (multitrackSession) {
@@ -299,6 +296,11 @@ class RecordingService : LifecycleService() {
                     AudioEngine.getMasterChannelOffset().takeIf { it >= 0 }?.let { _masterChannelOffset.value = it }
                 }
                 monitorHandler.postDelayed(this, if (uiVisible) METER_UPDATE_INTERVAL_MS else 1_000L)
+            } else {
+                // However capture ended, its last level and time must not stay on screen.
+                _elapsedMillis.value = 0L
+                _levels.value = StereoLevels(floorLevel, floorLevel)
+                _waveformBins.value = emptyWaveform
             }
         }
     }
@@ -792,6 +794,8 @@ class RecordingService : LifecycleService() {
         else liveStreamController.stopWithError(errorMessage)
     }
 
+    fun clearLiveError() = liveStreamController.clearError()
+
     fun attachLivePreview(surfaceView: SurfaceView) = liveStreamController.attachPreview(surfaceView)
 
     fun detachLivePreview() = liveStreamController.detachPreview()
@@ -1000,6 +1004,7 @@ class RecordingService : LifecycleService() {
 
         val sessionId = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
         events.lastSaved.value = null
+        liveStreamController.clearError()
         val output = RecordingOutputManager.create(this, sessionId, format, 1)
         if (output == null) {
             failEncoding("Failed to create recording in Music/DJMRec")
@@ -1056,7 +1061,6 @@ class RecordingService : LifecycleService() {
             currentTrackOutputs[AudioEngine.PHONE_MIC_SLOT] = it
             currentTrackLabels[AudioEngine.PHONE_MIC_SLOT] = PhoneMicTrack.LABEL
         }
-        _crowdMarks.value = 0
 
         currentOutput = output
         events.markerCount.value = 0
@@ -1173,7 +1177,7 @@ class RecordingService : LifecycleService() {
      * on but is missing from (part of) the recording.
      */
     private fun finishPhoneMic(): String? {
-        val failure = (micCapture.state.value as? PhoneMicState.Failed)?.reason
+        val failure = micCapture.failure
         val recorded = currentTrackOutputs.containsKey(AudioEngine.PHONE_MIC_SLOT)
         val fileFailed = recorded && AudioEngine.getTrackErrorMask() and (1 shl AudioEngine.PHONE_MIC_SLOT) != 0
         micCapture.stop()
@@ -1366,24 +1370,6 @@ class RecordingService : LifecycleService() {
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { markTrack() }
     }
 
-    /** "Mark crowd moment": a phone-mic section around now, on the same clock as [markTrack]. */
-    fun addCrowdMark() {
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { markCrowd() }
-    }
-
-    @Synchronized
-    private fun markCrowd() {
-        val output = currentOutput ?: return
-        if (_state.value !is RecordingState.Recording || micCapture.state.value !is PhoneMicState.Recording) return
-        val elapsed = AudioEngine.getElapsedMillis()
-        runCatching { MicMixStore.addLiveMark(this, output.uri, elapsed - currentPartStartedElapsed) }
-            .onSuccess { _crowdMarks.value++ }
-            .onFailure {
-                _health.value = RecordingHealth(RecordingHealthLevel.ERROR,
-                    "Could not save the crowd moment. Audio is still recording.", textRes = R.string.phone_mic_mark_failed)
-            }
-    }
-
     /**
      * Saves a manual mark. The position comes from the encoder's frame count, so it is where
      * the track is in the file, pre-roll included.
@@ -1445,9 +1431,6 @@ class RecordingService : LifecycleService() {
                 releaseIsoConnectionIfNeeded()
                 releaseWakeLock()
                 _state.value = RecordingState.Idle
-                _elapsedMillis.value = 0L
-                _levels.value = StereoLevels(floorLevel, floorLevel)
-                _waveformBins.value = emptyWaveform
                 resetMultitrackState()
                 _health.value = RecordingHealth.Ready
                 dismissNotification()
@@ -1497,7 +1480,6 @@ class RecordingService : LifecycleService() {
                 }
                 _state.value = RecordingState.Monitoring
                 isMonitoringOnly = true
-                _elapsedMillis.value = 0L
                 _awaitingAudio.value = false
                 _health.value = RecordingHealth(RecordingHealthLevel.GOOD, "Saved to Music/DJMRec", RecordingOutputManager.freeBytes(), Long.MAX_VALUE,
                     R.string.health_saved)
@@ -1592,7 +1574,7 @@ class RecordingService : LifecycleService() {
         // A storage-side failure only ends the recording: the mixer audio is still healthy, so a
         // running livestream must not be taken off air with it.
         val keepCapture = !captureLost && _liveState.value.isActive && AudioEngine.isStreamOpen()
-        if (!keepCapture) stopLiveStream("Mixer audio stopped: $message")
+        if (!keepCapture) stopLiveStream("The stream ended: $message")
         val savedOutput = currentOutput
         val partStart = currentPartStartedElapsed
         val duration = if (alreadyStopped) AudioEngine.getElapsedMillis() else AudioEngine.stopRecording()
@@ -1605,7 +1587,6 @@ class RecordingService : LifecycleService() {
             currentPartIndex = 0
             isMonitoringOnly = true
             _awaitingAudio.value = false
-            _elapsedMillis.value = 0L
             _state.value = RecordingState.Monitoring
             _health.value = RecordingHealth(
                 RecordingHealthLevel.ERROR,
@@ -1652,7 +1633,7 @@ class RecordingService : LifecycleService() {
             return
         }
         sessionOpenToken++ // detach during Preparing: let the in-flight open clean up after itself
-        stopLiveStream("USB mixer disconnected")
+        stopLiveStream("The stream ended: USB mixer disconnected")
         if (!sessionOpening) {
             AudioEngine.close()
             releaseIsoConnectionIfNeeded()
@@ -1839,6 +1820,8 @@ class RecordingService : LifecycleService() {
             live.status == LiveStreamStatus.LIVE ->
                 withRec(getString(R.string.notification_streaming, live.bitrateBitsPerSecond / 1_000_000f))
             live.isActive -> MessageTranslator.translate(this, live.message)
+            // Phone in the booth, screen locked: this is where a DJ sees that the stream is gone.
+            live.status == LiveStreamStatus.ERROR -> withRec(MessageTranslator.translate(this, live.message))
             isRecording && !isPaused && _awaitingAudio.value -> getString(R.string.notification_waiting_audio)
             isRecording -> listOfNotNull(getString(R.string.notification_text_elapsed, elapsed),
                 getString(R.string.notification_signal).takeIf { hasSignal && !isPaused }).joinToString(" | ")

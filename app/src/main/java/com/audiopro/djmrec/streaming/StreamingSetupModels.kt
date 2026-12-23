@@ -6,7 +6,6 @@ import com.audiopro.djmrec.R
 enum class StreamSetupStatus {
     IDLE,
     CONNECTING,
-    WAITING_FOR_USER,
     READY,
     ERROR
 }
@@ -85,10 +84,8 @@ data class StreamSetupState(
     val platform: LivePlatform? = null,
     val status: StreamSetupStatus = StreamSetupStatus.IDLE,
     val message: String = "",
-    val userCode: String? = null,
-    val verificationUrl: String? = null,
     val credentials: StreamCredentials? = null
 ) {
     val isBusy: Boolean
-        get() = status == StreamSetupStatus.CONNECTING || status == StreamSetupStatus.WAITING_FOR_USER
+        get() = status == StreamSetupStatus.CONNECTING
 }

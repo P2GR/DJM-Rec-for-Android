@@ -158,13 +158,14 @@ private fun HorizontalChannelMeter(label: String, level: ChannelLevel) {
 
 @Composable
 private fun HorizontalDbScale() {
-    val marks = listOf(-60, -48, -36, -24, -12, -6, 0, 3)
+    // The scale runs to +3, but that label would sit on top of the 0.
+    val marks = listOf(-60, -48, -36, -24, -12, -6, 0)
     Layout(
         modifier = Modifier.fillMaxWidth().padding(start = 30.dp, end = 34.dp),
         content = {
             marks.forEach { db ->
                 Text(
-                    text = if (db > 0) "+$db" else "$db",
+                    text = "$db",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
                 )

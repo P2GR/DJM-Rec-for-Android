@@ -4,78 +4,73 @@ import android.content.Context
 import android.content.res.Resources
 import android.util.Log
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material.icons.filled.Replay10
+import androidx.compose.material.icons.filled.ZoomIn
+import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -87,13 +82,24 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
@@ -102,7 +108,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.util.lerp
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.editor.EditMath
 import com.audiopro.djmrec.editor.EditorAnalysis
@@ -121,23 +130,23 @@ import com.audiopro.djmrec.ui.components.rulerLabel
 import com.audiopro.djmrec.ui.theme.AccentAmber
 import com.audiopro.djmrec.ui.theme.AccentGreen
 import com.audiopro.djmrec.ui.theme.BackgroundDark
+import com.audiopro.djmrec.ui.theme.DjmRecMotion
 import com.audiopro.djmrec.ui.theme.OutlineSubtle
 import com.audiopro.djmrec.ui.theme.SurfaceDark
-import com.audiopro.djmrec.ui.theme.SurfaceVariantDark
 import com.audiopro.djmrec.ui.theme.TextPrimary
-import com.audiopro.djmrec.ui.theme.TrackColors
 import com.audiopro.djmrec.ui.theme.TextSecondary
+import com.audiopro.djmrec.ui.theme.TrackColors
+import com.audiopro.djmrec.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
-import kotlin.math.abs
-import kotlin.math.max
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** One row of the session: the set, a recorded track or the phone mic, and how it is heard while editing. */
+/** One row of the session: the set, a recorded track or the phone mic, and whether it is heard while editing. */
 @Stable
 internal class Lane(
     val kind: Kind,
@@ -156,8 +165,6 @@ internal class Lane(
 
     var muted by mutableStateOf(muted)
     var solo by mutableStateOf(false)
-    /** Listening level only; the export never uses it. */
-    var levelDb by mutableFloatStateOf(0f)
 }
 
 /** The editor session's state. It lives as long as the editor's analysis, so the mic edits survive a recreated screen. */
@@ -165,19 +172,20 @@ internal class Lane(
 internal class SessionModel(val analysis: EditorAnalysis, setName: String, setTag: String, micName: String, micTag: String) {
     val mic: MicAnalysis? = analysis.mic
     val durationMillis = analysis.durationMillis.coerceAtLeast(1L)
-    var edit by mutableStateOf(MicEdit(mic?.mix ?: MicMix()).select(0))
+    var edit by mutableStateOf(MicEdit(mic?.mix ?: MicMix()))
     /** Read it in draw lambdas or derived state only, so playback does not recompose the screen. */
-    val playhead = mutableLongStateOf(mic?.mix?.sections?.firstOrNull()?.startMillis ?: 0L)
-    var windowMillis by mutableLongStateOf(min(ONE_MINUTE, durationMillis))
+    val playhead = mutableLongStateOf(0L)
+    /** How much of the set the timeline shows; it opens on the whole set. */
+    var windowMillis by mutableLongStateOf(durationMillis)
         private set
-    /** Where "Start mic section here" was tapped, until the section is ended or cancelled. */
-    var openStart by mutableStateOf<Long?>(null)
-    var alignFailed by mutableStateOf(mic != null && mic.mix.offsetMicros == null)
+    val sectionGainDb: Float = mic?.sectionGainDb ?: 0f
+    /** [sectionGainDb] as a factor. */
+    val sectionGain: Double = EditMath.dbToLinear(sectionGainDb.toDouble())
     /** Gain per millisecond of the set, for drawing the mic lane as it will sound. */
     val envelope by derivedStateOf { MicEnvelope(edit.sections, 1000) }
     val wholeSet: Boolean get() = windowMillis >= durationMillis
-    /** Times show tenths while the edge steps are under a second, so a step is always visible. */
-    val tenths: Boolean get() = stepMillis(windowMillis) < 1000
+    /** Times show tenths once the timeline is zoomed in far enough to place an edge that precisely. */
+    val tenths: Boolean get() = windowMillis <= 60_000
     @Volatile private var saved: MicMix? = mic?.mix
 
     /** The set, every readable track (they are already in the set, so they start muted), then the mic. */
@@ -196,12 +204,25 @@ internal class SessionModel(val analysis: EditorAnalysis, setName: String, setTa
 
     /** Listening gains in [SessionPlayer]'s order: the set, the tracks, then the mic (silent without one). */
     val gains by derivedStateOf {
-        val heard = lanes.map { if (heard(it)) EditMath.dbToLinear(it.levelDb.toDouble()) else 0.0 }
+        val heard = lanes.map { if (heard(it)) 1.0 else 0.0 }
         (if (mic == null) heard + 0.0 else heard).toDoubleArray()
     }
 
+    /** What the player plays: the mix, or all of the mic while it is soloed, to find the moments worth adding. */
+    val heardMix by derivedStateOf {
+        if (lanes.none { it.kind == Lane.Kind.MIC && it.solo }) edit.mix
+        else edit.mix.copy(sections = listOf(MicSection(0, durationMillis, sectionGainDb)))
+    }
+
     fun zoomTo(millis: Long) {
-        windowMillis = millis.coerceIn(min(TEN_SECONDS, durationMillis), durationMillis)
+        windowMillis = millis.coerceIn(min(10_000L, durationMillis), durationMillis)
+    }
+
+    /** Zooms in even steps the eye can follow; at once when animations are off. */
+    suspend fun glideTo(millis: Long) {
+        val from = ln(windowMillis.toFloat())
+        val to = ln(millis.toFloat())
+        animate(from, to, animationSpec = tween(DjmRecMotion.BASE)) { value, _ -> zoomTo(if (value == to) millis else exp(value).toLong()) }
     }
 
     /** Writes the mix if it changed since the last save; safe from any thread. */
@@ -213,11 +234,6 @@ internal class SessionModel(val analysis: EditorAnalysis, setName: String, setTa
         runCatching { MicMixStore.write(context, analysis.recording.uri, mix) }
             .onSuccess { saved = mix }
             .onFailure { Log.w("SessionEditor", "Could not save the mic sections", it) }
-    }
-
-    companion object {
-        const val TEN_SECONDS = 10_000L
-        const val ONE_MINUTE = 60_000L
     }
 }
 
@@ -233,34 +249,28 @@ internal fun MicAutosave(model: SessionModel) {
     DisposableEffect(model) { onDispose { model.save(context) } }
 }
 
-/** Zoom presets: the whole set, then fixed windows. */
-private val ZoomPresets = listOf(
-    Triple(null, R.string.mic_editor_zoom_set, R.string.mic_editor_zoom_set_description),
-    Triple(600_000L, R.string.mic_editor_zoom_10m, R.string.mic_editor_zoom_10m_description),
-    Triple(60_000L, R.string.mic_editor_zoom_1m, R.string.mic_editor_zoom_1m_description),
-    Triple(10_000L, R.string.mic_editor_zoom_10s, R.string.mic_editor_zoom_10s_description)
-)
-
-// Height of the fixed header around the timeline, and the least room it must leave to scroll below it.
-private val HeaderChrome = 280.dp
-private val MinScroll = 180.dp
+/** The tools under the timeline. */
+private enum class Panel(@StringRes val title: Int) {
+    TRIM(R.string.editor_trim),
+    MIC(R.string.mic_editor_tab),
+    TRACKS(R.string.session_tracks_title)
+}
 
 /**
- * The editor session on one screen: the timeline (one lane per track) and transport stay at the
- * top while [trim], the mic section, the track cards and [settings] scroll below; on a short
- * screen everything scrolls. Plays the session from any point; [trim] gets a way to listen from a
- * position, [bottomBar] one to pause before exporting. The timeline's trim flags call [onTrim].
+ * The editor session on one screen: the timeline (one lane per track) and transport, with one tool
+ * at a time below them ([trim], the mic's sections or the tracks to hear), which shrinks them to a
+ * strip as it scrolls; on a wide screen the tools sit beside it. [trim] gets a way to listen from a
+ * position. The timeline's trim flags call [onTrim]. Playback pauses on [hold].
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SessionEditor(
     model: SessionModel,
     trimStart: Long,
     trimEnd: Long,
     onTrim: (start: Boolean, millis: Long) -> Unit,
-    bottomBar: @Composable (pause: () -> Unit) -> Unit,
-    trim: @Composable (listen: (Long) -> Unit) -> Unit,
-    settings: @Composable () -> Unit
+    hold: Boolean,
+    trim: @Composable (listen: (Long) -> Unit) -> Unit
 ) {
     val context = LocalContext.current.applicationContext
     val resources = LocalResources.current
@@ -271,7 +281,7 @@ internal fun SessionEditor(
             model.mic?.track, model.analysis.sampleRate)
     }
     DisposableEffect(player) { onDispose { player.release() } }
-    LaunchedEffect(player) { snapshotFlow { model.edit.mix }.collect { player.update(it) } }
+    LaunchedEffect(player) { snapshotFlow { model.heardMix }.collect { player.update(it) } }
     LaunchedEffect(player) { snapshotFlow { model.gains }.collect { player.setGains(it) } }
     var playing by remember { mutableStateOf(false) }
     LaunchedEffect(playing) {
@@ -281,13 +291,20 @@ internal fun SessionEditor(
             if (!player.playing) playing = false
         }
     }
-    // A change other than delete, split or join ends the chance to undo.
+    // A change other than delete or split ends the chance to undo.
     LaunchedEffect(model) { snapshotFlow { model.edit.undo == null }.collect { if (it) snackbar.currentSnackbarData?.dismiss() } }
     val markers by produceState(emptyList<TrackMarker>(), model) {
         value = withContext(Dispatchers.IO) { TrackMarkerStore.read(context, model.analysis.recording.uri) }
     }
-    var listOpen by rememberSaveable { mutableStateOf(false) }
-    var alignOpen by rememberSaveable { mutableStateOf(false) }
+    val panels = Panel.entries.filter {
+        when (it) {
+            Panel.TRIM -> true
+            Panel.MIC -> model.mic != null
+            // The set alone has nothing to mute or solo against.
+            Panel.TRACKS -> model.lanes.size > 1 || model.unreadable.isNotEmpty() || model.analysis.micUnreadable
+        }
+    }
+    var panel by rememberSaveable { mutableStateOf(Panel.TRIM) }
     var resumeAfterScrub by remember { mutableStateOf(false) }
 
     fun seek(millis: Long) {
@@ -310,9 +327,6 @@ internal fun SessionEditor(
         seek(from)
         if (!playing) togglePlay()
     }
-    fun pause() {
-        if (playing) togglePlay()
-    }
     fun scrub(started: Boolean) {
         if (started) {
             resumeAfterScrub = playing
@@ -322,14 +336,23 @@ internal fun SessionEditor(
             togglePlay()
         }
     }
-    fun jumpTo(index: Int) {
+    fun select(index: Int?) {
         model.edit = model.edit.select(index)
-        seek(model.edit.sections[index].startMillis)
-        if (model.wholeSet) model.zoomTo(SessionModel.ONE_MINUTE)
+        if (index != null) panel = Panel.MIC
     }
-    fun commit(next: MicEdit, @StringRes message: Int?) {
+    /** Zooms in when the selected section would be too small to grab. */
+    fun reveal() {
+        val length = model.edit.current?.let { it.endMillis - it.startMillis } ?: return
+        if (model.windowMillis > 9 * length) scope.launch { model.glideTo(3 * length) }
+    }
+    fun jumpTo(index: Int) {
+        select(index)
+        seek(model.edit.sections[index].startMillis)
+        reveal()
+    }
+    /** Applies a delete or split, with a snackbar to undo it. */
+    fun commit(next: MicEdit, @StringRes message: Int) {
         model.edit = next
-        if (message == null) return
         val text = resources.getString(message)
         val undo = resources.getString(R.string.mic_editor_undo)
         scope.launch {
@@ -339,160 +362,336 @@ internal fun SessionEditor(
             }
         }
     }
-    fun align() {
-        val offset = model.mic?.autoOffsetMicros
-        model.alignFailed = offset == null
-        if (offset != null) model.edit = model.edit.withOffset(offset)
-    }
+    LaunchedEffect(hold) { if (hold && playing) togglePlay() }
 
-    // Wide screens (landscape, tablets) put the zoom chips beside the time, saving a row of height.
-    val header: @Composable (wide: Boolean) -> Unit = { wide ->
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Surface(shape = RoundedCornerShape(20.dp), color = SurfaceDark) {
-                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PlayheadText(model, Modifier.weight(1f))
-                        if (wide) ZoomChips(model)
-                        if (model.mic != null) SectionsButton(model) { listOpen = true }
-                    }
-                    SessionMinimap(model, ::seek, ::scrub)
-                    if (!wide) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { ZoomChips(model) }
-                    SessionTimeline(model, markers, trimStart, trimEnd, onTrim, ::seek, ::scrub)
+    val collapse = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val morph = remember { WaveMorph() }
+    val timeline: @Composable (collapsed: () -> Float) -> Unit = { collapsed ->
+        Surface(shape = RoundedCornerShape(20.dp), color = SurfaceDark) {
+            Column(Modifier.fillMaxWidth().graphicsLayer { with(morph) { squash(collapsed()) } }.padding(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PlayheadText(model, Modifier.weight(1f))
+                    ZoomButtons(model)
+                }
+                SessionTimeline(model, markers, trimStart, trimEnd, onTrim, ::select, ::seek, ::scrub,
+                    Modifier.padding(top = 8.dp), setLane = Modifier.onPlaced { morph.lane = it }.drawBehind {
+                        // Makes way for the strip's waveform.
+                        if (model.wholeSet) drawRect(BackgroundDark, alpha = morph.takeover(collapsed()))
+                    })
+                // Zoomed out, the timeline itself is the overview.
+                AnimatedVisibility(!model.wholeSet) {
+                    SessionMinimap(model, trimStart, trimEnd, ::seek, ::scrub, Modifier.padding(top = 8.dp), Modifier.onPlaced { morph.overview = it }
+                        .graphicsLayer { alpha = if (collapsed() > 0f) 0f else 1f })
                 }
             }
-            Transport(
-                playing = playing,
-                hasSections = model.edit.sections.isNotEmpty(),
-                onPrevious = { model.edit.previousIndex(model.playhead.longValue)?.let(::jumpTo) },
-                onBack = { seek(model.playhead.longValue - 10_000) },
-                onPlay = ::togglePlay,
-                onForward = { seek(model.playhead.longValue + 10_000) },
-                onNext = { model.edit.nextIndex(model.playhead.longValue)?.let(::jumpTo) }
-            )
+        }
+    }
+    val strip: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.mic_editor_show_timeline)) { scope.launch { collapse.state.expand() } }.padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val from = { if (model.wholeSet) morph.lane else morph.overview }
+            val late = Modifier.graphicsLayer { with(morph) { ride(from(), collapse.state.collapsedFraction) } }
+            PlayButton(playing, ::togglePlay, late.size(48.dp))
+            SessionMinimap(model, trimStart, trimEnd, ::seek, ::scrub, Modifier.weight(1f), Modifier.onPlaced { morph.strip = it }
+                .graphicsLayer { with(morph) { grow(from(), collapse.state.collapsedFraction) } })
+            val position by remember(model) { derivedStateOf { clockText(model.playhead.longValue) } }
+            // As wide as the longest time, so the waveform keeps its width.
+            Text(position.padStart(clockText(model.durationMillis).length), style = MaterialTheme.typography.labelLarge,
+                fontFamily = FontFamily.Monospace, modifier = late.padding(end = 4.dp))
+        }
+    }
+    val transport: @Composable () -> Unit = {
+        Transport(playing, onBack = { seek(model.playhead.longValue - 10_000) }, onPlay = ::togglePlay,
+            onForward = { seek(model.playhead.longValue + 10_000) })
+    }
+    val tabs: @Composable () -> Unit = {
+        if (panels.size > 1) PrimaryTabRow(panels.indexOf(panel), containerColor = BackgroundDark,
+            divider = { HorizontalDivider(color = OutlineSubtle) }) {
+            panels.forEach {
+                Tab(selected = it == panel, onClick = { panel = it }, unselectedContentColor = TextSecondary,
+                    text = { Text(stringResource(it.title), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) })
+            }
+        }
+    }
+    val reducedMotion = rememberReducedMotion()
+    // Each tool slides in from its tab's side and scrolls on its own.
+    val tools: @Composable (Modifier) -> Unit = { modifier ->
+        AnimatedContent(panel, modifier, transitionSpec = {
+            DjmRecMotion.pageTransform(targetState > initialState, reduced = reducedMotion)
+        }, label = "tools") { shown ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                when (shown) {
+                    Panel.TRIM -> trim(::listen)
+                    Panel.MIC -> MicPanel(model, onAdded = ::reveal, onJump = ::jumpTo, onCommit = ::commit)
+                    Panel.TRACKS -> TracksPanel(model)
+                }
+            }
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val timeline = remember(model) { rowsOf(model.lanes).height }
-        // About what the time, four zoom chips and the sections button need on one row.
-        val wide = maxWidth >= 720.dp
-        // Room for the export bar (about 96 dp) is left out of what may scroll; a wide header has no chip row.
-        val pinned = maxHeight - 96.dp - HeaderChrome + (if (wide) 56.dp else 0.dp) - timeline >= MinScroll
-        Column(Modifier.fillMaxSize()) {
-            if (pinned) {
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) { header(wide) }
-                HorizontalDivider(color = OutlineSubtle)
-            }
-            Box(Modifier.weight(1f)) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (!pinned) header(wide)
-                    // Trimming is the job every set has, so it comes first.
-                    trim(::listen)
-                    if (model.mic != null) {
-                        PunchButton(model) {
-                            val open = model.openStart ?: return@PunchButton
-                            model.openStart = null
-                            model.edit.add(open, model.playhead.longValue, model.durationMillis)?.let { (next, joined) ->
-                                commit(next, if (joined) R.string.mic_editor_joined else null)
-                            }
-                        }
-                        SectionPanel(
-                            model = model,
-                            onDelete = { model.edit.delete()?.let { commit(it, R.string.mic_editor_deleted) } },
-                            onSplit = { model.edit.split(model.playhead.longValue)?.let { commit(it, R.string.mic_editor_split_done) } },
-                            onPlaySection = { section -> listen(max(0L, section.startMillis - 3_000)) }
-                        )
-                    }
-                    TrackCards(model, alignOpen, onToggleAlign = { alignOpen = !alignOpen }, onAlign = ::align)
-                    settings()
-                    Spacer(Modifier.height(24.dp))
+    Box(Modifier.fillMaxSize()) {
+        BoxWithConstraints {
+            // Same split as the recorder's landscape layout.
+            if (maxWidth >= 600.dp && maxWidth > maxHeight) Row(Modifier.fillMaxSize()) {
+                Column(Modifier.weight(1.2f).padding(start = 16.dp, top = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { timeline { 0f } }
+                    transport()
                 }
-                SnackbarHost(snackbar, Modifier.fillMaxWidth().align(Alignment.BottomCenter))
+                Column(Modifier.weight(1f)) {
+                    tabs()
+                    tools(Modifier.weight(1f))
+                }
+            } else Column(Modifier.fillMaxSize().nestedScroll(collapse.nestedScrollConnection)) {
+                CollapsingTimeline(collapse.state, morph, { timeline { collapse.state.collapsedFraction } }, transport, strip)
+                tabs()
+                tools(Modifier.weight(1f))
             }
-            bottomBar(::pause)
         }
-    }
-    if (listOpen) SectionsSheet(model, markers, onDismiss = { listOpen = false }) { index ->
-        listOpen = false
-        jumpTo(index)
+        SnackbarHost(snackbar, Modifier.fillMaxWidth().align(Alignment.BottomCenter))
     }
 }
 
-/** One card per track: mute, solo and a listening level; the mic's card also holds its line-up. */
+/** Where the set's waveform sits in the open timeline (its lane, or the overview while zoomed in) and in the strip. */
+private class WaveMorph {
+    var root: LayoutCoordinates? = null
+    var lane by mutableStateOf<LayoutCoordinates?>(null)
+    var overview by mutableStateOf<LayoutCoordinates?>(null)
+    var strip by mutableStateOf<LayoutCoordinates?>(null)
+    /** The strip's height as a share of the open card's. */
+    var slim = 1f
+
+    /** The open card's content: pressed together with the card while it fades. */
+    fun GraphicsLayerScope.squash(fraction: Float) {
+        transformOrigin = TransformOrigin(0f, 0f)
+        scaleY = lerp(1f, slim, fraction)
+        alpha = 1f - 2f * fraction
+    }
+
+    /** How far the strip's waveform has replaced the set's lane, which it does in the first tenth. */
+    fun takeover(fraction: Float) = (10f * fraction).coerceAtMost(1f)
+
+    /** The strip's waveform: over the one it replaces at [fraction] 0, in its own place at 1. */
+    fun GraphicsLayerScope.grow(from: LayoutCoordinates?, fraction: Float) {
+        // The overview looks the same, so that one hands over at once.
+        if (from === lane) alpha = takeover(fraction)
+        val (start, end) = bounds(from) ?: return
+        transformOrigin = TransformOrigin(0f, 0f)
+        // Sideways first, so the button and the time appear beside it.
+        val narrowed = (fraction / BESIDE).coerceAtMost(1f)
+        scaleX = lerp(start.width / end.width, 1f, narrowed)
+        scaleY = lerp(start.height / end.height, 1f, fraction)
+        translationX = lerp(start.left - end.left, 0f, narrowed)
+        translationY = lerp(start.top - end.top, 0f, fraction)
+    }
+
+    /** The strip's button and time: level with its waveform on the way up. */
+    fun GraphicsLayerScope.ride(from: LayoutCoordinates?, fraction: Float) {
+        alpha = (fraction - BESIDE) / (1f - BESIDE)
+        val (start, end) = bounds(from) ?: return
+        translationY = lerp(start.center.y - end.center.y, 0f, fraction)
+    }
+
+    private fun bounds(from: LayoutCoordinates?): Pair<Rect, Rect>? {
+        val root = root ?: return null
+        val to = strip ?: return null
+        if (!root.isAttached || !to.isAttached || from?.isAttached != true) return null
+        return root.localBoundingBoxOf(from, clipBounds = false) to Rect(root.localPositionOf(to), to.size.toSize())
+    }
+
+    private companion object {
+        /** From here on the waveform leaves room for the button and the time. */
+        const val BESIDE = 0.55f
+    }
+}
+
+/**
+ * The timeline and transport, which shrink into the [strip] (play, the set's waveform, the time) as the
+ * tools below scroll up, and open again once those are back at the top. Only layout and drawing follow
+ * the finger; nothing recomposes.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TrackCards(model: SessionModel, alignOpen: Boolean, onToggleAlign: () -> Unit, onAlign: () -> Unit) {
-    // The set alone has nothing to mute or solo against.
-    val lanes = model.lanes.takeIf { it.size > 1 }.orEmpty()
-    if (lanes.isEmpty() && model.unreadable.isEmpty() && !model.analysis.micUnreadable) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.session_tracks_title), style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 4.dp))
-        lanes.forEach { lane ->
-            TrackCard(model, lane) {
-                if (lane.kind == Lane.Kind.MIC) {
-                    AlignChip(model, alignOpen, onToggleAlign)
-                    if (alignOpen) AlignPanel(model, onAlign)
-                }
+private fun CollapsingTimeline(bar: TopAppBarState, morph: WaveMorph, timeline: @Composable () -> Unit,
+                               transport: @Composable () -> Unit, strip: @Composable () -> Unit) {
+    Layout(contents = listOf(timeline, transport, strip),
+        // A swipe on the timeline itself collapses it too.
+        modifier = Modifier.scrollable(rememberScrollableState { 0f }, Orientation.Vertical).clipToBounds()
+            .padding(horizontal = 16.dp, vertical = 8.dp).onPlaced { morph.root = it }) { (cards, transports, strips), constraints ->
+        val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+        val card = cards.first().measure(loose)
+        val buttons = transports.first().measure(loose)
+        val row = strips.first().measure(loose)
+        val gap = 8.dp.roundToPx()
+        val open = card.height + gap + buttons.height
+        // Collapsed stays collapsed when the open timeline changes size, such as when a zoom adds the overview.
+        val collapsed = bar.collapsedFraction == 1f
+        bar.heightOffsetLimit = (row.height - open).toFloat()
+        if (collapsed) bar.heightOffset = bar.heightOffsetLimit
+        morph.slim = row.height / card.height.toFloat()
+        val fraction = bar.collapsedFraction
+        // Taller than a very short window: its top stays in view.
+        layout(card.width, (open + bar.heightOffset.roundToInt()).coerceAtMost(constraints.maxHeight)) {
+            val bottom = lerp(card.height, row.height, fraction)
+            card.placeWithLayer(0, 0) {
+                clip = true
+                shape = GenericShape { size, _ -> addRoundRect(RoundRect(0f, 0f, size.width, bottom.toFloat(), CornerRadius(20.dp.toPx()))) }
             }
-        }
-        model.unreadable.forEach { track ->
-            Surface(shape = RoundedCornerShape(16.dp), color = SurfaceDark) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(track.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(R.string.session_track_unreadable), style = MaterialTheme.typography.bodySmall,
-                        color = AccentAmber)
-                }
-            }
-        }
-        if (model.analysis.micUnreadable) {
-            Text(stringResource(R.string.mic_editor_unreadable), style = MaterialTheme.typography.bodySmall, color = AccentAmber,
-                modifier = Modifier.padding(horizontal = 4.dp))
-        }
-        if (lanes.isNotEmpty()) {
-            val hint = if (lanes.any { it.kind == Lane.Kind.TRACK }) R.string.session_tracks_muted_hint else R.string.session_tracks_hint
-            Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary,
-                modifier = Modifier.padding(horizontal = 4.dp))
+            if (fraction < 1f) buttons.placeWithLayer(0, bottom + gap) { alpha = 1f - 2f * fraction }
+            if (fraction > 0f) row.place(0, (bottom - row.height) / 2)
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+private suspend fun TopAppBarState.expand() =
+    animate(heightOffset, 0f, animationSpec = tween(DjmRecMotion.BASE)) { value, _ -> heightOffset = value }
+
+/** Adds mic sections, then moves, levels, splits and deletes the selected one, and holds the mic's timing. */
 @Composable
-private fun TrackCard(model: SessionModel, lane: Lane, extra: @Composable () -> Unit) {
-    val heard = model.heard(lane)
-    val level = stringResource(R.string.mic_editor_db, dbText(lane.levelDb))
-    val levelDescription = stringResource(R.string.session_level_description, lane.name)
-    Surface(shape = RoundedCornerShape(16.dp), color = SurfaceDark) {
-        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+private fun MicPanel(model: SessionModel, onAdded: () -> Unit, onJump: (Int) -> Unit, onCommit: (MicEdit, Int) -> Unit) {
+    val edit = model.edit
+    val section = edit.current
+    // The selected section comes first, so all of its controls fit under the timeline.
+    if (section == null) AddMic(model, onAdded)
+    if (edit.sections.isNotEmpty()) {
+        val title = edit.selected?.let { stringResource(R.string.mic_editor_section_title, it + 1, edit.sections.size) }
+            ?: pluralStringResource(R.plurals.mic_editor_section_count, edit.sections.size, edit.sections.size)
+        EditorSection(title, actions = {
+            val previous by remember(model) { derivedStateOf { model.edit.previousIndex(model.playhead.longValue) } }
+            val next by remember(model) { derivedStateOf { model.edit.nextIndex(model.playhead.longValue) } }
+            IconButton(onClick = { previous?.let(onJump) }, enabled = previous != null) {
+                Icon(Icons.Default.ChevronLeft, stringResource(R.string.mic_editor_previous))
+            }
+            IconButton(onClick = { next?.let(onJump) }, enabled = next != null) {
+                Icon(Icons.Default.ChevronRight, stringResource(R.string.mic_editor_next))
+            }
+        }) {
+            if (section == null) Text(stringResource(R.string.mic_editor_pick_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            else SectionControls(model, section, onCommit)
+        }
+    }
+    if (section != null) AddMic(model, onAdded)
+    MicTiming(model)
+}
+
+/** Adds the mic from the playhead, or through the whole set while there are no sections yet. */
+@Composable
+private fun AddMic(model: SessionModel, onAdded: () -> Unit) {
+    val empty = model.edit.sections.isEmpty()
+    val canAdd by remember(model) {
+        derivedStateOf { model.edit.add(model.playhead.longValue, model.durationMillis, model.sectionGainDb) != null }
+    }
+    fun added(next: MicEdit?) {
+        model.edit = next ?: return
+        onAdded()
+    }
+    EditorSection {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = { added(model.edit.add(model.playhead.longValue, model.durationMillis, model.sectionGainDb)) },
+                enabled = canAdd, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Icon(Icons.Default.Mic, null, Modifier.size(18.dp))
+                Text(" " + stringResource(R.string.mic_editor_add), textAlign = TextAlign.Center)
+            }
+            if (empty) OutlinedButton(onClick = { added(model.edit.addWhole(model.durationMillis, model.sectionGainDb)) },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.mic_editor_add_whole), textAlign = TextAlign.Center)
+            }
+        }
+        if (empty) Text(stringResource(R.string.mic_editor_add_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+    }
+}
+
+/** The selected section: where it runs, its volume, and its edges set at the playhead like the trim's. */
+@Composable
+private fun SectionControls(model: SessionModel, section: MicSection, onCommit: (MicEdit, Int) -> Unit) {
+    val resources = LocalResources.current
+    val canSplit by remember(model) { derivedStateOf { model.edit.canSplit(model.playhead.longValue) } }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.mic_editor_range, clockText(section.startMillis, model.tenths),
+            clockText(section.endMillis, model.tenths), resources.micDuration(section.endMillis - section.startMillis)),
+            style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace, color = TextSecondary,
+            modifier = Modifier.weight(1f))
+        IconButton(onClick = { model.edit.split(model.playhead.longValue)?.let { onCommit(it, R.string.mic_editor_split_done) } },
+            enabled = canSplit) {
+            Icon(Icons.Default.ContentCut, stringResource(R.string.mic_editor_split))
+        }
+        IconButton(onClick = { model.edit.delete()?.let { onCommit(it, R.string.mic_editor_deleted) } }) {
+            Icon(Icons.Outlined.Delete, stringResource(R.string.mic_editor_delete))
+        }
+    }
+    VolumeRow(section.gainDb) { model.edit = model.edit.withGain(it) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(true to R.string.editor_set_start, false to R.string.editor_set_end).forEach { (start, label) ->
+            // Only where the section keeps its least length, so a tap never moves an edge somewhere else.
+            val fits by remember(model, section) {
+                derivedStateOf {
+                    if (start) model.playhead.longValue <= section.endMillis - MicEdit.MIN_LENGTH_MILLIS
+                    else model.playhead.longValue >= section.startMillis + MicEdit.MIN_LENGTH_MILLIS
+                }
+            }
+            FilledTonalButton(onClick = { model.edit = model.edit.moveEdge(start, model.playhead.longValue, model.durationMillis) },
+                enabled = fits, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Text(stringResource(label), textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/** How late the mic hears the set, lined up automatically; nudged here when mic sections sound doubled. */
+@Composable
+private fun MicTiming(model: SessionModel) {
+    val offset = model.edit.mix.offsetMicros
+    val auto = model.mic?.autoOffsetMicros
+    fun move(micros: Long) {
+        model.edit = model.edit.withOffset(micros)
+    }
+    EditorSection(stringResource(R.string.mic_editor_timing), actions = {
+        if (auto != null && auto != offset) TextButton(onClick = { move(auto) }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.mic_editor_auto))
+        }
+        IconButton(onClick = { move((offset ?: 0L) - 1_000) }) {
+            Icon(Icons.Default.Remove, stringResource(R.string.mic_editor_mic_earlier))
+        }
+        Text(stringResource(R.string.mic_editor_offset, offsetValue(offset ?: 0L)), style = MaterialTheme.typography.labelLarge,
+            fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 64.dp))
+        IconButton(onClick = { move((offset ?: 0L) + 1_000) }) {
+            Icon(Icons.Default.Add, stringResource(R.string.mic_editor_mic_later))
+        }
+    }) {
+        Text(stringResource(if (offset == null) R.string.mic_editor_align_failed else R.string.mic_editor_align_hint),
+            style = MaterialTheme.typography.bodySmall, color = if (offset == null) AccentAmber else TextSecondary)
+    }
+}
+
+/** Mute and solo per track, for listening only. */
+@Composable
+private fun TracksPanel(model: SessionModel) {
+    EditorSection {
+        if (model.lanes.size > 1) model.lanes.forEach { lane ->
+            val heard = model.heard(lane)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.size(10.dp).background(if (heard) lane.color else TextSecondary, CircleShape))
-                Text(lane.name, style = MaterialTheme.typography.titleSmall, color = if (heard) TextPrimary else TextSecondary,
+                Text(lane.name, style = MaterialTheme.typography.bodyMedium, color = if (heard) TextPrimary else TextSecondary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 ToggleChip(stringResource(R.string.session_mute), stringResource(R.string.session_mute_description, lane.name),
                     lane.muted) { lane.muted = it }
                 ToggleChip(stringResource(R.string.session_solo), stringResource(R.string.session_solo_description, lane.name),
                     lane.solo) { lane.solo = it }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.AutoMirrored.Filled.VolumeUp, null, Modifier.size(18.dp), tint = TextSecondary)
-                Slider(
-                    value = lane.levelDb,
-                    onValueChange = { lane.levelDb = it.roundToInt().toFloat() },
-                    valueRange = MIN_LISTEN_DB..MAX_LISTEN_DB,
-                    colors = (if (heard) lane.color else lane.color.copy(alpha = 0.4f)).let { tint ->
-                        SliderDefaults.colors(thumbColor = tint, activeTrackColor = tint, inactiveTrackColor = lane.color.copy(alpha = 0.24f))
-                    },
-                    modifier = Modifier.weight(1f).semantics {
-                        contentDescription = levelDescription
-                        stateDescription = level
-                    }
-                )
-                Text(level, style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace,
-                    textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 56.dp))
+        }
+        model.unreadable.forEach { track ->
+            Column {
+                Text(track.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.session_track_unreadable), style = MaterialTheme.typography.bodySmall, color = AccentAmber)
             }
-            extra()
+        }
+        if (model.analysis.micUnreadable) {
+            Text(stringResource(R.string.mic_editor_unreadable), style = MaterialTheme.typography.bodySmall, color = AccentAmber)
+        }
+        if (model.lanes.size > 1) {
+            val hint = if (model.lanes.any { it.kind == Lane.Kind.TRACK }) R.string.session_tracks_muted_hint else R.string.session_tracks_hint
+            Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
     }
 }
@@ -503,9 +702,6 @@ private fun ToggleChip(label: String, description: String, on: Boolean, onChange
     FilterChip(selected = on, onClick = { onChange(!on) },
         label = { Text(label, Modifier.semantics { contentDescription = description }, fontWeight = FontWeight.Bold) })
 }
-
-private const val MIN_LISTEN_DB = -24f
-private const val MAX_LISTEN_DB = 6f
 
 /** "1:12:42 / 2:47:12"; tenths when zoomed in. Only this text recomposes as the playhead moves. */
 @Composable
@@ -528,217 +724,45 @@ private fun PlayheadText(model: SessionModel, modifier: Modifier) {
     )
 }
 
+/** Timeline windows the zoom buttons stop at, between the whole set and the closest look. */
+private val ZoomStops = listOf(600_000L, 60_000L, 10_000L)
+
 @Composable
-private fun SectionsButton(model: SessionModel, onOpen: () -> Unit) {
-    val count = model.edit.sections.size
-    val showList = stringResource(R.string.mic_editor_show_list)
-    OutlinedButton(
-        onClick = onOpen,
-        border = BorderStroke(1.dp, AccentAmber.copy(alpha = 0.55f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentAmber),
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        modifier = Modifier.heightIn(min = 48.dp).semantics { onClick(label = showList) { onOpen(); true } }
-    ) {
-        Text(pluralStringResource(R.plurals.mic_editor_section_count, count, count))
-        Icon(Icons.AutoMirrored.Filled.List, null, Modifier.padding(start = 6.dp).size(18.dp))
+private fun ZoomButtons(model: SessionModel) {
+    val scope = rememberCoroutineScope()
+    val closer = ZoomStops.firstOrNull { it < model.windowMillis }
+    IconButton(onClick = { scope.launch { model.glideTo(ZoomStops.lastOrNull { it > model.windowMillis } ?: model.durationMillis) } },
+        enabled = !model.wholeSet) {
+        Icon(Icons.Default.ZoomOut, stringResource(R.string.editor_zoom_out))
+    }
+    IconButton(onClick = { closer?.let { scope.launch { model.glideTo(it) } } }, enabled = closer != null) {
+        Icon(Icons.Default.ZoomIn, stringResource(R.string.editor_zoom_in))
     }
 }
 
 @Composable
-private fun ZoomChips(model: SessionModel) {
-    // A window as long as the set would only repeat "Set".
-    ZoomPresets.filter { (window) -> window == null || window < model.durationMillis }.forEach { (window, label, description) ->
-        val text = stringResource(description)
-        FilterChip(
-            selected = if (window == null) model.wholeSet else !model.wholeSet && model.windowMillis == window,
-            onClick = { model.zoomTo(window ?: model.durationMillis) },
-            // On the label, so the description lands on the chip's own (merged) node rather than a wrapper.
-            label = { Text(stringResource(label), Modifier.semantics { contentDescription = text }) }
-        )
-    }
-}
-
-@Composable
-private fun AlignChip(model: SessionModel, open: Boolean, onClick: () -> Unit) {
-    val offset = model.edit.mix.offsetMicros
-    val text = when {
-        offset == null -> stringResource(R.string.mic_editor_not_aligned)
-        else -> stringResource(R.string.mic_editor_offset, offsetValue(offset))
-    }
-    val color = if (offset == null) AccentAmber else AccentGreen
-    val description = stringResource(R.string.mic_editor_align_description, text)
-    FilterChip(
-        selected = open,
-        onClick = onClick,
-        label = { Text(text, fontFamily = if (offset != null) FontFamily.Monospace else null) },
-        leadingIcon = {
-            when {
-                offset == null -> Icon(Icons.Default.WarningAmber, null, Modifier.size(18.dp), tint = color)
-                else -> Icon(Icons.Default.Check, null, Modifier.size(18.dp), tint = color)
-            }
-        },
-        colors = FilterChipDefaults.filterChipColors(labelColor = color, selectedLabelColor = color),
-        modifier = Modifier.semantics { contentDescription = description }
-    )
-}
-
-@Composable
-private fun AlignPanel(model: SessionModel, onAuto: () -> Unit) {
-    val offset = model.edit.mix.offsetMicros
-    fun nudge(micros: Long) {
-        model.edit = model.edit.withOffset((offset ?: 0L) + micros)
-        model.alignFailed = false
-    }
-    Surface(shape = RoundedCornerShape(16.dp), color = SurfaceVariantDark) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(if (model.alignFailed) R.string.mic_editor_align_failed else R.string.mic_editor_align_hint),
-                style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalIconButton(onClick = { nudge(-1_000) }, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Remove, stringResource(R.string.mic_editor_mic_earlier))
-                }
-                Text(stringResource(R.string.mic_editor_offset, offsetValue(offset ?: 0L)), style = MaterialTheme.typography.labelLarge,
-                    fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 64.dp))
-                FilledTonalIconButton(onClick = { nudge(1_000) }, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Add, stringResource(R.string.mic_editor_mic_later))
-                }
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = onAuto, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.mic_editor_auto))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Transport(
-    playing: Boolean,
-    hasSections: Boolean,
-    onPrevious: () -> Unit,
-    onBack: () -> Unit,
-    onPlay: () -> Unit,
-    onForward: () -> Unit,
-    onNext: () -> Unit
-) {
-    val back = stringResource(R.string.mic_editor_back_10_description)
-    val forward = stringResource(R.string.mic_editor_forward_10_description)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+private fun Transport(playing: Boolean, onBack: () -> Unit, onPlay: () -> Unit, onForward: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically) {
-        // Amber like the mic sections they jump between, so they don't read as previous/next track.
-        if (hasSections) IconButton(onClick = onPrevious) {
-            Icon(Icons.Default.SkipPrevious, stringResource(R.string.mic_editor_previous), tint = AccentAmber)
+        FilledTonalIconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+            Icon(Icons.Default.Replay10, stringResource(R.string.mic_editor_back_10_description))
         }
-        FilledTonalButton(onClick = onBack, contentPadding = PaddingValues(horizontal = 12.dp),
-            modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = back }) {
-            Text(stringResource(R.string.mic_editor_back_10), fontFamily = FontFamily.Monospace)
-        }
-        FilledIconButton(onClick = onPlay, modifier = Modifier.size(56.dp)) {
-            Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                stringResource(if (playing) R.string.mic_editor_pause else R.string.mic_editor_play))
-        }
-        FilledTonalButton(onClick = onForward, contentPadding = PaddingValues(horizontal = 12.dp),
-            modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = forward }) {
-            Text(stringResource(R.string.mic_editor_forward_10), fontFamily = FontFamily.Monospace)
-        }
-        if (hasSections) IconButton(onClick = onNext) {
-            Icon(Icons.Default.SkipNext, stringResource(R.string.mic_editor_next), tint = AccentAmber)
-        }
-    }
-}
-
-/** "Start mic section here"; while one is open, "End mic section" with its length so far. */
-@Composable
-private fun PunchButton(model: SessionModel, onEnd: () -> Unit) {
-    val open = model.openStart
-    if (open == null) {
-        OutlinedButton(
-            onClick = { model.openStart = model.playhead.longValue },
-            border = BorderStroke(1.5.dp, AccentAmber),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = AccentAmber.copy(alpha = 0.08f), contentColor = AccentAmber),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) {
-            Icon(Icons.Default.Mic, null, Modifier.size(20.dp))
-            Text(" " + stringResource(R.string.mic_editor_start_section))
-        }
-    } else {
-        val resources = LocalResources.current
-        val length by remember(model, open) { derivedStateOf { resources.micDuration(abs(model.playhead.longValue - open)) } }
-        Button(
-            onClick = onEnd,
-            colors = ButtonDefaults.buttonColors(containerColor = AccentAmber, contentColor = BackgroundDark),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) {
-            Icon(Icons.Default.Mic, null, Modifier.size(20.dp))
-            Text(" " + stringResource(R.string.mic_editor_end_section, length))
-        }
-    }
-}
-
-/** The selected section's controls; the open section's card; or what to do when nothing is selected. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SectionPanel(model: SessionModel, onDelete: () -> Unit, onSplit: () -> Unit, onPlaySection: (MicSection) -> Unit) {
-    val open = model.openStart
-    val edit = model.edit
-    val section = edit.current
-    val index = edit.selected
-    when {
-        open != null -> EditorSection(stringResource(R.string.mic_editor_adding)) {
-            Text(stringResource(R.string.mic_editor_adding_hint, clockText(open)), style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary)
-            TextButton(onClick = { model.openStart = null }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        }
-        section == null || index == null -> EditorSection(stringResource(R.string.mic_editor_empty_title)) {
-            Text(stringResource(R.string.mic_editor_empty_hint), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-        }
-        else -> EditorSection(stringResource(R.string.mic_editor_section_title, index + 1, edit.sections.size)) {
-            val resources = LocalResources.current
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.mic_editor_range, clockText(section.startMillis, model.tenths),
-                    clockText(section.endMillis, model.tenths), resources.micDuration(section.endMillis - section.startMillis)),
-                    style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace, color = TextSecondary,
-                    modifier = Modifier.weight(1f))
-                if (section.markedLive) MarkedLiveTag()
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Outlined.Delete, stringResource(R.string.mic_editor_delete), tint = TextSecondary)
-                }
-            }
-            VolumeRow(section.gainDb) { model.edit = model.edit.withGain(it) }
-            EdgeSteppers(model, section)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                val canSplit by remember(model) { derivedStateOf { model.edit.canSplit(model.playhead.longValue) } }
-                OutlinedButton(onClick = onSplit, enabled = canSplit, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.mic_editor_split))
-                }
-                val fade = secondsValue(section.fadeMillis)
-                val fadeDescription = stringResource(R.string.mic_editor_fade_description,
-                    stringResource(R.string.mic_editor_step_seconds, fade))
-                AssistChip(
-                    onClick = { model.edit = model.edit.cycleFade() },
-                    label = { Text(stringResource(R.string.mic_editor_fade, stringResource(R.string.mic_editor_step_seconds, fade))) },
-                    modifier = Modifier.semantics { contentDescription = fadeDescription }
-                )
-                FilledTonalButton(onClick = { onPlaySection(section) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp))
-                    Text(" " + stringResource(R.string.mic_editor_play_section))
-                }
-            }
+        PlayButton(playing, onPlay, Modifier.size(56.dp))
+        FilledTonalIconButton(onClick = onForward, modifier = Modifier.size(48.dp)) {
+            Icon(Icons.Default.Forward10, stringResource(R.string.mic_editor_forward_10_description))
         }
     }
 }
 
 @Composable
-private fun MarkedLiveTag() {
-    Surface(shape = RoundedCornerShape(6.dp), color = AccentAmber.copy(alpha = 0.16f)) {
-        Text(stringResource(R.string.mic_editor_marked_live), style = MaterialTheme.typography.labelMedium, color = AccentAmber,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
+private fun PlayButton(playing: Boolean, onPlay: () -> Unit, modifier: Modifier) {
+    FilledIconButton(onClick = onPlay, modifier = modifier) {
+        Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
+            stringResource(if (playing) R.string.mic_editor_pause else R.string.mic_editor_play))
     }
 }
 
-/** Laid out like the editor's fade sliders; 1 dB steps, read out as "-6 dB" by TalkBack. */
+/** Laid out like the editor's fade sliders; whole dB, read out as "-6 dB" by TalkBack. */
 @Composable
 private fun VolumeRow(gainDb: Float, onChange: (Float) -> Unit) {
     val value = stringResource(R.string.mic_editor_db, dbText(gainDb))
@@ -752,102 +776,11 @@ private fun VolumeRow(gainDb: Float, onChange: (Float) -> Unit) {
             value = gainDb,
             onValueChange = { onChange(it.roundToInt().toFloat()) },
             valueRange = MicEdit.MIN_GAIN_DB..MicEdit.MAX_GAIN_DB,
-            steps = (MicEdit.MAX_GAIN_DB - MicEdit.MIN_GAIN_DB).toInt() - 1,
-            colors = SliderDefaults.colors(thumbColor = AccentAmber, activeTrackColor = AccentAmber,
-                inactiveTrackColor = AccentAmber.copy(alpha = 0.24f),
-                activeTickColor = BackgroundDark.copy(alpha = 0.4f), inactiveTickColor = AccentAmber.copy(alpha = 0.5f)),
             modifier = Modifier.semantics {
                 contentDescription = description
                 stateDescription = value
             }
         )
-    }
-}
-
-/** Tap alternative to dragging the edges: steps of 10 s down to 0.1 s, following the zoom. */
-@Composable
-private fun EdgeSteppers(model: SessionModel, section: MicSection) {
-    val step by remember(model) { derivedStateOf { stepMillis(model.windowMillis) } }
-    val amount = stringResource(R.string.mic_editor_step_seconds, secondsValue(step))
-    fun move(start: Boolean, delta: Long) {
-        val from = if (start) section.startMillis else section.endMillis
-        model.edit = model.edit.moveEdge(start, from + delta, model.durationMillis)
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-        Column {
-            Text(stringResource(R.string.mic_editor_start), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                StepButton(Icons.Default.ChevronLeft, stringResource(R.string.mic_editor_start_earlier, amount)) { move(true, -step) }
-                StepButton(Icons.Default.ChevronRight, stringResource(R.string.mic_editor_start_later, amount)) { move(true, step) }
-            }
-        }
-        Text(stringResource(R.string.mic_editor_step, amount), style = MaterialTheme.typography.labelSmall, color = TextSecondary,
-            modifier = Modifier.padding(bottom = 16.dp))
-        Column(horizontalAlignment = Alignment.End) {
-            Text(stringResource(R.string.mic_editor_end), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                StepButton(Icons.Default.ChevronLeft, stringResource(R.string.mic_editor_end_earlier, amount)) { move(false, -step) }
-                StepButton(Icons.Default.ChevronRight, stringResource(R.string.mic_editor_end_later, amount)) { move(false, step) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(48.dp)) { Icon(icon, description) }
-}
-
-/** Every mic section of the set; tapping one jumps there. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SectionsSheet(model: SessionModel, markers: List<TrackMarker>, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
-    val resources = LocalResources.current
-    val edit = model.edit
-    val total = edit.sections.sumOf { it.endMillis - it.startMillis }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.mic_editor_list_title), style = MaterialTheme.typography.headlineSmall)
-                Text(pluralStringResource(R.plurals.mic_editor_list_summary, edit.sections.size, edit.sections.size,
-                    resources.micDuration(total)), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-            }
-            IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(R.string.mic_editor_close_list)) }
-        }
-        LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            itemsIndexed(edit.sections) { index, section ->
-                val selected = index == edit.selected
-                val track = markers.count { it.positionMillis <= section.startMillis }
-                val meta = listOfNotNull(
-                    resources.micDuration(section.endMillis - section.startMillis),
-                    if (track > 0) stringResource(R.string.mic_editor_during_track, track) else null,
-                    if (section.markedLive) stringResource(R.string.mic_editor_marked_live_meta) else null
-                ).joinToString(" · ")
-                Surface(
-                    onClick = { onPick(index) },
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (selected) AccentAmber.copy(alpha = 0.12f) else BackgroundDark,
-                    border = if (selected) BorderStroke(1.5.dp, AccentAmber) else null
-                ) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(28.dp).background(if (selected) AccentAmber else SurfaceVariantDark, CircleShape),
-                            contentAlignment = Alignment.Center) {
-                            Text("${index + 1}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
-                                color = if (selected) BackgroundDark else MaterialTheme.colorScheme.onSurface)
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.mic_editor_span, clockText(section.startMillis), clockText(section.endMillis)),
-                                style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace)
-                            Text(meta, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                        }
-                        Text(stringResource(R.string.mic_editor_db, dbText(section.gainDb)), style = MaterialTheme.typography.labelLarge,
-                            fontFamily = FontFamily.Monospace, color = AccentAmber)
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -870,15 +803,3 @@ internal fun dbText(gainDb: Float): String = gainDb.roundToInt().let { if (it > 
 
 /** Signed whole milliseconds of a mic offset, "+38". */
 private fun offsetValue(micros: Long): String = (micros / 1000.0).roundToInt().let { if (it >= 0) "+$it" else "$it" }
-
-/** "10", "0.5": seconds without a trailing ".0". */
-private fun secondsValue(millis: Long): String =
-    if (millis % 1000 == 0L) "${millis / 1000}" else String.format(Locale.US, "%.1f", millis / 1000.0)
-
-/** Edge step for the timeline window: 10 s for the whole set down to 0.1 s at 10 s. */
-internal fun stepMillis(windowMillis: Long): Long = when {
-    windowMillis > 600_000 -> 10_000
-    windowMillis > 60_000 -> 1_000
-    windowMillis > 10_000 -> 500
-    else -> 100
-}

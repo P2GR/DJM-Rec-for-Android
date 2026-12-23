@@ -42,12 +42,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.annotation.StringRes
 import com.audiopro.djmrec.DjmRecApplication
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.RecordingState
 import com.audiopro.djmrec.ui.theme.AccentGreen
+import com.audiopro.djmrec.ui.theme.AccentRed
 import com.audiopro.djmrec.ui.theme.BackgroundDark
 import com.audiopro.djmrec.ui.theme.OutlineSubtle
 import com.audiopro.djmrec.ui.theme.SurfaceDark
@@ -143,16 +145,23 @@ fun MainScreen(viewModel: MainViewModel) {
         bottomBar = {
             if (!chromeless) NavigationBar(containerColor = SurfaceDark, tonalElevation = 0.dp) {
                 listOf(Destination.RECORDING, Destination.LIVE, Destination.RECORDINGS, Destination.SETTINGS).forEach { dest ->
+                    // Red while it runs: a recording that outlives its stream is easy to forget on another tab.
+                    val running = when (dest) {
+                        Destination.RECORDING -> recordingState is RecordingState.Recording || recordingState is RecordingState.Paused
+                        Destination.LIVE -> liveState.isActive
+                        else -> false
+                    }
                     NavigationBarItem(
                         selected = selectedDestination == dest,
                         onClick = { selectedDestination = dest },
-                        icon = { Icon(dest.icon, contentDescription = stringResource(dest.label)) },
-                        label = { Text(stringResource(dest.label)) },
+                        icon = { Icon(dest.icon, contentDescription = if (!running) null else stringResource(
+                            if (dest == Destination.LIVE) R.string.live_status_live else R.string.phone_mic_status_recording)) },
+                        label = { Text(stringResource(dest.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = BackgroundDark,
                             selectedTextColor = AccentGreen,
                             indicatorColor = AccentGreen,
-                            unselectedIconColor = TextSecondary,
+                            unselectedIconColor = if (running) AccentRed else TextSecondary,
                             unselectedTextColor = TextSecondary
                         )
                     )

@@ -1,5 +1,87 @@
 # Changelog
 
+## v0.49.0 (2026-12-23)
+
+See the BPM and the beats while you record, edit your set and the phone mic with fewer taps, and
+go live in three steps with streams that keep going on a bad network.
+
+### New
+- **BPM and beat marks while you record.** The recorder finds the tempo and the beats in the
+  incoming sound and marks them on the live waveform, as on a CDJ: white for every beat, red for
+  the first of each bar. The marks stay where they are, run on through a break, and are back
+  within seconds when you return from another screen. When you connect in the middle of a track,
+  or mix in one whose bars fall differently, red can need a few minutes to settle. Multitrack
+  shows the BPM only. The marks are just for you to see; nothing about them is saved.
+- **Twitch has its own button.** Pick it, open Twitch from the app and paste your stream key. The
+  server address is filled in, and the picture stays within what Twitch accepts.
+
+### Improved
+- **Screens move smoothly.** In the set editor the timeline folds into a slim bar with play, the
+  waveform and the time as you scroll down, and opens again at the top. Zooming, tools, panels and
+  the player in Recordings slide instead of jumping, and the app no longer flashes white when it
+  opens.
+- **Going live is three steps: Connect, Picture, Go live.** The app now remembers your platform,
+  stream key, picture and quality, so the next time you only check your levels and start. Stream
+  keys are kept encrypted on your phone.
+- **YouTube tells you what to do.** If your channel cannot go live yet, the app says so and opens
+  the right YouTube page. The first time, YouTube can take up to 24 hours to switch it on.
+- **Errors say what to do next.** A wrong stream key, an address that does not answer or a lost
+  connection each get their own message, right above the button, in your language. The app stops
+  trying after a few refusals instead of going on forever.
+- **Streams survive a bad network.** When the connection goes quiet, the app notices by itself
+  and keeps reconnecting for several minutes. On slow internet the picture gets simpler and the
+  sound stays whole. The recording is never affected. Extra destinations reconnect the same way,
+  and each one tells you when something is wrong with it.
+- **You can see why a stream ended.** The notification shows where you are live, and keeps the
+  reason when a stream stops by itself. End stream reacts at once, also while the video is still
+  being saved. The Record tab turns red while you record.
+- **Refused the microphone or camera by accident?** The app now explains why it needs it, with a
+  button to the Android setting where you turn it on.
+- **A simpler set editor.** Your set and the play button stay in view, with one tool at a time
+  below them: **Trim**, **Phone mic** or **Tracks**. The editor opens on your whole set, with
+  zoom in and out next to the time. Tap anywhere to move there. Format, loudness and the other
+  save choices moved to an **Export** screen that looks like Recording setup.
+- **Adding the phone mic takes one tap.** Go to a moment and tap **Add mic here** for a
+  20-second section, then drag its edges, or use **Add whole set**. Tap a section to change its
+  volume, split it or delete it.
+- **You can see and hear the crowd.** Phone mics record quietly, so the mic lane was nearly flat
+  and new sections were hard to hear. The lane now shows the loud moments, and a new section
+  starts at a level that fits your recording. The volume goes up to +24 dB. Solo the mic under
+  Tracks to hear everything it recorded.
+- **Splitting a mic section no longer leaves a dip in the sound.** The volume now moves smoothly
+  from one half to the other.
+- **What you hear is closer to what you export.** Playback in the editor now uses the export's
+  limiter instead of clipping when the mic and the set are loud together.
+- **The recorder shows more about the phone mic.** *+Phone mic* next to the format tells you
+  before you press Record that the mic will run, and its meter turns red when the mic overloads.
+  If the mic stopped during a set, such as after plugging in a headset, pausing and resuming the
+  set tries it again.
+
+### Fixed
+- **YouTube livestreams connect again.** The connection to YouTube, and to other secure servers
+  that need to know which name you are calling, was always refused.
+- **Phone only (record video) works again.** It stopped with an error before recording started.
+- **Artwork is upright and undistorted for viewers.** On an upright phone and on Mixcloud it
+  arrived on its side and stretched.
+- **Sound and picture match from the first second, and stay together.** Sound could run behind at
+  the start of a stream or after a hiccup of a busy phone, and slowly drifted with some mixers.
+- **Ending a stream no longer crashes the app now and then**, which also cut off the recording.
+- **SRT servers without a stream name work**, such as OBS and vMix. When an SRT server goes quiet
+  the app now notices and reconnects; it kept showing Live and used more and more memory.
+- **The camera view comes back** after the home screen or the lock screen. It stayed black.
+- **A recording cut off by a crash or an empty battery is recovered** the next time you open the
+  app. Unfinished files no longer show up in Recordings.
+- The level meters and the clock go back to zero when a recording or stream stops, and a question
+  about stopping it closes by itself.
+- A new recording or edit shows at the top of the list, and long names show their ending.
+- The 0 on the recorder's level meter is readable again; +3 was printed on top of it.
+
+### Removed
+- **The Do Not Disturb step in the setup, and its permission.** Nothing in the app used it.
+- **The Mark crowd moment button.** Moments you already marked are kept as mic sections.
+- **Listening levels per track, the fade button and the section list in the set editor.** Mute
+  and solo stay. Mic sections fade in and out by themselves.
+
 ## v0.48.2 (2026-12-18)
 
 ### Improved

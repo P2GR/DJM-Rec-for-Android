@@ -217,7 +217,7 @@ object StreamingSetupRepository {
             val video = requestAuthed(
                 session,
                 "GET",
-                "https://www.googleapis.com/youtube/v3/liveVideos" +
+                "https://www.googleapis.com/youtube/v3/videos" +
                     "?part=liveStreamingDetails&id=${encode(session.broadcastId)}"
             )
             val viewers = video.json.getJSONArray("items").optJSONObject(0)
@@ -264,7 +264,13 @@ object StreamingSetupRepository {
         url: String,
         body: String? = null
     ): JsonResponse {
-        var response = requestJson(method, url, youtubeHeaders(session), body)
+        // One lost call must not fail a running broadcast, or leave it open at the end.
+        var response = try {
+            requestJson(method, url, youtubeHeaders(session), body)
+        } catch (_: IOException) {
+            delay(YOUTUBE_POLL_INTERVAL_MS)
+            requestJson(method, url, youtubeHeaders(session), body)
+        }
         if (response.code == 401) {
             val fresh = accessTokenRefresher?.invoke()
             if (!fresh.isNullOrBlank()) {
@@ -318,6 +324,8 @@ object StreamingSetupRepository {
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             return JsonResponse(code, if (text.isBlank()) JSONObject() else JSONObject(text))
+        } catch (error: IOException) {
+            throw IOException("Could not reach YouTube. Check your internet connection.", error)
         } finally {
             connection.disconnect()
         }
@@ -328,6 +336,9 @@ object StreamingSetupRepository {
     }
 
     private fun apiError(operation: String, response: JsonResponse): IOException {
+        if (youtubeErrorReason(response) in setOf("liveStreamingNotEnabled", "livePermissionBlocked")) {
+            return IOException("Live streaming is not turned on for this YouTube channel. Open YouTube to turn it on.")
+        }
         val providerMessage = response.json.optJSONObject("error")?.optString("message")
             ?.takeIf(String::isNotBlank)
             ?: response.json.optString("message").takeIf(String::isNotBlank)

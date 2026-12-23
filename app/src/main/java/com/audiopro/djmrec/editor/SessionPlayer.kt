@@ -15,7 +15,7 @@ import kotlin.math.max
 /**
  * Plays the editor session from any position: the set, the recorded [tracks] that are heard,
  * and the phone mic through its sections (the export's own [MicFeed] and [MicEnvelope]), each
- * at its listening gain. No trim, level or limiter: the sum is clipped at full scale. Control
+ * at its listening gain, through the export's limiter. No trim, fades or loudness change. Control
  * it from the main thread; decoding and output run on one worker thread.
  */
 internal class SessionPlayer(
@@ -129,6 +129,7 @@ internal class SessionPlayer(
             val stem = DoubleArray(BLOCK_FRAMES * 2)
             val micBlock = DoubleArray(BLOCK_FRAMES)
             val floats = FloatArray(BLOCK_FRAMES * 2)
+            val limiter = OfflineLimiter(sampleRate, 2)
             while (live()) {
                 val frames = set.read(raw, BLOCK_FRAMES)
                 if (frames <= 0) break
@@ -147,7 +148,8 @@ internal class SessionPlayer(
                     for (i in 0 until frames) micBlock[i] *= micGain
                     envelope.mixInto(mix, micBlock, frames, position)
                 }
-                for (i in 0 until frames * 2) floats[i] = mix[i].coerceIn(-1.0, 1.0).toFloat()
+                limiter.process(mix, frames)
+                for (i in 0 until frames * 2) floats[i] = mix[i].toFloat()
                 var written = 0
                 while (written < frames * 2 && live()) {
                     val count = track.write(floats, written, frames * 2 - written, AudioTrack.WRITE_BLOCKING)

@@ -7,30 +7,25 @@ import java.net.URI
 enum class LivePlatform(
     val label: String,
     val defaultServerUrl: String,
-    val setupHint: String,
-    val setupUrl: String?
+    /** Where the user finds the stream key, or turns live streaming on. */
+    val setupUrl: String? = null,
+    /** The most video the service takes; a higher [LiveStreamQuality] is sent at this rate. */
+    val maxVideoBitrate: Int = Int.MAX_VALUE
 ) {
-    YOUTUBE(
-        "YouTube",
-        "rtmps://a.rtmps.youtube.com/live2",
-        "Connect Google to create a private, unlisted, or public broadcast automatically.",
-        "https://studio.youtube.com/"
-    ),
-    MIXCLOUD(
-        "Mixcloud",
-        "rtmp://rtmp.mixcloud.com/broadcast",
-        "Mixcloud Pro required. Open Mixcloud setup and paste its reusable key.",
-        "https://www.mixcloud.com/live/new/"
-    ),
-    CUSTOM("Custom", "", "Enter an RTMP, RTMPS or SRT server and its stream key.", null),
+    YOUTUBE("YouTube", "rtmps://a.rtmps.youtube.com/live2", "https://www.youtube.com/features"),
+    TWITCH("Twitch", "rtmps://ingest.global-contribute.live-video.net/app",
+        "https://dashboard.twitch.tv/settings/stream", 6_000_000),
+    /** Mixcloud warns of viewer buffering above 3500 kbps; the margin covers encoder overshoot. */
+    MIXCLOUD("Mixcloud", "rtmp://rtmp.mixcloud.com/broadcast", "https://www.mixcloud.com/live/new/", 3_000_000),
+    CUSTOM("Custom server", ""),
     /** No stream: camera video with mixer audio is only saved to the phone. */
-    LOCAL("Phone only (record video)", "", "Save camera video with mixer audio to Movies/DJMRec. Nothing is streamed.", null)
+    LOCAL("Phone only (record video)", "")
 }
 
 enum class LiveVideoMode(@StringRes val label: Int) {
-    ARTWORK(R.string.live_mode_artwork),
     BACK_CAMERA(R.string.live_mode_rear),
-    FRONT_CAMERA(R.string.live_mode_front)
+    FRONT_CAMERA(R.string.live_mode_front),
+    ARTWORK(R.string.live_mode_artwork)
 }
 
 /**
@@ -77,10 +72,9 @@ data class LiveStreamConfig(
     /** More full stream URLs (server and key in one), each sent the same encoded stream. */
     val extraDestinations: List<String> = emptyList()
 ) {
-    /** Video bitrate follows the selected [quality] preset; Mixcloud gets at most [MIXCLOUD_MAX_VIDEO_BITRATE]. */
+    /** Video bitrate follows the selected [quality], up to what the platform takes. */
     val videoBitrate: Int
-        get() = if (platform == LivePlatform.MIXCLOUD) minOf(quality.videoBitrate, MIXCLOUD_MAX_VIDEO_BITRATE)
-            else quality.videoBitrate
+        get() = minOf(quality.videoBitrate, platform.maxVideoBitrate)
 
     /**
      * The encoded frame is 16:9. Mixcloud's player is 16:9 only, so it gets one even with the
@@ -106,7 +100,7 @@ data class LiveStreamConfig(
         require(!key.any(Char::isWhitespace)) { "Stream key cannot contain spaces" }
         if (server.startsWith("srt://")) {
             // SRT servers name the stream in the streamid; some take it in the URL instead.
-            return if (key.isEmpty()) server else "$server${if ('?' in server) '&' else '?'}streamid=$key"
+            return if (key.isEmpty()) named(server) else withStreamId(server, key)
         }
         require(key.isNotEmpty()) { "Stream key is required" }
         return "$server/$key"
@@ -126,13 +120,17 @@ data class LiveStreamConfig(
                 }
             }.onFailure { throw IllegalArgumentException("Extra destination ${index + 1}: ${it.message}") }
         }
-        return urls
+        return urls.map { if (it.startsWith("srt://")) named(it) else it }
     }
 
     companion object {
         const val MAX_EXTRA_DESTINATIONS = 3
-        /** Mixcloud warns of viewer buffering above 3500 kbps; the margin covers encoder overshoot. */
-        const val MIXCLOUD_MAX_VIDEO_BITRATE = 3_000_000
+
+        private fun withStreamId(srt: String, id: String) = "$srt${if ('?' in srt) '&' else '?'}streamid=$id"
+
+        /** Receivers such as OBS and vMix need no stream name and ignore one, but the library refuses to call without. */
+        private fun named(srt: String) =
+            if ("streamid=" in srt || URI(srt).path.trim('/').isNotEmpty()) srt else withStreamId(srt, "live")
 
         private fun checkStreamUrl(url: String) {
             require(url.startsWith("rtmp://") || url.startsWith("rtmps://") || url.startsWith("srt://")) {
@@ -151,6 +149,7 @@ enum class LiveStreamStatus {
     CONNECTING,
     RECONNECTING,
     LIVE,
+    ENDING,
     ERROR
 }
 
@@ -179,16 +178,13 @@ data class LiveStreamState(
     /** Storage/recording warning for the video file, shown next to the stream status. */
     val videoMessage: String? = null,
     /** Trouble with an extra destination; the main stream is unaffected. */
-    val extraMessage: String? = null,
+    val extraMessages: List<String> = emptyList(),
     /** Frame rate and bitrate are reduced because the phone is overheating. */
     val overheated: Boolean = false,
     val cameraLocks: CameraLocks = CameraLocks()
 ) {
     val isActive: Boolean
-        get() = status == LiveStreamStatus.PREPARING ||
-            status == LiveStreamStatus.CONNECTING ||
-            status == LiveStreamStatus.RECONNECTING ||
-            status == LiveStreamStatus.LIVE
+        get() = status != LiveStreamStatus.IDLE && status != LiveStreamStatus.ERROR
 
     val usesCamera: Boolean
         get() = videoMode == LiveVideoMode.BACK_CAMERA || videoMode == LiveVideoMode.FRONT_CAMERA

@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import android.view.SurfaceView
 import androidx.core.content.ContextCompat
@@ -15,6 +16,8 @@ import androidx.lifecycle.viewModelScope
 import com.audiopro.djmrec.BuildConfig
 import com.audiopro.djmrec.DjmRecApplication
 import com.audiopro.djmrec.audio.AudioEngine
+import com.audiopro.djmrec.audio.BeatGrid
+import com.audiopro.djmrec.audio.BeatTracker
 import com.audiopro.djmrec.audio.ChannelLevel
 import com.audiopro.djmrec.audio.MultitrackLayout
 import com.audiopro.djmrec.audio.PhoneMicState
@@ -29,6 +32,7 @@ import com.audiopro.djmrec.streaming.LiveStreamState
 import com.audiopro.djmrec.streaming.LiveStreamStatus
 import com.audiopro.djmrec.streaming.LiveVideoMode
 import com.audiopro.djmrec.streaming.LivePlatform
+import com.audiopro.djmrec.streaming.StreamKeyVault
 import com.audiopro.djmrec.streaming.StreamSetupState
 import com.audiopro.djmrec.streaming.StreamSetupStatus
 import com.audiopro.djmrec.streaming.StreamingSetupRepository
@@ -51,6 +55,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
@@ -128,9 +134,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** The phone mic during the set being recorded; Off when it is not part of it. */
     private val _phoneMicState = MutableStateFlow<PhoneMicState>(PhoneMicState.Off)
     val phoneMicState: StateFlow<PhoneMicState> = _phoneMicState.asStateFlow()
-    private val _crowdMarks = MutableStateFlow(0)
-    val crowdMarks: StateFlow<Int> = _crowdMarks.asStateFlow()
-    fun addCrowdMark() { boundService?.addCrowdMark() }
     // Default ON unless the user granted the battery-optimization exemption (Background usage):
     // without it Android may kill capture when the screen sleeps, so staying awake is safer.
     private val batteryExempt: Boolean = runCatching {
@@ -239,6 +242,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _waveformBins = MutableStateFlow(emptyWaveform)
     val waveformBins: StateFlow<FloatArray> = _waveformBins.asStateFlow()
 
+    private val beatTracker = BeatTracker()
+    /** The beats in the waveform, found while a screen shows them; never stored. */
+    val beats: StateFlow<BeatGrid?> = _waveformBins.map { beatTracker.accept(it, SystemClock.elapsedRealtimeNanos()) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
     private val _recordingHealth = MutableStateFlow(RecordingHealth.Ready)
     val recordingHealth: StateFlow<RecordingHealth> = _recordingHealth.asStateFlow()
 
@@ -248,9 +257,49 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val youtubeCoordinator = (application as DjmRecApplication).youtubeCoordinator
     val streamSetupState = youtubeCoordinator.streamSetupState
     val youtubeBroadcastState = youtubeCoordinator.youtubeBroadcastState
-    val liveStreamKey = androidx.compose.runtime.mutableStateOf("")
-    /** Full URLs with keys; memory-only like [liveStreamKey]. */
-    val liveExtraDestinations = androidx.compose.runtime.mutableStateOf(listOf<String>())
+
+    /**
+     * Where Go Live streams to. The last choice is filled in again, so a stream key is entered once:
+     * keys are kept encrypted ([StreamKeyVault]) and never put in the screen's saved state.
+     */
+    val livePlatform = androidx.compose.runtime.mutableStateOf(
+        LivePlatform.entries.firstOrNull { it.name == prefs.getString("live_platform", null) } ?: LivePlatform.YOUTUBE)
+    val liveStreamKey by lazy { androidx.compose.runtime.mutableStateOf(savedStreamKey()) }
+    /** Full URLs with keys. */
+    val liveExtraDestinations by lazy {
+        androidx.compose.runtime.mutableStateOf(
+            StreamKeyVault.open(prefs.getString("live_extras", null)).split('\n').filter(String::isNotBlank))
+    }
+    private fun savedStreamKey() = StreamKeyVault.open(prefs.getString("live_key_${livePlatform.value.name}", null))
+    fun savedLiveServer(): String =
+        if (livePlatform.value == LivePlatform.CUSTOM) prefs.getString("live_server", null).orEmpty()
+        else livePlatform.value.defaultServerUrl
+    /** What viewers saw last time; null before the first stream. */
+    val savedLiveVideoMode: LiveVideoMode?
+        get() = LiveVideoMode.entries.firstOrNull { it.name == prefs.getString("live_video_mode", null) }
+    val savedYouTubePrivacy: YouTubePrivacy
+        get() = YouTubePrivacy.entries.firstOrNull { it.name == prefs.getString("live_youtube_privacy", null) } ?: YouTubePrivacy.UNLISTED
+
+    fun setLivePlatform(value: LivePlatform) {
+        prefs.edit().putString("live_platform", value.name).apply()
+        livePlatform.value = value
+        liveStreamKey.value = savedStreamKey()
+    }
+
+    /** YouTube makes a new key for every broadcast, so only typed keys are kept. */
+    private fun rememberLiveSetup(config: LiveStreamConfig) {
+        // Off the main thread: the Keystore can take a few frames. If it fails, the key is asked again next time.
+        viewModelScope.launch(Dispatchers.IO) {
+            fun seal(text: String) = runCatching { StreamKeyVault.seal(text) }.getOrNull()
+            prefs.edit().apply {
+                putString("live_video_mode", config.videoMode.name)
+                putString("live_extras", seal(config.extraDestinations.joinToString("\n")))
+                if (config.platform == LivePlatform.CUSTOM) putString("live_server", config.serverUrl)
+                if (config.streams && config.platform != LivePlatform.YOUTUBE)
+                    putString("live_key_${config.platform.name}", seal(config.streamKey))
+            }.apply()
+        }
+    }
 
     /**
      * True while the fullscreen camera console is showing. Closing it returns to the app
@@ -371,7 +420,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope.launch { service.trackLevels.collect { _trackLevelsRaw.value = it } }
             viewModelScope.launch { service.masterChannelOffset.collect { _masterChannelOffset.value = it } }
             viewModelScope.launch { service.phoneMic.collect { _phoneMicState.value = it } }
-            viewModelScope.launch { service.crowdMarks.collect { _crowdMarks.value = it } }
             viewModelScope.launch {
                 service.trackChannels.collect { channels ->
                     _trackChannels.value = channels
@@ -868,11 +916,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startLiveStream(config: LiveStreamConfig) {
         lastLiveConfig = config
+        rememberLiveSetup(config)
         if (config.videoMode != LiveVideoMode.ARTWORK) cameraConsoleOpen.value = true
         val context = getApplication<Application>()
         _liveStreamState.value = LiveStreamState(
             status = LiveStreamStatus.PREPARING,
-            message = "Arming USB mixer",
+            message = "Getting the mixer ready",
             platform = config.platform,
             videoMode = config.videoMode
         )
@@ -907,7 +956,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             _liveStreamState.value = LiveStreamState(
                 status = LiveStreamStatus.PREPARING,
-                message = "Starting ${config.platform.label} encoders",
+                message = "Getting ready",
                 platform = config.platform,
                 videoMode = config.videoMode
             )
@@ -937,6 +986,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         youtubeCoordinator.finishYouTubeSession()
     }
 
+    fun clearLiveError() {
+        boundService?.clearLiveError()
+    }
+
     /** Restarts the stream into the YouTube broadcast that dropped, keeping its watch link. */
     fun resumeYouTubeBroadcast() {
         val config = lastLiveConfig?.takeIf { it.platform == LivePlatform.YOUTUBE } ?: return
@@ -959,8 +1012,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Free space for the Go Live storage estimate; Long.MAX_VALUE when unknown. */
     fun freeStorageBytes(): Long = com.audiopro.djmrec.storage.RecordingOutputManager.freeBytes()
 
-    fun prepareYouTubeDestination(accessToken: String, title: String, privacy: YouTubePrivacy) =
+    fun prepareYouTubeDestination(accessToken: String, title: String, privacy: YouTubePrivacy) {
+        prefs.edit().putString("live_youtube_privacy", privacy.name).apply()
         youtubeCoordinator.prepareYouTubeDestination(accessToken, title, privacy)
+    }
     fun setStreamSetupError(platform: LivePlatform, message: String) = youtubeCoordinator.setStreamSetupError(platform, message)
     fun consumeStreamCredentials() = youtubeCoordinator.consumeStreamCredentials()
     fun cancelStreamSetup() = youtubeCoordinator.cancelStreamSetup()
@@ -976,7 +1031,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         boundService?.attachLivePreview(surfaceView)
     }
 
-    fun detachLivePreview() {
+    fun detachLivePreview(surfaceView: SurfaceView) {
+        if (livePreview !== surfaceView) return // a newer view has taken over
         boundService?.detachLivePreview()
         livePreview = null
     }
@@ -1035,7 +1091,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
-        detachLivePreview()
+        livePreview?.let(::detachLivePreview)
         if (isBound) {
             getApplication<Application>().unbindService(connection)
             isBound = false

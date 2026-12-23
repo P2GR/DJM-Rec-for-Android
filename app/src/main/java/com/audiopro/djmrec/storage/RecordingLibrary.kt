@@ -82,7 +82,7 @@ object RecordingLibrary {
             MediaStore.Audio.Media.SIZE, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.DATE_MODIFIED, MediaStore.Audio.Media.IS_PENDING)
         val indexedNames = mutableSetOf<String>()
         return buildList {
-            context.contentResolver.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, columns,
+            context.contentResolver.query(includingPending(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI), columns,
                 "${MediaStore.Audio.Media.RELATIVE_PATH}=?",
                 arrayOf("Music/DJMRec/"), "${MediaStore.Audio.Media.DATE_MODIFIED} DESC")?.use { cursor ->
                 while (cursor.moveToNext()) {
@@ -95,12 +95,13 @@ object RecordingLibrary {
                 }
             }
             // Older versions wrote direct files. Keep them accessible without moving or
-            // deleting originals; exclude indexed rows, including every pending capture.
+            // deleting originals; exclude indexed rows, including every pending capture. From
+            // Android 11 on, pending and trashed files sit there under a hidden name (".pending-…").
             val publicDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "DJMRec")
             val privateDir = context.getExternalFilesDir(Environment.DIRECTORY_MUSIC)?.let { File(it, "DJMRec") }
             listOfNotNull(publicDir, privateDir).forEach { dir ->
                 dir.listFiles().orEmpty().filter { file ->
-                    file.isFile && file.extension.lowercase() in listOf("wav", "flac", "mp3") &&
+                    file.isFile && !file.isHidden && file.extension.lowercase() in listOf("wav", "flac", "mp3") &&
                         (dir != publicDir || file.name !in indexedNames)
                 }.forEach { file ->
                     val duration = runCatching {

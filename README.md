@@ -73,10 +73,10 @@ track next to the master, for example each deck post-fader, ready to mix again i
 Turn on **Also record the phone mic** in Recording setup to record the room and the crowd with
 the phone's built-in mic, on its own track next to the set.
 
-- The mic opens when you press **Record** and stays out of your set. Tap **Mark crowd moment**
-  while you play to mark the moments worth keeping.
-- In the set editor, choose the parts of the mic that sound through the set, each with its own
-  volume and fades. The mic is lined up with the set automatically.
+- The mic opens when you press **Record** and stays out of your set.
+- In the set editor, go to a moment and tap **Add mic here** to let the mic sound through the
+  set. Each section has its own volume and can be moved, split or deleted. The mic is lined up
+  with the set automatically.
 - The mic is saved as `99 Phone mic` in the set's tracks folder, kept in time with the mixer for
   the whole set. If Android does not let the app use the mic, the set records without it.
 
@@ -86,12 +86,12 @@ the phone's built-in mic, on its own track next to the set.
   <tr>
     <td width="33%" valign="top"><h3>🎙️ Studio recording</h3><p>WAV, FLAC and MP3 (320 kbps) with pause/resume and an optional MP3 copy.</p></td>
     <td width="33%" valign="top"><h3>🎚️ Multitrack</h3><p>Every mixer channel on its own track next to the master, sample-aligned, with per-track gain.</p></td>
-    <td width="33%" valign="top"><h3>🌊 CDJ waveform</h3><p>3-band RGB waveform with stereo meters and clip warnings.</p></td>
+    <td width="33%" valign="top"><h3>🌊 CDJ waveform</h3><p>3-band RGB waveform with live BPM and beat marks, stereo meters and clip warnings.</p></td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Safe capture</h3><p>-1 dBFS safety limiter, 15-second pre-record buffer, leading-silence trim and auto-stop.</p></td>
-    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Every track in its own lane with mute, solo and a listening level; trim, fades and loudness normalization (BS.1770 LUFS); bring in parts of the phone mic; export to MP3, WAV or FLAC at the original rate or 48/44.1 kHz, 24- or 16-bit. Track markers become a cue sheet or YouTube chapters.</p></td>
-    <td width="33%" valign="top"><h3>🔴 Livestream &amp; video</h3><p>YouTube, Mixcloud, RTMP and SRT streaming, several destinations at once, with local recording and one MP4 video per set.</p></td>
+    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Every track in its own lane with mute and solo; trim, fades and loudness normalization (BS.1770 LUFS); bring in parts of the phone mic; export to MP3, WAV or FLAC at the original rate or 48/44.1 kHz, 24- or 16-bit. Track markers become a cue sheet or YouTube chapters.</p></td>
+    <td width="33%" valign="top"><h3>🔴 Livestream &amp; video</h3><p>YouTube, Twitch, Mixcloud, RTMP and SRT streaming, several destinations at once, with local recording and one MP4 video per set.</p></td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>📱 Long-set ready</h3><p>Background recording, persistent notification, set library, battery and heat warnings. In 13 languages, or the phone's own.</p></td>

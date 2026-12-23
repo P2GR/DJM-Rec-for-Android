@@ -1,6 +1,9 @@
 ﻿package com.audiopro.djmrec.ui
 
+import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +27,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.audiopro.djmrec.BuildConfig
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.ui.theme.TextSecondary
@@ -150,9 +154,7 @@ fun SettingsScreen(viewModel: MainViewModel) {
         PreferenceSwitch(stringResource(R.string.settings_keep_awake), stringResource(R.string.settings_keep_awake_detail), keepScreen, viewModel::setKeepScreenOn)
         Text(stringResource(R.string.settings_background), style = MaterialTheme.typography.titleLarge)
         Text(stringResource(R.string.settings_background_detail), color = TextSecondary)
-        OutlinedButton(onClick = {
-            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
-        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_android_app_settings)) }
+        AppSettingsButton()
         Text(stringResource(R.string.settings_updates), style = MaterialTheme.typography.titleLarge)
         Surface(shape = RoundedCornerShape(20.dp), tonalElevation = 1.dp) {
             Column(Modifier.fillMaxWidth().padding(16.dp),
@@ -231,6 +233,42 @@ private fun SilenceAutoStopPreference(minutes: Int, onChange: (Int) -> Unit) {
                     )
                 }
             }
+        }
+    }
+}
+
+/** Android's page for this app, the only place to turn on a permission that was refused twice. */
+private fun Context.openAppSettings() =
+    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+
+@Composable
+internal fun AppSettingsButton() {
+    val context = LocalContext.current
+    OutlinedButton(onClick = { context.openAppSettings() }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.settings_android_app_settings))
+    }
+}
+
+/** Runs what needs the mixer's sound once Android allows it; after a refusal it says why and where to turn it on. */
+@Composable
+internal fun rememberMicrophoneAccess(): (() -> Unit) -> Unit {
+    val context = LocalContext.current
+    var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var refused by remember { mutableStateOf(false) }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) pending?.invoke() else refused = true
+        pending = null
+    }
+    if (refused) AlertDialog(onDismissRequest = { refused = false },
+        title = { Text(stringResource(R.string.onboarding_microphone_title)) },
+        text = { Text(stringResource(R.string.onboarding_microphone_detail)) },
+        confirmButton = { TextButton(onClick = { refused = false; context.openAppSettings() }) { Text(stringResource(R.string.settings_android_app_settings)) } },
+        dismissButton = { TextButton(onClick = { refused = false }) { Text(stringResource(R.string.action_cancel)) } })
+    return { action ->
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) action()
+        else {
+            pending = action
+            request.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
 }

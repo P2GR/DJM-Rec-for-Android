@@ -1,7 +1,6 @@
 package com.audiopro.djmrec.ui
 
 import android.Manifest
-import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -34,7 +33,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Notifications
@@ -54,6 +52,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -85,9 +84,8 @@ import com.audiopro.djmrec.ui.theme.TextSecondary
 
 /**
  * First-run setup stepper. Collects every permission DJM REC needs (microphone, notifications,
- * camera), the two special-access grants that only Android Settings can give (Do Not Disturb
- * access and battery-optimisation exclusion for background capture), and finally the per-device
- * USB access prompt for the mixer.
+ * camera), the battery-optimisation exclusion for background capture that only Android Settings
+ * can give, and finally the per-device USB access prompt for the mixer.
  *
  * The stepper is hand-rolled on Material 3 to match the app's existing dark styling; each step
  * is either `required` (Continue stays disabled until granted, with "Skip for now" as the escape
@@ -128,13 +126,6 @@ private enum class OnboardingStep(
         required = false,
         actionLabel = R.string.onboarding_camera_action
     ),
-    DND(
-        title = R.string.onboarding_dnd_title,
-        detail = R.string.onboarding_dnd_detail,
-        icon = Icons.Filled.DoNotDisturbOn,
-        required = false,
-        actionLabel = R.string.onboarding_dnd_action
-    ),
     BACKGROUND(
         title = R.string.onboarding_background_title,
         detail = R.string.onboarding_background_detail,
@@ -155,7 +146,6 @@ private class GrantState(
     val microphone: Boolean,
     val notifications: Boolean,
     val camera: Boolean,
-    val dnd: Boolean,
     val background: Boolean
 ) {
     fun isGranted(step: OnboardingStep): Boolean = when (step) {
@@ -163,7 +153,6 @@ private class GrantState(
         OnboardingStep.MICROPHONE -> microphone
         OnboardingStep.NOTIFICATIONS -> notifications
         OnboardingStep.CAMERA -> camera
-        OnboardingStep.DND -> dnd
         OnboardingStep.BACKGROUND -> background
         OnboardingStep.USB -> true // Per-device prompt; handled by its own step content.
     }
@@ -177,8 +166,6 @@ private fun currentGrants(context: Context): GrantState = GrantState(
     notifications = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
         hasRuntimePermission(context, Manifest.permission.POST_NOTIFICATIONS),
     camera = hasRuntimePermission(context, Manifest.permission.CAMERA),
-    dnd = (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-        .isNotificationPolicyAccessGranted,
     background = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
         .isIgnoringBatteryOptimizations(context.packageName)
 )
@@ -194,7 +181,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
     var refreshTick by remember { mutableIntStateOf(0) }
     val grants = remember(refreshTick) { currentGrants(context) }
 
-    // Re-check after returning from Android Settings (DND access, battery optimisation).
+    // Re-check after returning from Android Settings (battery optimisation).
     DisposableEffect(context) {
         val activity = context as? ComponentActivity
         val observer = LifecycleEventObserver { _, event ->
@@ -204,9 +191,11 @@ fun OnboardingScreen(onFinished: () -> Unit) {
         onDispose { activity?.lifecycle?.removeObserver(observer) }
     }
 
+    // After a second refusal Android no longer asks, and the button would seem broken.
+    var refused by remember(stepIndex) { mutableStateOf(false) }
     val runtimeLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { refreshTick++ }
+    ) { refused = it.containsValue(false); refreshTick++ }
 
     val settingsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -289,7 +278,8 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                             )
                         }
 
-                        GrantStatusChip(granted = stepGranted, step = step)
+                        // Nothing to grant on the welcome page, and USB access is asked per mixer.
+                        if (step != OnboardingStep.WELCOME && step != OnboardingStep.USB) GrantStatusChip(granted = stepGranted, step = step)
 
                         when (step) {
                             OnboardingStep.MICROPHONE,
@@ -305,18 +295,8 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                                         onClick = { runtimeLauncher.launch(arrayOf(permission)) },
                                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                     ) { Text(stringResource(step.actionLabel)) }
+                                    if (refused) AppSettingsButton()
                                 }
-                            }
-
-                            OnboardingStep.DND -> {
-                                if (!stepGranted) OutlinedButton(
-                                    onClick = {
-                                        settingsLauncher.launch(
-                                            Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
-                                        )
-                                    },
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                ) { Text(stringResource(step.actionLabel ?: R.string.onboarding_dnd_action)) }
                             }
 
                             OnboardingStep.BACKGROUND -> {
@@ -514,7 +494,6 @@ private fun PendingSummary(grants: GrantState) {
     val pending = listOfNotNull(
         R.string.onboarding_pending_microphone.takeUnless { grants.microphone },
         R.string.onboarding_pending_notifications.takeUnless { grants.notifications },
-        R.string.onboarding_pending_dnd.takeUnless { grants.dnd },
         R.string.onboarding_pending_background.takeUnless { grants.background }
     ).map { stringResource(it) }
     if (pending.isEmpty()) return

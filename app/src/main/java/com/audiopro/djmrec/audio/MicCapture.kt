@@ -60,6 +60,9 @@ enum class PhoneMicFailure(@get:StringRes val text: Int) {
 class MicCapture(private val context: Context) {
     private val _state = MutableStateFlow<PhoneMicState>(PhoneMicState.Off)
     val state: StateFlow<PhoneMicState> = _state.asStateFlow()
+    /** Why this set is missing (part of) the mic, also when a later [resume] brought it back; null once stopped. */
+    @Volatile var failure: PhoneMicFailure? = null
+        private set
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -115,9 +118,10 @@ class MicCapture(private val context: Context) {
         _state.value = PhoneMicState.Paused(silenced = false)
     }
 
+    /** A mic that failed mid-set gets another try here, such as after a headset was unplugged. */
     @Synchronized
     fun resume() {
-        if (record == null || _state.value != PhoneMicState.Paused(silenced = false)) return
+        if (record == null || _state.value.let { it != PhoneMicState.Paused(silenced = false) && it !is PhoneMicState.Failed }) return
         capture(newRecording = false)?.let(::halt)
     }
 
@@ -137,6 +141,7 @@ class MicCapture(private val context: Context) {
         effects.forEach { runCatching { it.release() } }
         effects.clear()
         silenced = false
+        failure = null
         _state.value = PhoneMicState.Off
     }
 
@@ -144,11 +149,12 @@ class MicCapture(private val context: Context) {
     @Synchronized
     fun unavailable(reason: PhoneMicFailure): PhoneMicFailure {
         stop()
+        failure = reason
         _state.value = PhoneMicState.Failed(reason)
         return reason
     }
 
-    /** The mic failed mid-set: its channel records silence from here on. */
+    /** The mic failed mid-set: its channel records silence until a [resume] gets it back. */
     @Synchronized
     private fun halt(reason: PhoneMicFailure) {
         if (record == null || _state.value is PhoneMicState.Failed) return
@@ -156,6 +162,7 @@ class MicCapture(private val context: Context) {
         stopReader()
         AudioEngine.endPhoneMic()
         runCatching { record?.stop() }
+        failure = reason
         _state.value = PhoneMicState.Failed(reason)
     }
 

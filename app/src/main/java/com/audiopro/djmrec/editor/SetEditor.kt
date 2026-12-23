@@ -2,6 +2,7 @@ package com.audiopro.djmrec.editor
 
 import android.content.Context
 import android.net.Uri
+import android.provider.MediaStore
 import android.util.Log
 import com.audiopro.djmrec.audio.RecordingFormat
 import com.audiopro.djmrec.storage.LibraryRecording
@@ -272,8 +273,11 @@ object SetEditor {
                 .filter { it.positionMillis in settings.trimStartMillis until keptEnd }
                 .map { it.copy(positionMillis = it.positionMillis - settings.trimStartMillis) })
         }
+        // Android adds " (1)" to a second edit of the same set; its tracks belong in a folder of that name.
+        val savedName = context.contentResolver.query(uri, arrayOf(MediaStore.Audio.Media.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: name
         // Tracks keep their level, rate and depth (they are stems): only the trim and fades follow the set.
-        val folder = RecordingLibrary.tracksPath(RecordingLibrary.setNameOf(name.substringBeforeLast('.'))).removeSuffix("/")
+        val folder = RecordingLibrary.tracksPath(RecordingLibrary.setNameOf(savedName.substringBeforeLast('.'))).removeSuffix("/")
         tracks.forEachIndexed { index, track ->
             val format = if (track.extension == "flac") RecordingFormat.FLAC else RecordingFormat.WAV
             runCatching {
@@ -282,10 +286,10 @@ object SetEditor {
                     analysis.sampleRate, bits, stereo = false) { (1 + index + it) / files }
             }.onFailure { error ->
                 if (error is CancellationException) throw error
-                throw java.io.IOException("$name was saved, but track ${track.displayName} failed: ${error.message ?: "write error"}")
+                throw java.io.IOException("$savedName was saved, but track ${track.displayName} failed: ${error.message ?: "write error"}")
             }
         }
-        return uri to name
+        return uri to savedName
     }
 
     /** Renders one edited file; [progress] maps this file's 0..1 to the whole export's. */
@@ -400,7 +404,7 @@ object SetEditor {
         (sample * 2147483648.0).roundToLong().coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
 
     internal fun editedName(title: String, format: RecordingFormat): String {
-        val base = title.removeSuffix(" (edit)").take(90)
+        val base = title.replace(Regex(" \\(edit\\)( \\(\\d+\\))?$"), "").take(90)
         return "$base (edit).${format.extension}"
     }
 }

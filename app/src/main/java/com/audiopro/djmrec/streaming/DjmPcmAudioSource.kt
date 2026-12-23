@@ -19,8 +19,9 @@ class DjmPcmAudioSource(
     @Volatile
     private var running = false
     private var worker: Thread? = null
-    // RootEncoder 2.7.x configures AAC MediaCodec for 8192-byte PCM input buffers.
-    private val inputSize = 8 * 1024
+    // RootEncoder 2.7.x configures AAC MediaCodec for 8192-byte PCM input buffers and cuts off what is
+    // longer, so this leaves room for the frame PcmFrameClock may repeat.
+    private val inputSize = 8 * 1024 - 4
     private var pcmSampleRate = 48000
 
     override fun create(
@@ -37,7 +38,7 @@ class DjmPcmAudioSource(
         if (running) return
         this.getMicrophoneData = getMicrophoneData
         if (!AudioEngine.startLivePcm()) {
-            onFailure("DJM audio stream is not available")
+            onFailure(NO_MIXER_SOUND)
             return
         }
         running = true
@@ -62,7 +63,7 @@ class DjmPcmAudioSource(
                             intervalPeak = maxOf(intervalPeak, abs(sample).coerceAtMost(32_767))
                             index += 2
                         }
-                        val block = clock.next(converter.convert(buffer, bytesRead), TimeUtils.getCurrentTimeMicro())
+                        val block = clock.next(converter.convert(buffer, bytesRead), TimeUtils.getCurrentTimeMicro()) ?: continue
                         // Encoder queues frames asynchronously. Each owns its PCM until consumed.
                         getMicrophoneData.inputPCMData(Frame(block.pcm, 0, block.pcm.size, block.timeMicros))
                         totalBytes += block.pcm.size
@@ -76,7 +77,7 @@ class DjmPcmAudioSource(
                     } else {
                         if (android.os.SystemClock.elapsedRealtime() - lastPcmAt >= 5_000) {
                             running = false
-                            onFailure("Mixer PCM stopped reaching livestream encoder")
+                            onFailure(NO_MIXER_SOUND)
                             break
                         }
                         try {

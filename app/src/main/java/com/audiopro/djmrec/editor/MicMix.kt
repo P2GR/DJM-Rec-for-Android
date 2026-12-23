@@ -10,8 +10,9 @@ import kotlin.math.roundToLong
 
 /**
  * How loud the phone mic is at each frame of the set: the section's gain with raised-cosine
- * fades of its fadeMillis at both ends, and silence outside sections. The export and the
- * player both mix through this, so what plays is what gets exported.
+ * fades of its fadeMillis at both ends, and silence outside sections. Where two sections touch,
+ * such as after a split, the gain glides from one to the other instead of dropping out. The export
+ * and the player both mix through this, so what plays is what gets exported.
  */
 internal class MicEnvelope(sections: List<MicSection>, sampleRate: Int) {
     private val sorted = sections.sortedBy { it.startMillis }
@@ -31,8 +32,12 @@ internal class MicEnvelope(sections: List<MicSection>, sampleRate: Int) {
         return 0.0
     }
 
-    private fun gain(i: Int, frame: Long): Double =
-        gains[i] * EditMath.fadeCurve(frame - starts[i], fades[i]) * EditMath.fadeCurve(ends[i] - 1 - frame, fades[i])
+    private fun gain(i: Int, frame: Long): Double {
+        val from = if (i > 0 && ends[i - 1] == starts[i]) gains[i - 1] else 0.0
+        val rise = from + (gains[i] - from) * EditMath.fadeCurve(frame - starts[i], fades[i])
+        val joined = i < starts.lastIndex && ends[i] == starts[i + 1]
+        return if (joined) rise else rise * EditMath.fadeCurve(ends[i] - 1 - frame, fades[i])
+    }
 
     /**
      * Adds [mic] (mono, already lined up with the set) at the envelope's gain to both channels of

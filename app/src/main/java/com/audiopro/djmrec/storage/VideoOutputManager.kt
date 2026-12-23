@@ -72,12 +72,8 @@ object VideoOutputManager {
      */
     fun removeInterrupted(context: Context): List<String> = runCatching {
         val pending = mutableListOf<Pair<Uri, String>>()
-        // A plain query hides pending rows, even the app's own (AOSP MediaProvider, Android 10 to 14).
-        // shortcut: legacy flag, deprecated since Android 11 but still honoured in 14; switch to QUERY_ARG_MATCH_PENDING if a MediaProvider drops it.
-        @Suppress("DEPRECATION")
-        val videos = MediaStore.setIncludePending(MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
         context.contentResolver.query(
-            videos,
+            includingPending(MediaStore.Video.Media.EXTERNAL_CONTENT_URI),
             arrayOf(MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME),
             "${MediaStore.Video.Media.IS_PENDING}=1 AND ${MediaStore.Video.Media.RELATIVE_PATH} LIKE ?",
             arrayOf("$RELATIVE_PATH%"),

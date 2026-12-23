@@ -104,9 +104,6 @@
     <string name="onboarding_camera_title">Camera for live video</string>
     <string name="onboarding_camera_detail">Optional. Only used if you stream a camera angle while going live. Recording is unaffected if you skip this.</string>
     <string name="onboarding_camera_action">Allow camera</string>
-    <string name="onboarding_dnd_title">Do Not Disturb access</string>
-    <string name="onboarding_dnd_detail">DJM REC can put your phone into Do Not Disturb while you record so notification sounds can\'t leak into your set. Android only allows this through special access called Notification policy access.</string>
-    <string name="onboarding_dnd_action">Open DND access settings</string>
     <string name="onboarding_background_title">Uninterrupted background capture</string>
     <string name="onboarding_background_detail">Long sets record with the screen off. Allow background usage (battery optimisation exclusion) so Android can\'t sleep the capture mid-recording.</string>
     <string name="onboarding_background_action">Allow background usage</string>
@@ -134,7 +131,6 @@
     <string name="onboarding_pending_title">Still not granted</string>
     <string name="onboarding_pending_microphone">Microphone</string>
     <string name="onboarding_pending_notifications">Notifications</string>
-    <string name="onboarding_pending_dnd">Do Not Disturb access</string>
     <string name="onboarding_pending_background">Background usage</string>
     <!-- %1$s: the items above joined with " · " -->
     <string name="onboarding_pending_detail">%1$s. Grant these later in Android settings for full functionality.</string>
@@ -182,7 +178,6 @@
     <string name="recorder_status_no_signal">ARMED / NO SIGNAL</string>
     <string name="recorder_status_standby">STANDBY</string>
     <string name="recorder_mode_multitrack">MULTITRACK</string>
-    <string name="recorder_mode_3band">3-BAND</string>
     <string name="recorder_mode_meters">METERS</string>
     <string name="recorder_finalizing">Finalizing your recording...</string>
     <string name="recorder_clipping">Clipping: lower mixer output</string>
@@ -302,7 +297,6 @@
     </plurals>
     <string name="library_actions_for">Actions for %1$s</string>
     <string name="library_play">Play</string>
-    <string name="library_edit">Edit: trim, fades, loudness</string>
     <string name="library_share">Share</string>
     <string name="library_tracklist">Tracklist and chapters</string>
     <string name="library_export_copy">Export a copy</string>
@@ -451,7 +445,7 @@
     <string name="action_share">Share</string>
 
     <!-- Livestream screen -->
-    <string name="live_platform_custom">Custom</string>
+    <string name="live_platform_custom">Custom server</string>
     <string name="live_platform_local">Phone only (record video)</string>
     <string name="live_mode_artwork">Custom artwork</string>
     <string name="live_mode_rear">Rear camera</string>
@@ -467,6 +461,7 @@
     <string name="live_status_connecting">CONNECTING</string>
     <string name="live_status_reconnecting">RECONNECTING</string>
     <string name="live_status_live">LIVE</string>
+    <string name="live_status_ending">STOPPING</string>
     <string name="live_status_error">ERROR</string>
     <string name="live_orientation_portrait">Portrait (9:16)</string>
     <string name="live_orientation_portrait_centred">Portrait, centred in 16:9</string>
@@ -480,11 +475,8 @@
     <string name="live_google_no_token">Google did not return an access token</string>
     <string name="live_youtube_auth_unavailable">YouTube authorization is unavailable</string>
     <string name="live_google_signin_failed">Google could not open sign-in. Try again.</string>
-    <string name="live_google_auth_failed">Google authorization failed</string>
+    <string name="live_google_auth_failed">Google sign-in failed (code %1$d). Check your internet connection and Google Play services, then try again.</string>
     <string name="live_camera_denied">Camera permission was denied. Choose Custom artwork or allow Camera.</string>
-    <string name="live_active_local">Your camera video and mixer audio are being saved to Movies/DJMRec.</string>
-    <string name="live_active_camera">Your camera and mixer audio are streaming to viewers.</string>
-    <string name="live_active_artwork">Your artwork and mixer audio are streaming. You can keep recording locally.</string>
     <string name="live_overheating">Phone is overheating: frame rate and video bitrate reduced until it cools down.</string>
     <string name="live_stop_saving_video">Stop saving video</string>
     <string name="live_return_to_camera">Return to camera</string>
@@ -494,8 +486,6 @@
     <string name="live_broadcast_still_open">YouTube broadcast still open</string>
     <string name="live_resume_broadcast">Resume broadcast</string>
     <string name="live_end_broadcast">End broadcast</string>
-    <string name="live_share_title">Share your set</string>
-    <string name="live_intro">Choose a destination and picture, then go live. Your USB mixer arms automatically.</string>
     <string name="live_step_connect">Connect</string>
     <string name="live_step_picture">Picture</string>
     <string name="live_step_go_live">Go live</string>
@@ -503,17 +493,19 @@
     <string name="live_step">%1$d %2$s</string>
     <string name="live_where">Where are you streaming?</string>
     <string name="live_youtube_ready">YouTube destination ready</string>
+    <string name="live_youtube_hint">First time live on YouTube? Open YouTube and turn on live streaming for your channel. This can take up to 24 hours.</string>
     <string name="live_open_broadcast">Open broadcast</string>
     <string name="live_broadcast_title">Broadcast title</string>
     <string name="live_required">Required</string>
     <string name="live_title_hint">Shown on YouTube to viewers.</string>
     <string name="live_mixcloud_hint">Open Mixcloud, sign in, then copy your stream key here. Mixcloud Pro is required.</string>
-    <string name="live_open_mixcloud">Open Mixcloud setup</string>
-    <string name="live_mixcloud_key">Mixcloud stream key</string>
-    <string name="live_custom_hint">Copy the server and stream key from your streaming service.</string>
+    <string name="live_twitch_hint">Open Twitch, sign in, then copy your stream key here.</string>
+    <string name="live_open_platform">Open %1$s</string>
+    <string name="live_custom_hint">For Kick, Facebook, Instagram and other services. Copy the server and stream key from their live settings.</string>
     <string name="live_server_label">RTMP, RTMPS or SRT server</string>
     <string name="live_stream_key">Stream key</string>
-    <string name="live_also_stream">Also stream to (optional)</string>
+    <string name="live_key_kept">Kept encrypted on this phone, so you enter it only once.</string>
+    <string name="live_also_stream">Also stream somewhere else</string>
     <string name="live_extra_hint">Paste each address with its key, such as rtmp://live.twitch.tv/app/YOUR-KEY. Each one uploads the whole stream again, so check your upload speed first.</string>
     <string name="live_extra_destination">Extra destination %1$d</string>
     <string name="live_connecting_google">Connecting to Google...</string>
@@ -527,7 +519,6 @@
     <string name="live_stream_quality">Stream quality</string>
     <string name="live_resolution">Resolution</string>
     <string name="live_bitrate">Bitrate: %1$d Mbps</string>
-    <string name="live_mixcloud_cap">Mixcloud gets at most %1$d Mbps video, under the 3.5 Mbps it advises against buffering, and 320 kbps audio.</string>
     <string name="live_bandwidth_hint">Higher resolutions and bitrates need a strong upstream connection. If viewers see stuttering or the stream drops, choose 720p or lower the bitrate.</string>
     <string name="live_private_overlay">Meters, timers and controls stay on your phone. Viewers see only your camera or artwork.</string>
     <string name="live_ready_record">Ready to record?</string>
@@ -539,12 +530,12 @@
     <string name="live_monitoring_auto">Mixer monitoring starts automatically when you go live.</string>
     <string name="live_also_record">Also record the set</string>
     <string name="live_also_record_stream">Saves the lossless audio (your chosen format) while you stream. Streams are compressed and platforms may mute DJ sets, so this is your safe copy.</string>
-    <string name="live_also_record_film">Saves the lossless audio (your chosen format) while you film. Streams are compressed and platforms may mute DJ sets, so this is your safe copy.</string>
+    <string name="live_also_record_film">Saves the lossless audio (your chosen format) while you film.</string>
     <string name="live_save_video">Save video to phone</string>
     <string name="live_save_video_detail">Keeps an MP4 of the camera with 320 kbps mixer audio in Movies/DJMRec, at full quality even when the stream has to lower its bitrate.</string>
     <string name="live_video_per_hour">About %1$.1f GB per hour of video.</string>
     <string name="live_video_room">About %1$.1f GB per hour of video; room for %2$d h %3$d min on this phone.</string>
-    <string name="live_check_meters">Play music and check both meters before starting. Your phone microphone is never used.</string>
+    <string name="live_check_meters">Play music and check both meters before starting. Viewers never hear your phone\'s microphone.</string>
     <string name="live_experimental">Livestreaming remains experimental. Check the service\'s preview after connecting.</string>
     <string name="live_stop_video">Stop video</string>
     <string name="live_end_stream">End stream</string>
@@ -572,8 +563,6 @@
     <string name="live_mixer_waiting">Mixer audio: waiting for PCM</string>
     <string name="live_mixer_level">Mixer audio: %1$.1f dBFS</string>
     <string name="live_upload">Upload %1$.2f Mbps</string>
-    <string name="live_camera_open">Camera open | captured %1$d frames</string>
-    <string name="live_camera_opening">Camera opening | captured %1$d frames</string>
     <string name="live_dropped">Dropped audio %1$d | video %2$d</string>
 
     <!-- Livestream status and errors. The code builds these in English for diagnostics and the screen
@@ -592,12 +581,11 @@
     <string name="live_msg_url_invalid">Enter a valid server URL</string>
     <string name="live_msg_srt_port">SRT needs a port, such as srt://example.com:9000</string>
     <string name="live_msg_extra_reconnecting">reconnecting in %1$d s</string>
-    <string name="live_msg_extra_stopped">stopped (%1$s)</string>
     <string name="live_msg_extra_key_refused">stream key refused</string>
     <string name="live_msg_video_stopped">Video recording stopped: %1$s</string>
     <string name="live_msg_invalid_settings">Invalid streaming settings</string>
     <string name="live_msg_choose_camera">Choose the rear or front camera to record video</string>
-    <string name="live_msg_preparing">Preparing AAC and H.264 encoders</string>
+    <string name="live_msg_preparing">Getting ready</string>
     <string name="live_msg_setup_failed">Livestream setup failed (%1$s). Check camera access and retry.</string>
     <string name="live_msg_choose_artwork">Choose custom artwork before going live</string>
     <string name="live_msg_unsupported_rate">Mixer reported unsupported rate %1$d Hz. Reconnect the mixer to detect its clock again.</string>
@@ -605,66 +593,58 @@
     <!-- %1$s: AAC or H.264; %2$s: technical detail -->
     <string name="live_msg_encoder_failed">%1$s encoder failed: %2$s</string>
     <string name="live_msg_aac_failed">AAC audio preparation failed at %1$d Hz stereo. Check device encoder support.</string>
-    <string name="live_msg_artwork_failed">Artwork/H.264 preparation failed. Choose a readable image.</string>
-    <string name="live_msg_camera_prep_failed">Camera/H.264 preparation failed. Close other camera apps and check camera permission.</string>
+    <string name="live_msg_artwork_failed">This picture cannot be used. Choose another one.</string>
+    <string name="live_msg_camera_prep_failed">The camera could not start. Close other camera apps or choose a lower quality, then try again.</string>
     <string name="live_msg_preparation_failed">Livestream preparation failed</string>
     <string name="live_msg_video_start_failed">Could not start video recording. Check storage and camera access.</string>
     <string name="live_msg_recording_video">Recording video to Movies/DJMRec</string>
-    <string name="live_msg_connecting">Connecting securely to %1$s</string>
+    <string name="live_msg_connecting">Connecting to %1$s</string>
     <string name="live_msg_no_video_storage">Not enough free storage to save video</string>
-    <string name="live_msg_start_failed">Could not start camera, encoders, or RTMP connection</string>
     <string name="live_msg_video_not_started">Could not start video recording</string>
     <string name="live_msg_storage_full">Storage almost full: video stopped so the audio recording can finish.</string>
     <string name="live_msg_storage_left">Storage: about %1$d min of video left</string>
-    <string name="live_msg_validating">RTMP connected; validating encoded media</string>
+    <string name="live_msg_validating">Connected. Starting sound and picture.</string>
     <string name="live_msg_reconnecting">Connection interrupted. Reconnecting in %1$d s...</string>
-    <string name="live_msg_connection_failed">Stream connection failed: %1$s</string>
-    <string name="live_msg_streaming">Encoded audio and video are streaming</string>
-    <string name="live_msg_waiting_pcm">RTMP connected; waiting for mixer PCM</string>
-    <string name="live_msg_waiting_aac">Mixer PCM received; waiting for AAC packets</string>
-    <string name="live_msg_waiting_camera">AAC ready; waiting for camera</string>
-    <string name="live_msg_waiting_h264">AAC ready; waiting for H.264 packets</string>
-    <string name="live_msg_disconnected">Livestream disconnected</string>
-    <string name="live_msg_key_rejected">Stream key rejected by %1$s</string>
+    <string name="live_msg_retrying">No connection yet. Trying again in %1$d s...</string>
+    <string name="live_msg_connection_failed">The connection was lost and did not come back. Check your internet connection, then go live again.</string>
+    <string name="live_msg_unreachable">Could not reach the server. Check the server address and your internet connection.</string>
+    <string name="live_msg_streaming">Sound and picture are streaming</string>
+    <string name="live_msg_ending">Stopping. This takes a moment.</string>
+    <string name="live_msg_waiting_pcm">Connected. Waiting for sound from the mixer.</string>
+    <string name="live_msg_waiting_camera">Connected. Waiting for the camera.</string>
+    <string name="live_msg_key_rejected">%1$s refused the stream. Check your stream key.</string>
     <string name="live_msg_camera_failed">Camera failed: %1$s</string>
     <string name="live_msg_camera_disconnected">Camera disconnected</string>
-    <string name="live_msg_no_pcm">No mixer PCM reached livestream encoder</string>
-    <string name="live_msg_no_aac">AAC encoder produced no stream packets</string>
-    <string name="live_msg_camera_closed">Camera did not open</string>
-    <string name="live_msg_no_h264">H.264 encoder produced no stream packets</string>
-    <string name="live_msg_validation_timeout">Livestream media validation timed out</string>
-    <string name="live_msg_pcm_stalled">Mixer PCM stalled during livestream</string>
-    <string name="live_msg_aac_stalled">Outgoing AAC audio stalled during livestream</string>
-    <string name="live_msg_h264_stalled">Outgoing H.264 video stalled during livestream</string>
-    <string name="live_msg_artwork_unreadable">Selected artwork could not be opened</string>
+    <string name="live_msg_no_pcm">No sound from the mixer is reaching the stream. Check the mixer and its cable, then go live again.</string>
+    <string name="live_msg_no_aac">The phone could not send the sound. Go live again.</string>
+    <string name="live_msg_no_h264">The phone could not send the picture. Choose a lower quality, then go live again.</string>
+    <string name="live_msg_validation_timeout">The stream did not start. Go live again.</string>
     <string name="live_msg_artwork_render">Phone could not render livestream artwork</string>
-    <string name="live_msg_audio_unavailable">DJM audio stream is not available</string>
-    <string name="live_msg_pcm_stopped">Mixer PCM stopped reaching livestream encoder</string>
     <string name="live_msg_pcm_failed">Mixer PCM delivery failed: %1$s</string>
     <string name="live_msg_segment_create">Could not create video segment %1$d</string>
     <string name="live_msg_segment_muxer">Could not open MP4 muxer for segment %1$d</string>
     <string name="live_msg_segment_start">Could not start MP4 segment %1$d</string>
     <string name="live_msg_segment_write">Could not write to MP4 segment %1$d</string>
-    <string name="live_msg_arming">Arming USB mixer</string>
+    <string name="live_msg_arming">Getting the mixer ready</string>
     <string name="live_msg_connect_mixer">Connect a USB mixer before going live</string>
     <string name="live_msg_mixer_not_ready">USB mixer did not become ready. Reconnect and try again.</string>
-    <string name="live_msg_starting">Starting %1$s encoders</string>
     <string name="live_msg_wait_signal">Connect a mixer and wait for signal before going live</string>
     <string name="live_msg_camera_permission">Camera permission is required for camera streaming</string>
     <string name="live_msg_camera_blocked">Android blocked camera streaming. Keep the app open and try again.</string>
-    <string name="live_msg_mixer_stopped">Mixer audio stopped: %1$s</string>
+    <string name="live_msg_mixer_stopped">The stream ended: %1$s</string>
 
     <!-- YouTube broadcast status, shown translated like the livestream messages above -->
     <string name="youtube_kept_ready">Broadcast kept ready. Fix the input/camera issue and retry.</string>
     <!-- %1$s: why the stream dropped -->
-    <string name="youtube_dropped">Stream dropped: %1$s. The broadcast stays open, so viewers keep the same link. Resume to continue, or end the broadcast.</string>
+    <string name="youtube_dropped">Stream dropped. The broadcast stays open, so viewers keep the same link. Resume to continue, or end the broadcast.</string>
     <string name="youtube_creating">Creating YouTube broadcast</string>
     <string name="youtube_planned">Broadcast planned. Start streaming to go live.</string>
     <string name="youtube_ready">YouTube broadcast ready</string>
     <string name="youtube_setup_failed">YouTube setup failed</string>
-    <string name="youtube_connecting">Connecting RTMP feed to YouTube</string>
+    <string name="youtube_not_enabled">Live streaming is not turned on for this YouTube channel. Open YouTube to turn it on.</string>
+    <string name="youtube_unreachable">Could not reach YouTube. Check your internet connection.</string>
     <string name="youtube_rtmp_timeout">YouTube RTMP connection timed out</string>
-    <string name="youtube_starting">YouTube detected RTMP. Starting broadcast...</string>
+    <string name="youtube_starting">YouTube receives your stream. Starting the broadcast...</string>
     <string name="youtube_live">Broadcast is live and ready to share</string>
     <string name="youtube_start_failed">YouTube could not start the broadcast</string>
     <string name="youtube_finishing">Finishing YouTube broadcast...</string>
@@ -681,7 +661,7 @@
     <string name="youtube_feed_rejected_details">YouTube rejected the incoming RTMP feed: %1$s</string>
 
     <!-- Camera console -->
-    <string name="camera_exit">Exit</string>
+    <string name="camera_exit">Back to app</string>
     <string name="camera_rec_phone">REC · Phone</string>
     <string name="camera_live_on">LIVE · %1$s</string>
     <string name="camera_watching">Watching now</string>
@@ -689,13 +669,9 @@
     <string name="camera_hide_controls">Hide controls</string>
     <string name="camera_show_controls">Show controls</string>
     <string name="camera_overheating">Overheating: 15 fps and lower bitrate until the phone cools</string>
-    <string name="camera_reconnecting">Reconnecting — check network</string>
-    <string name="camera_waiting_audio">Waiting for outgoing audio</string>
-    <string name="camera_audio_sent">AAC audio sent · peak %1$d dBFS</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">Recording paused · %1$s</string>
-    <string name="camera_video_only">Video only · audio recording off</string>
-    <string name="camera_streaming_only">Streaming only · local recording off</string>
+    <string name="camera_not_recording">Not recording the set</string>
     <!-- %1$s: gain with its sign, such as +3 -->
     <string name="camera_gain">gain %1$s dB</string>
     <string name="camera_saving_video">saving video</string>
@@ -731,15 +707,16 @@
     <string name="editor_title">Edit set</string>
     <string name="editor_reading">Reading your set</string>
     <string name="editor_reading_hint">Measuring loudness and drawing the waveform. Long sets take a minute.</string>
+    <string name="editor_zoom_in">Zoom in</string>
+    <string name="editor_zoom_out">Zoom out</string>
     <string name="editor_trim">Trim</string>
     <string name="editor_set_start">Set start here</string>
     <string name="editor_set_end">Set end here</string>
     <string name="editor_trim_hint">Drag the green flags above the timeline, or play to a moment and set the start or end there.</string>
     <string name="editor_discard_title">Discard this edit?</string>
-    <string name="editor_discard_text">Your trim, fades, loudness and format choices will be lost. Mic sections are already saved.</string>
+    <string name="editor_discard_text">Your trim and fades will be lost. Mic sections are already saved.</string>
     <string name="editor_discard">Discard</string>
     <string name="editor_keep_editing">Keep editing</string>
-    <string name="editor_trim_range">Start and end of the kept part</string>
     <string name="editor_start">Start</string>
     <string name="editor_length">Length</string>
     <string name="editor_end">End</string>
@@ -756,7 +733,6 @@
     <string name="editor_selection">Selection: %1$.1f LUFS · peak %2$.1f dBFS</string>
     <string name="editor_silent">Selection is silent</string>
     <string name="editor_level_change">Level change: %1$+.1f dB</string>
-    <string name="editor_save_as">Save as</string>
     <string name="editor_sample_rate">Sample rate</string>
     <!-- %1$s: sample rate, such as 96 kHz -->
     <string name="editor_original_rate">Original (%1$s)</string>
@@ -769,6 +745,7 @@
         <item quantity="other">Also trim its %1$d tracks</item>
     </plurals>
     <string name="editor_tracks_hint">Tracks get the same trim and fades, stay lossless and keep their level, rate and bit depth, in a tracks folder next to the edit.</string>
+    <string name="editor_export_title">Export</string>
     <string name="editor_exporting">Exporting %1$d%%</string>
     <string name="editor_cancel_export">Cancel export</string>
     <string name="editor_saved">Saved %1$s</string>
@@ -860,12 +837,6 @@
     <string name="phone_mic_status_silenced">Paused: a call or another app is using the mic</string>
     <string name="phone_mic_status_failed">Not recording: %1$s</string>
     <string name="phone_mic_level_description">Phone mic level %1$s</string>
-    <string name="phone_mic_mark">Mark crowd moment</string>
-    <plurals name="phone_mic_mark_count">
-        <item quantity="one">Mark crowd moment · %1$d marked</item>
-        <item quantity="other">Mark crowd moment · %1$d marked</item>
-    </plurals>
-    <string name="phone_mic_mark_failed">Could not save the crowd moment. Audio is still recording.</string>
 
     <!-- Saved-set dialog -->
     <string name="phone_mic_saved">Phone mic saved as its own track in %1$s.</string>
@@ -891,23 +862,11 @@
         <item quantity="one">%1$d section</item>
         <item quantity="other">%1$d sections</item>
     </plurals>
-    <string name="mic_editor_show_list">show all mic sections</string>
     <string name="mic_editor_overview">Whole set with its mic sections. Tap to jump to a moment.</string>
-
-    <!-- Zoom -->
-    <string name="mic_editor_zoom_set">Set</string>
-    <string name="mic_editor_zoom_10m" translatable="false">10m</string>
-    <string name="mic_editor_zoom_1m" translatable="false">1m</string>
-    <string name="mic_editor_zoom_10s" translatable="false">10s</string>
-    <string name="mic_editor_zoom_set_description">Zoom: whole set</string>
-    <string name="mic_editor_zoom_10m_description">Zoom: 10 minutes</string>
-    <string name="mic_editor_zoom_1m_description">Zoom: 1 minute</string>
-    <string name="mic_editor_zoom_10s_description">Zoom: 10 seconds</string>
+    <string name="mic_editor_show_timeline">Show the timeline</string>
 
     <!-- Alignment -->
     <string name="mic_editor_offset" translatable="false">%1$s ms</string>
-    <string name="mic_editor_not_aligned">Not lined up</string>
-    <string name="mic_editor_align_description">Mic lined up with the set, %1$s. Adjust</string>
     <string name="mic_editor_align_hint">The mic is lined up with the set automatically. Nudge it if mic sections sound doubled.</string>
     <string name="mic_editor_align_failed">The mic could not be lined up automatically. Nudge it until mic sections no longer sound doubled.</string>
     <string name="mic_editor_mic_earlier">Mic 1 ms earlier</string>
@@ -923,69 +882,44 @@
     <!-- Transport -->
     <string name="mic_editor_previous">Previous mic section</string>
     <string name="mic_editor_next">Next mic section</string>
-    <string name="mic_editor_back_10" translatable="false">-10 s</string>
-    <string name="mic_editor_forward_10" translatable="false">+10 s</string>
     <string name="mic_editor_back_10_description">Back 10 seconds</string>
     <string name="mic_editor_forward_10_description">Forward 10 seconds</string>
     <string name="mic_editor_play">Play the mix from the playhead</string>
     <string name="mic_editor_pause">Pause</string>
-    <string name="mic_editor_start_section">Start mic section here</string>
-    <string name="mic_editor_end_section">End mic section · %1$s</string>
 
     <!-- Selected section -->
     <string name="mic_editor_section_title">Section %1$d of %2$d</string>
-    <string name="mic_editor_marked_live">Marked live</string>
     <string name="mic_editor_range" translatable="false">%1$s → %2$s · %3$s</string>
-    <string name="mic_editor_span" translatable="false">%1$s → %2$s</string>
     <string name="mic_editor_delete">Delete this section</string>
     <string name="mic_editor_volume">Volume</string>
     <string name="mic_editor_db" translatable="false">%1$s dB</string>
     <string name="mic_editor_volume_description">Mic volume of this section</string>
-    <string name="mic_editor_start">Start</string>
-    <string name="mic_editor_end">End</string>
-    <string name="mic_editor_step" translatable="false">± %1$s</string>
-    <string name="mic_editor_start_earlier">Start %1$s earlier</string>
-    <string name="mic_editor_start_later">Start %1$s later</string>
-    <string name="mic_editor_end_earlier">End %1$s earlier</string>
-    <string name="mic_editor_end_later">End %1$s later</string>
     <string name="mic_editor_split">Split at playhead</string>
-    <string name="mic_editor_fade">Fade %1$s</string>
-    <string name="mic_editor_fade_description">Fade length %1$s, tap to change</string>
-    <string name="mic_editor_play_section">Play section</string>
-    <string name="mic_editor_empty_title">No section here</string>
-    <string name="mic_editor_empty_hint">The mic is silent outside its sections. Play or swipe to a moment, then tap Start mic section; or open the list to jump to one.</string>
-    <string name="mic_editor_adding">Adding a mic section</string>
-    <string name="mic_editor_adding_hint">Started at %1$s. Keep playing or swipe to where the moment ends, then tap End.</string>
+
+    <!-- Adding and picking sections -->
+    <string name="mic_editor_tab">Phone mic</string>
+    <string name="mic_editor_add">Add mic here</string>
+    <string name="mic_editor_add_whole">Add whole set</string>
+    <string name="mic_editor_add_hint">The mic stays silent until you add it. Play or swipe to a moment, then tap Add mic here. To hear everything it recorded, solo it under Tracks.</string>
+    <string name="mic_editor_pick_hint">Tap an amber section on the timeline, or step through them with the arrows.</string>
+    <string name="mic_editor_timing">Mic timing</string>
 
     <!-- Undo -->
     <string name="mic_editor_deleted">Section deleted</string>
     <string name="mic_editor_split_done">Section split in two</string>
-    <string name="mic_editor_joined">Joined with the section it overlaps</string>
     <string name="mic_editor_undo">Undo</string>
-
-    <!-- Sections list -->
-    <string name="mic_editor_list_title">Mic sections</string>
-    <plurals name="mic_editor_list_summary">
-        <item quantity="one">%1$d section · %2$s of mic in the set</item>
-        <item quantity="other">%1$d sections · %2$s of mic in the set</item>
-    </plurals>
-    <string name="mic_editor_close_list">Close list</string>
-    <string name="mic_editor_during_track">during track %1$d</string>
-    <string name="mic_editor_marked_live_meta">marked live</string>
 
     <!-- Lengths and units -->
     <string name="mic_editor_seconds" translatable="false">%1$d s</string>
     <string name="mic_editor_minutes_seconds" translatable="false">%1$d min %2$d s</string>
-    <string name="mic_editor_step_seconds" translatable="false">%1$s s</string>
     <!-- Set editor: tracks -->
     <string name="session_track_set">Set</string>
     <string name="session_tracks_title">Tracks</string>
     <string name="session_mute_description">Mute %1$s</string>
     <string name="session_solo_description">Solo %1$s</string>
-    <string name="session_level_description">Listening level of %1$s. It does not change the export.</string>
     <string name="session_track_unreadable">Couldn\'t read this track, so it isn\'t shown or played.</string>
-    <string name="session_tracks_hint">Mute, solo and listening levels only change what you hear here, never the export.</string>
-    <string name="session_tracks_muted_hint">The mixer channel tracks are already part of the set, so they start muted. Solo one to hear it on its own. Mute, solo and listening levels only change what you hear here, never the export.</string>
+    <string name="session_tracks_hint">Mute and solo only change what you hear here, never the export.</string>
+    <string name="session_tracks_muted_hint">The mixer channel tracks are already part of the set, so they start muted. Solo one to hear it on its own. Mute and solo only change what you hear here, never the export.</string>
     <string name="session_mute" translatable="false">M</string>
     <string name="session_solo" translatable="false">S</string>
 </resources>

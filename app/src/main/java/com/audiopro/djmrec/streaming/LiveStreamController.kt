@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.SurfaceView
 import com.pedro.common.ConnectChecker
+import com.pedro.common.socket.base.SocketType
 import com.pedro.encoder.CodecErrorCallback
 import com.pedro.encoder.input.sources.video.Camera2Source
 import com.pedro.encoder.input.sources.video.VideoSource
@@ -21,6 +22,9 @@ import com.pedro.encoder.utils.CodecUtil.CodecTypeError
 import com.pedro.library.base.recording.RecordController
 import com.pedro.library.multiple.MultiStream
 import com.pedro.library.multiple.MultiType
+import com.pedro.library.util.streamclient.RtmpStreamClient
+import com.pedro.library.util.streamclient.SrtStreamClient
+import com.pedro.library.util.streamclient.StreamBaseClient
 import com.audiopro.djmrec.storage.PendingVideoOutput
 import com.audiopro.djmrec.storage.RecordingOutputManager
 import com.audiopro.djmrec.storage.VideoOutputManager
@@ -44,16 +48,27 @@ import java.util.concurrent.atomic.AtomicLong
 class LiveStreamController(context: Context) : ConnectChecker {
     private companion object {
         const val TAG = "LiveStreamController"
-        /** Reconnect attempts per outage (about 5 minutes with [reconnectDelayMs]); refilled after every successful (re)connect. */
-        const val MAX_RECONNECT_ATTEMPTS = 14
+        /** How RTMP and SRT servers say no, as the library passes it on. */
+        val REFUSALS = listOf("NetStream", "NetConnection", "SRT_REJ", "unknown handshake type")
+        /** A server that has not answered by then counts as a failed try. */
+        const val CONNECT_TIMEOUT_MS = 10_000L
+        /** Longer than any one frame takes to draw. */
+        const val LAST_FRAME_MS = 150L
         /** RootEncoder wants a path; SegmentedMp4RecordController takes files from its sink. */
         const val VIDEO_RECORD_LABEL = "djmrec-video-segments"
         const val STORAGE_CHECK_SECONDS = 10L
         /** Heat protection: frame rate and share of the chosen bitrate while overheating. */
         const val OVERHEAT_FPS = 15
         const val OVERHEAT_BITRATE_PERCENT = 60
-        /** RootEncoder's camera transform for a landscape frame (prepareVideo with rotation 0). */
-        const val LANDSCAPE_TRANSFORM = 270
+
+        /**
+         * About 13 s of sound and picture. A slow uplink takes data in blocks of 1 MB, a pause of 8 s at 1 Mbit/s;
+         * a queue that fills up in that time loses sound.
+         */
+        const val SEND_QUEUE_FRAMES = 1_000
+
+        /** The picture gets smaller once about a second is waiting. */
+        const val CONGESTED_PERCENT = 8f
     }
 
     private val appContext = context.applicationContext
@@ -63,12 +78,14 @@ class LiveStreamController(context: Context) : ConnectChecker {
     private val _state = MutableStateFlow(LiveStreamState())
     val state: StateFlow<LiveStreamState> = _state.asStateFlow()
 
+    @Volatile // the encoders ask on their own threads whether their stream is still on
     private var stream: MultiStream? = null
     /** Every destination of [stream]: the main one first, at index 0 of its type. */
     private var destinations: List<Pair<MultiType, Int>> = emptyList()
+    private var extras: List<ExtraDestination> = emptyList()
     private var config: LiveStreamConfig? = null
-    /** Failed reconnects in the current outage; sets the backoff. */
-    @Volatile private var reconnectAttempt = 0
+    private var reconnects = ReconnectPolicy()
+    private var connectFuture: ScheduledFuture<*>? = null
     private var previewView: SurfaceView? = null
     @Volatile
     private var validationFuture: ScheduledFuture<*>? = null
@@ -78,14 +95,13 @@ class LiveStreamController(context: Context) : ConnectChecker {
     // Replaced per stream on the executor; only read by onNewBitrate on the main thread.
     @Volatile
     private var adaptiveVideoBitrate: AdaptiveVideoBitrate? = null
-    @Volatile
-    private var userStopping = false
     private var storageFuture: ScheduledFuture<*>? = null
     /** Open MP4 segments by index; written from RootEncoder's muxer coroutine. */
     private val videoSegments = ConcurrentHashMap<Int, PendingVideoOutput>()
     /** Session and published segments of the video being saved; [finishVideo] hands them to [joinExecutor]. */
     private var videoSessionId: String? = null
     private var videoParts: List<VideoPart> = emptyList()
+    private var videoRecorder: SegmentedMp4RecordController? = null
     /** Joins stopped videos on its own low-priority thread, so a long join never holds up the stream or audio. */
     private val joinExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread({ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); runnable.run() }, "DjmVideoJoin")
@@ -126,7 +142,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
         if (_state.value.isActive) return
         replaceState(LiveStreamState(
             LiveStreamStatus.PREPARING,
-            "Preparing AAC and H.264 encoders",
+            "Getting ready",
             config.platform,
             config.videoMode
         ))
@@ -162,12 +178,11 @@ class LiveStreamController(context: Context) : ConnectChecker {
             return
         }
         this.config = config
-        reconnectAttempt = 0
+        reconnects = ReconnectPolicy()
         cameraFramesCaptured.set(0)
         adaptiveVideoBitrate = AdaptiveVideoBitrate(config.videoBitrate)
         recordBitrate = VideoRecordingPolicy.recordBitrate(config.quality.height)
         lastFocusDistance = null
-        userStopping = false
         // The saved file gets full mixer quality; the one AAC encoder feeds stream and file alike.
         val audioBitrate = if (config.recordVideo) VideoRecordingPolicy.AUDIO_BITRATE else config.audioBitrate
         val freeBytes = RecordingOutputManager.freeBytes()
@@ -184,14 +199,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
         val sourceFailure: (String) -> Unit = { reason ->
             Log.e(TAG, "Livestream source failed: $reason")
             executor.execute {
-                stopInternal(
-                    LiveStreamState(
-                        LiveStreamStatus.ERROR,
-                        reason,
-                        config.platform,
-                        config.videoMode
-                    )
-                )
+                // A stream that was ended meanwhile has nothing left to fail.
+                if (this.config === config) stopInternal(LiveStreamState(LiveStreamStatus.ERROR, reason, config.platform, config.videoMode))
             }
         }
         val videoSource = createVideoSource(config, sourceFailure)
@@ -207,15 +216,20 @@ class LiveStreamController(context: Context) : ConnectChecker {
         val targets = urls.mapIndexed { i, url -> url.typeOf() to urls.take(i).count { it.typeOf() == url.typeOf() } }
         val checkers = targets.mapIndexed { i, (type, index) -> if (i == 0) this else ExtraDestination(type, index, i) }
         fun checkersOf(type: MultiType) = targets.indices.filter { targets[it].first == type }.map { checkers[it] }.toTypedArray()
-        val candidate = MultiStream(appContext, checkersOf(MultiType.RTMP), emptyArray(), checkersOf(MultiType.SRT),
+        // MultiStream refuses to exist without a destination, also for phone-only video that never connects.
+        val rtmpCheckers = if (urls.isEmpty()) arrayOf<ConnectChecker>(this) else checkersOf(MultiType.RTMP)
+        val candidate = MultiStream(appContext, rtmpCheckers, emptyArray(), checkersOf(MultiType.SRT),
             emptyArray(), videoSource, audioSource)
         destinations = targets
+        extras = checkers.filterIsInstance<ExtraDestination>()
         candidate.setEncoderErrorCallback(object : CodecErrorCallback {
             override fun onCodecError(type: CodecTypeError, e: MediaCodec.CodecException) {
                 sourceFailure("${type.label()} encoder failed: ${e.diagnosticInfo}")
             }
 
             override fun onEncodeError(type: CodecTypeError, e: IllegalStateException): Boolean {
+                // Closing an encoder can interrupt its last frame; recovering then would start it again for good.
+                if (stream !== candidate) return false
                 Log.e(TAG, "${type.label()} encoder crashed; attempting recovery", e)
                 return true
             }
@@ -225,11 +239,16 @@ class LiveStreamController(context: Context) : ConnectChecker {
         candidate.getGlInterface().autoHandleOrientation = false
         stream = candidate
         val preparation = runCatching {
-            destinations.forEach { (type, index) ->
-                candidate.getStreamClient(type, index).apply {
+            destinations.zip(urls).forEach { (destination, url) ->
+                candidate.getStreamClient(destination.first, destination.second).apply {
                     setLogs(false)
-                    setReTries(MAX_RECONNECT_ATTEMPTS)
-                    setCheckServerAlive(true)
+                    setReTries(Int.MAX_VALUE) // ReconnectPolicy decides when to stop trying
+                    resizeCache(SEND_QUEUE_FRAMES)
+                    // The default sockets never tell a secure server which name they want, and YouTube refuses those.
+                    if (url.startsWith("rtmps://") && this is RtmpStreamClient) {
+                        setSocketType(SocketType.JAVA)
+                        addCertificates(SecureStreamTrust)
+                    }
                 }
             }
             com.audiopro.djmrec.diagnostics.RemoteDiagnostics.event("StreamingAudio",
@@ -244,8 +263,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
                 "AAC audio preparation failed at ${audioFormat.encoderRate} Hz stereo. Check device encoder support."
             }
             check(prepareVideo(candidate, config, recordVideo)) {
-                if (config.videoMode == LiveVideoMode.ARTWORK) "Artwork/H.264 preparation failed. Choose a readable image."
-                else "Camera/H.264 preparation failed. Close other camera apps and check camera permission."
+                if (config.videoMode == LiveVideoMode.ARTWORK) ARTWORK_UNUSABLE else CAMERA_NOT_STARTED
             }
         }
         if (preparation.isFailure) {
@@ -275,20 +293,22 @@ class LiveStreamController(context: Context) : ConnectChecker {
         }
         replaceState(LiveStreamState(
             LiveStreamStatus.CONNECTING,
-            "Connecting securely to ${config.platform.label}",
+            "Connecting to ${config.platform.label}",
             config.platform,
             config.videoMode,
             videoMessage = if (config.recordVideo && !recordVideo) "Not enough free storage to save video" else null
         ))
         runCatching {
             urls.forEachIndexed { index, url -> candidate.startStream(destinations[index].first, destinations[index].second, url) }
+            expectConnection()
+            extras.forEach { it.expectConnection() }
             previewView?.let(::startPreviewIfReady)
         }.onFailure { error ->
             Log.e(TAG, "Could not start RTMP stream", error)
             stopInternal(
                 LiveStreamState(
                     LiveStreamStatus.ERROR,
-                    "Could not start camera, encoders, or RTMP connection",
+                    STREAM_NOT_STARTED,
                     config.platform,
                     config.videoMode
                 )
@@ -303,38 +323,62 @@ class LiveStreamController(context: Context) : ConnectChecker {
     private fun MultiStream.mainClient() = getStreamClient(destinations.first().first, destinations.first().second)
 
     /**
-     * An extra destination: retries with the same backoff as the main one, and when it gives up
-     * or its key is refused only that destination stops. Status shows in [LiveStreamState.extraMessage].
+     * An extra destination: retries by the same rules as the main one, and when it gives up
+     * or its key is refused only that destination stops. Status shows in [LiveStreamState.extraMessages].
+     * Everything runs on the executor thread, where an ended stream's destinations are no longer in [extras].
      */
     private inner class ExtraDestination(private val type: MultiType, private val index: Int, private val number: Int) : ConnectChecker {
-        @Volatile private var attempt = 0
-        private val prefix = "Extra destination $number: "
-        private fun report(message: String?) = _state.update { state ->
-            when {
-                !state.isActive -> state
-                message != null -> state.copy(extraMessage = prefix + message)
-                state.extraMessage?.startsWith(prefix) == true -> state.copy(extraMessage = null)
-                else -> state
-            }
+        private val reconnects = ReconnectPolicy()
+        private val watchdog = MediaProgressWatchdog()
+        private var connectFuture: ScheduledFuture<*>? = null
+        private var connected = false
+        private var message: String? = null
+        private fun report(problem: String?) {
+            message = problem?.let { "Extra destination $number: $it" }
+            _state.update { if (it.isActive) it.copy(extraMessages = extras.mapNotNull { extra -> extra.message }) else it }
         }
-        private fun stopHere(message: String) = executor.execute {
+        private fun stopHere(message: String) {
+            connectFuture?.cancel(false)
             // Only while the main destination is up: MultiStream stops the shared encoders when
             // the destination it disconnects was the last one streaming.
             if (_state.value.status == LiveStreamStatus.LIVE) runCatching { stream?.stopStream(type, index) }
             report(message)
         }
-        override fun onConnectionStarted(url: String) = Unit
-        override fun onConnectionSuccess() { attempt = 0; report(null) }
-        override fun onConnectionFailed(reason: String) {
-            val active = stream ?: return
-            val delay = reconnectDelayMs(attempt)
-            val retrying = attempt++ < MAX_RECONNECT_ATTEMPTS &&
-                runCatching { active.getStreamClient(type, index).reTry(delay, reason, null) }.getOrDefault(false)
-            if (retrying) report("reconnecting in ${delay / 1000} s") else stopHere("stopped ($reason)")
+        /** Every second: a network that went quiet reports nothing by itself. */
+        fun check(active: MultiStream, pcmBytes: Long) {
+            if (!connected) return
+            if (watchdog.failure(active.getStreamClient(type, index), pcmBytes) == MediaProgressWatchdog.NOTHING_SENT) {
+                failed(MediaProgressWatchdog.NOTHING_SENT)
+            }
         }
+        fun expectConnection(afterMs: Long = 0) {
+            connectFuture?.cancel(false)
+            connectFuture = executor.schedule({ failed("no answer") }, afterMs + CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        }
+        private fun failed(reason: String) {
+            connected = false
+            val active = stream
+            if (active == null || this !in extras) return
+            Log.w(TAG, "Extra destination $number has no connection")
+            val delay = reconnects.failed(SystemClock.elapsedRealtime())
+            if (delay != null && active.getStreamClient(type, index).startOver(delay, reason)) {
+                expectConnection(delay)
+                report("reconnecting in ${delay / 1000} s")
+            } else stopHere(reconnects.outcome(reason, "stream key refused"))
+        }
+        override fun onConnectionStarted(url: String) = Unit
+        override fun onConnectionSuccess() = executor.execute {
+            connectFuture?.cancel(false)
+            val now = SystemClock.elapsedRealtime()
+            reconnects.connected(now)
+            watchdog.reset(now)
+            connected = true
+            report(null)
+        }
+        override fun onConnectionFailed(reason: String) = executor.execute { failed(reason) }
         override fun onNewBitrate(bitrate: Long) = Unit
         override fun onDisconnect() = Unit
-        override fun onAuthError() = stopHere("stream key refused")
+        override fun onAuthError() = executor.execute { if (this in extras) stopHere("stream key refused") }
         override fun onAuthSuccess() = Unit
     }
 
@@ -347,6 +391,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
         val segments = SegmentedMp4RecordController(VideoRecordingPolicy.SEGMENT_DURATION_US, videoSegmentSink(sessionId, parts))
         return runCatching {
             candidate.setRecordController(segments)
+            videoRecorder = segments
             candidate.startRecord(VIDEO_RECORD_LABEL, RecordController.RecordTracks.ALL, recordListener)
             _state.update {
                 it.copy(recordingVideo = true, videoStartedAtMillis = SystemClock.elapsedRealtime(), videoMessage = null,
@@ -401,10 +446,9 @@ class LiveStreamController(context: Context) : ConnectChecker {
     }
 
     private fun stopVideoRecording(message: String?) {
-        val active = stream ?: return
+        if (stream == null) return
         storageFuture?.cancel(false)
         storageFuture = null
-        if (active.isRecording) runCatching { active.stopRecord() }.onFailure { Log.e(TAG, "Stopping video failed", it) }
         finishVideo()
         val current = config
         if (current != null && !current.streams) {
@@ -417,8 +461,13 @@ class LiveStreamController(context: Context) : ConnectChecker {
         }
     }
 
-    /** Hands the stopped video's segments to [joinExecutor]. Executor thread, after stopRecord closed the last one. */
+    /**
+     * Closes the MP4 being saved and hands its segments to [joinExecutor]. Executor thread. Not through
+     * MultiStream.stopRecord: without a stream that also frees GL, see [closeRenderer].
+     */
     private fun finishVideo() {
+        runCatching { videoRecorder?.stopRecord() }.onFailure { Log.e(TAG, "Finalizing video failed", it) }
+        videoRecorder = null
         val sessionId = videoSessionId ?: return
         videoSessionId = null
         val parts = videoParts.toList()
@@ -497,24 +546,19 @@ class LiveStreamController(context: Context) : ConnectChecker {
     }
 
     fun stop() {
-        userStopping = true
         Log.i(TAG, "Stopping livestream")
+        // Closing the camera and the video file can take seconds; show at once that the tap counted.
+        _state.update {
+            if (it.isActive) it.copy(status = LiveStreamStatus.ENDING, message = "Stopping. This takes a moment.") else it
+        }
         executor.execute { stopInternal(LiveStreamState()) }
     }
 
     fun stopWithError(message: String) {
-        userStopping = true
         val current = _state.value
-        executor.execute {
-            stopInternal(
-                LiveStreamState(
-                    LiveStreamStatus.ERROR,
-                    message,
-                    current.platform,
-                    current.videoMode
-                )
-            )
-        }
+        // With nothing on air there is no stream to report on, and the reason an earlier one ended stays readable.
+        val end = if (current.isActive) LiveStreamState(LiveStreamStatus.ERROR, message, current.platform, current.videoMode) else null
+        executor.execute { stopInternal(end) }
     }
 
     fun reject(message: String, platform: LivePlatform?, videoMode: LiveVideoMode) {
@@ -526,12 +570,19 @@ class LiveStreamController(context: Context) : ConnectChecker {
         ))
     }
 
+    /** A new recording starts clean: the notification would keep showing the error of an old stream. */
+    fun clearError() = _state.update {
+        if (it.status == LiveStreamStatus.ERROR) it.copy(status = LiveStreamStatus.IDLE, message = LiveStreamState().message) else it
+    }
+
     /** Replaces the stream state; a video still being joined outlives its stream, so that part carries over. */
     private fun replaceState(next: LiveStreamState) = _state.update {
         next.copy(finishingVideo = it.finishingVideo, videoJoinMessage = it.videoJoinMessage)
     }
 
     private fun stopInternal(finalState: LiveStreamState?, preservePreview: Boolean = false) {
+        connectFuture?.cancel(false)
+        connectFuture = null
         validationFuture?.cancel(false)
         validationFuture = null
         progressFuture?.cancel(false)
@@ -540,12 +591,11 @@ class LiveStreamController(context: Context) : ConnectChecker {
         storageFuture = null
         val active = stream
         stream = null
-        // Finalize the open MP4 segment first, so a later teardown failure cannot lose it.
-        runCatching { if (active?.isRecording == true) active.stopRecord() }
-            .onFailure { Log.e(TAG, "Finalizing video failed", it) }
-        finishVideo()
+        extras = emptyList()
+        finishVideo() // first, so a later teardown failure cannot lose it
+        active?.let(::closeRenderer)
         runCatching {
-            if (active?.isOnPreview == true) active.stopPreview(removeCallbacks = true)
+            if (active?.isOnPreview == true) active.stopPreview()
             // MultiStream never disconnects on a plain stop: end each destination, then the encoders.
             if (active != null) destinations.forEach { (type, index) -> active.stopStream(type, index) }
             if (active?.isStreaming == true) active.stopStream()
@@ -567,16 +617,24 @@ class LiveStreamController(context: Context) : ConnectChecker {
         }
     }
 
+    /**
+     * RootEncoder 2.7.2 frees its GL contexts on this thread while its render thread may still be drawing
+     * with them or freeing the same ones, which crashed the whole app, recording included. So: no new
+     * frames, let the last one finish, then close GL here; the library's own stop finds nothing left to free.
+     */
+    private fun closeRenderer(active: MultiStream) {
+        runCatching {
+            active.videoSource.stop()
+            // shortcut: a fixed wait, the library offers nothing to wait on; drop this with a RootEncoder that frees GL on its render thread.
+            Thread.sleep(LAST_FRAME_MS)
+            active.getGlInterface().stop()
+        }
+    }
+
     fun attachPreview(surfaceView: SurfaceView) {
         executor.execute {
-            if (previewView === surfaceView) {
-                startPreviewIfReady(surfaceView)
-                return@execute
-            }
             val active = stream
-            if (active?.isOnPreview == true) runCatching {
-                active.stopPreview(removeCallbacks = true)
-            }
+            if (previewView !== surfaceView && active?.isOnPreview == true) runCatching { active.stopPreview() }
             previewView = surfaceView
             startPreviewIfReady(surfaceView)
         }
@@ -585,9 +643,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
     fun detachPreview() {
         executor.execute {
             val active = stream
-            if (active?.isOnPreview == true) runCatching {
-                active.stopPreview(removeCallbacks = true)
-            }
+            if (active?.isOnPreview == true) runCatching { active.stopPreview() }
             previewView = null
         }
     }
@@ -597,9 +653,11 @@ class LiveStreamController(context: Context) : ConnectChecker {
         val usesCamera = config?.videoMode?.let {
             it == LiveVideoMode.BACK_CAMERA || it == LiveVideoMode.FRONT_CAMERA
         } == true
-        if (!usesCamera || active.isOnPreview) return
+        if (!usesCamera || !surfaceView.holder.surface.isValid) return
         runCatching {
-            active.startPreview(surfaceView, autoHandle = true)
+            if (active.isOnPreview) active.getGlInterface().setPreviewResolution(surfaceView.width, surfaceView.height)
+            // Not autoHandle: that stops following the view once it was hidden, and works from the main thread.
+            else active.startPreview(surfaceView)
         }.onFailure { Log.e(TAG, "Camera preview failed", it) }
     }
 
@@ -613,7 +671,6 @@ class LiveStreamController(context: Context) : ConnectChecker {
     }
 
     fun release() {
-        userStopping = true
         executor.submit { stopInternal(LiveStreamState()) }.get()
         executor.shutdownNow()
         // A join still running finishes on its thread; if the process dies first, the segments stay.
@@ -629,14 +686,12 @@ class LiveStreamController(context: Context) : ConnectChecker {
     private fun connectionSucceeded() {
         val current = config ?: return
         Log.i(TAG, "Connected to ${current.platform.label}")
-        // RootEncoder only refills its retry budget on a user stop, so without this every
-        // network blip in a multi-hour set permanently spends one attempt until the stream dies.
-        stream?.mainClient()?.setReTries(MAX_RECONNECT_ATTEMPTS)
-        reconnectAttempt = 0
+        connectFuture?.cancel(false)
+        reconnects.connected(SystemClock.elapsedRealtime())
         _state.update { state ->
             state.copy(
                 status = LiveStreamStatus.CONNECTING,
-                message = "RTMP connected; validating encoded media",
+                message = "Connected. Starting sound and picture.",
                 platform = current.platform,
                 videoMode = current.videoMode,
                 startedAtMillis = state.startedAtMillis.takeIf { it > 0 } ?: SystemClock.elapsedRealtime()
@@ -647,11 +702,11 @@ class LiveStreamController(context: Context) : ConnectChecker {
         progressFuture = executor.scheduleWithFixedDelay({
             val active = stream ?: return@scheduleWithFixedDelay
             val state = _state.value
+            extras.forEach { it.check(active, state.audioPcmBytes) }
             if (state.status != LiveStreamStatus.LIVE) return@scheduleWithFixedDelay
-            val client = active.mainClient()
-            progressWatchdog.failure(SystemClock.elapsedRealtime(), state.audioPcmBytes,
-                client.getSentAudioFrames(), client.getSentVideoFrames())?.let { failure ->
-                stopInternal(state.copy(status = LiveStreamStatus.ERROR, message = failure))
+            progressWatchdog.failure(active.mainClient(), state.audioPcmBytes)?.let { failure ->
+                if (failure == MediaProgressWatchdog.NOTHING_SENT) connectionFailed(failure)
+                else stopInternal(state.copy(status = LiveStreamStatus.ERROR, message = failure))
             }
         }, 1, 1, TimeUnit.SECONDS)
         validationFuture?.cancel(false)
@@ -668,45 +723,77 @@ class LiveStreamController(context: Context) : ConnectChecker {
         }, 15, TimeUnit.SECONDS)
     }
 
+    private fun MediaProgressWatchdog.failure(client: StreamBaseClient, pcmBytes: Long) = failure(
+        SystemClock.elapsedRealtime(), pcmBytes, client.getSentAudioFrames(), client.getSentVideoFrames(),
+        (client as? SrtStreamClient)?.getRtt()?.toLong() ?: 0
+    )
+
+    /** The library's connect has no timeout: without this, a wrong address looks like "connecting" for minutes. */
+    private fun expectConnection(afterMs: Long = 0) {
+        connectFuture?.cancel(false)
+        connectFuture = executor.schedule({ connectionFailed("no answer") }, afterMs + CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+    }
+
     override fun onConnectionFailed(reason: String) {
+        executor.execute { connectionFailed(reason) }
+    }
+
+    private fun connectionFailed(reason: String) {
         val active = stream ?: return
         val current = config ?: return
-        val delay = reconnectDelayMs(reconnectAttempt++)
-        val retrying = runCatching {
-            active.mainClient().reTry(delay, reason, null)
-        }.getOrDefault(false)
-        if (retrying) {
+        connectFuture?.cancel(false)
+        val cause = current.streamKey.trim().let { if (it.isEmpty()) reason else reason.replace(it, "***") }.take(160)
+        Log.w(TAG, "Connection lost: $cause")
+        com.audiopro.djmrec.diagnostics.RemoteDiagnostics.event("Streaming", "Connection lost: $cause")
+        val delay = reconnects.failed(SystemClock.elapsedRealtime())
+        if (delay != null && active.mainClient().startOver(delay, reason)) {
+            expectConnection(delay)
             _state.update { it.copy(
                 status = LiveStreamStatus.RECONNECTING,
-                message = "Connection interrupted. Reconnecting in ${delay / 1000} s..."
+                message = (if (reconnects.held) "Connection interrupted. Reconnecting" else "No connection yet. Trying again") +
+                    " in ${delay / 1000} s..."
             ) }
-        } else {
-            val safeReason = reason.replace(current.streamKey, "***").take(160)
-            Log.e(TAG, "Livestream connection failed: $safeReason")
-            executor.execute {
-                stopInternal(
-                    LiveStreamState(
-                        LiveStreamStatus.ERROR,
-                        "Stream connection failed: $safeReason",
-                        current.platform,
-                        current.videoMode
-                    )
-                )
-            }
+            return
         }
+        stopInternal(LiveStreamState(
+            LiveStreamStatus.ERROR,
+            reconnects.outcome(reason, refused(current.platform)),
+            current.platform,
+            current.videoMode
+        ))
     }
+
+    /**
+     * Connects again after [delay] ms; false when the library refuses. It first closes the old connection, which over
+     * RTMP waits for the send buffer to empty: on a dead network, for ever. A second retry breaks that wait. Only one
+     * of the two may connect, or the other stays open on the server until long after the stream; so the first never does.
+     */
+    private fun StreamBaseClient.startOver(delay: Long, reason: String): Boolean = runCatching {
+        if (this is RtmpStreamClient && reason == MediaProgressWatchdog.NOTHING_SENT) reTry(Long.MAX_VALUE, reason, null)
+        reTry(delay, reason, null)
+    }.getOrDefault(false)
+
+    /** Why a destination was given up, in words the DJ can act on. */
+    private fun ReconnectPolicy.outcome(reason: String, refused: String) = when {
+        held -> "The connection was lost and did not come back. Check your internet connection, then go live again."
+        answered || REFUSALS.any { it in reason } -> refused
+        else -> "Could not reach the server. Check the server address and your internet connection."
+    }
+
+    private fun refused(platform: LivePlatform) = "${platform.label} refused the stream. Check your stream key."
 
     override fun onNewBitrate(bitrate: Long) {
         val active = stream ?: return
         val client = active.mainClient()
         if (_state.value.status == LiveStreamStatus.LIVE) {
-            adaptiveVideoBitrate?.onSample(client.hasCongestion())?.let { video ->
+            adaptiveVideoBitrate?.onSample(client.hasCongestion(CONGESTED_PERCENT))?.let { video ->
                 Log.i(TAG, "Adaptive video bitrate: ${video / 1000} kbps")
                 runCatching { active.setVideoBitrateOnFly(video) }
             }
         }
         _state.update { current ->
-            if (!current.isActive) {
+            // The library may report once more after its connection was given up or ended.
+            if (!current.isActive || current.status == LiveStreamStatus.RECONNECTING || current.status == LiveStreamStatus.ENDING) {
                 current
             } else {
                 val audioSent = client.getSentAudioFrames()
@@ -725,30 +812,19 @@ class LiveStreamController(context: Context) : ConnectChecker {
                     videoFramesSent = videoSent,
                     cameraFramesCaptured = cameraFramesCaptured.get(),
                     message = when {
-                        mediaReady -> "Encoded audio and video are streaming"
-                        current.audioPcmBytes == 0L -> "RTMP connected; waiting for mixer PCM"
-                        audioSent == 0L -> "Mixer PCM received; waiting for AAC packets"
+                        mediaReady -> "Sound and picture are streaming"
+                        current.audioPcmBytes == 0L -> "Connected. Waiting for sound from the mixer."
                         current.videoMode != LiveVideoMode.ARTWORK && !current.cameraOpened ->
-                            "AAC ready; waiting for camera"
-                        else -> "AAC ready; waiting for H.264 packets"
+                            "Connected. Waiting for the camera."
+                        else -> "Connected. Starting sound and picture."
                     }
                 )
             }
         }
     }
 
-    override fun onDisconnect() {
-        if (userStopping) {
-            replaceState(LiveStreamState())
-        } else {
-            executor.execute {
-                val state = _state.value
-                if (state.isActive && !userStopping) {
-                    stopInternal(state.copy(status = LiveStreamStatus.ERROR, message = "Livestream disconnected"))
-                }
-            }
-        }
-    }
+    /** Only ever answers our own stop, which has already set the final state. */
+    override fun onDisconnect() = Unit
 
     override fun onAuthError() {
         val current = config ?: return
@@ -757,7 +833,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
             stopInternal(
                 LiveStreamState(
                     LiveStreamStatus.ERROR,
-                    "Stream key rejected by ${current.platform.label}",
+                    refused(current.platform),
                     current.platform,
                     current.videoMode
                 )
@@ -830,12 +906,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
                     recordBitrate = recordBitrate
                 )
             }.getOrDefault(false)
-            if (prepared && config.portrait && config.landscapeFrame) {
-                // Upright phone, 16:9 frame: the camera keeps its portrait transform and RootEncoder pillarboxes
-                // it; artwork is composed 16:9, so it needs the landscape transform instead of the phone's.
-                if (config.portraitPicture) candidate.getGlInterface().setIsPortrait(true)
-                else candidate.setOrientation(LANDSCAPE_TRANSFORM)
-            }
+            // Upright phone, 16:9 frame: the camera keeps its portrait transform and RootEncoder pillarboxes it.
+            if (prepared && config.portraitPicture && config.landscapeFrame) candidate.getGlInterface().setIsPortrait(true)
             if (prepared) {
                 Log.i(
                     TAG,
@@ -849,10 +921,47 @@ class LiveStreamController(context: Context) : ConnectChecker {
     }
 }
 
-/** Backoff between reconnects: 2, 4, 8, 16 s, then every 30 s, so a few minutes' outage is ridden out. */
 private fun String.typeOf(): MultiType = if (startsWith("srt://")) MultiType.SRT else MultiType.RTMP
 
+/** Backoff between reconnects: 2, 4, 8, 16 s, then every 30 s, so a few minutes' outage is ridden out. */
 internal fun reconnectDelayMs(attempt: Int): Long = minOf(2_000L shl attempt.coerceIn(0, 4), 30_000L)
+
+/**
+ * Whether to try a destination again. A connection that held makes the next failure a new outage, with
+ * about 5 minutes of tries. One the server never took, or dropped at once, points to a wrong address or
+ * key: that ends after 3 tries with an explanation instead of reconnecting forever.
+ */
+internal class ReconnectPolicy {
+    private var connectedAt: Long? = null
+    private var attempt = 0
+    /** A connection has lasted, so a failure is the network, not the settings. */
+    var held = false
+        private set
+    /** The server took a connection at least once, so its address is right. */
+    var answered = false
+        private set
+
+    fun connected(now: Long) {
+        connectedAt = now
+        answered = true
+    }
+
+    /** How long to wait before the next try, or null to give up. */
+    fun failed(now: Long): Long? {
+        if (connectedAt?.let { now - it >= HELD_MS } == true) {
+            held = true
+            attempt = 0
+        }
+        connectedAt = null
+        return if (attempt < (if (held) OUTAGE_RETRIES else SETUP_RETRIES)) reconnectDelayMs(attempt++) else null
+    }
+
+    companion object {
+        const val HELD_MS = 15_000L
+        const val SETUP_RETRIES = 2
+        const val OUTAGE_RETRIES = 14
+    }
+}
 
 internal data class LiveVideoProfile(
     val sourceWidth: Int,
@@ -880,12 +989,21 @@ internal fun liveVideoProfiles(
     return sizes.map { (width, height) -> LiveVideoProfile(width, height, rotation) }
 }
 
+internal const val NO_MIXER_SOUND =
+    "No sound from the mixer is reaching the stream. Check the mixer and its cable, then go live again."
+internal const val NO_SOUND_SENT = "The phone could not send the sound. Go live again."
+internal const val NO_PICTURE_SENT = "The phone could not send the picture. Choose a lower quality, then go live again."
+internal const val CAMERA_NOT_STARTED =
+    "The camera could not start. Close other camera apps or choose a lower quality, then try again."
+internal const val ARTWORK_UNUSABLE = "This picture cannot be used. Choose another one."
+internal const val STREAM_NOT_STARTED = "The stream did not start. Go live again."
+
 internal fun mediaValidationFailure(state: LiveStreamState): String = when {
-    state.audioPcmBytes == 0L -> "No mixer PCM reached livestream encoder"
-    state.audioFramesSent == 0L -> "AAC encoder produced no stream packets"
-    state.usesCamera && !state.cameraOpened -> "Camera did not open"
-    state.videoFramesSent == 0L -> "H.264 encoder produced no stream packets"
-    else -> "Livestream media validation timed out"
+    state.audioPcmBytes == 0L -> NO_MIXER_SOUND
+    state.audioFramesSent == 0L -> NO_SOUND_SENT
+    state.usesCamera && !state.cameraOpened -> CAMERA_NOT_STARTED
+    state.videoFramesSent == 0L -> NO_PICTURE_SENT
+    else -> STREAM_NOT_STARTED
 }
 
 private fun CodecTypeError.label(): String = when (this) {

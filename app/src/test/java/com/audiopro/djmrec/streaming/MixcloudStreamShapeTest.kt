@@ -14,6 +14,7 @@ class MixcloudStreamShapeTest {
         }
         val low = LiveStreamQuality("custom", "Custom", 1280, 720, 2_000_000, preset = false)
         assertEquals(2_000_000, config(LivePlatform.MIXCLOUD, quality = low).videoBitrate)
+        assertEquals(6_000_000, config(LivePlatform.TWITCH, quality = LiveStreamQuality.P1440).videoBitrate)
     }
 
     @Test

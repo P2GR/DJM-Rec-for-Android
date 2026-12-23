@@ -1,14 +1,13 @@
 package com.audiopro.djmrec.editor
 
 import com.audiopro.djmrec.storage.MicMix
-import com.audiopro.djmrec.storage.MicMixStore
 import com.audiopro.djmrec.storage.MicSection
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * One state of the phone-mic editor: the mix, the selected section (index into the sorted,
- * non-overlapping sections) and one step of undo for delete, split and join. Every other edit
+ * non-overlapping sections) and one step of undo for delete and split. Every other edit
  * drops the undo step, so an undo never throws a later change away.
  */
 internal data class MicEdit(
@@ -22,24 +21,25 @@ internal data class MicEdit(
     fun select(index: Int?) = copy(selected = index?.takeIf { it in sections.indices })
 
     /**
-     * A section from [a] to [b] (either order), clamped to the set; sections it overlaps join it.
-     * Null when it would be shorter than [MIN_LENGTH_MILLIS]. The flag tells whether it joined.
+     * A new section of [ADD_MILLIS] from [atMillis], cut short by the next section or the set's end.
+     * Null inside a section, or where less than [MIN_LENGTH_MILLIS] is free.
      */
-    fun add(a: Long, b: Long, durationMillis: Long): Pair<MicEdit, Boolean>? {
-        val start = min(a, b).coerceIn(0, durationMillis)
-        val end = max(a, b).coerceIn(0, durationMillis)
-        if (end - start < MIN_LENGTH_MILLIS) return null
-        val (hit, others) = sections.partition { it.startMillis < end && it.endMillis > start }
-        val section = MicSection(
-            startMillis = min(start, hit.minOfOrNull { it.startMillis } ?: start),
-            endMillis = max(end, hit.maxOfOrNull { it.endMillis } ?: end),
-            gainDb = hit.firstOrNull()?.gainDb ?: MicMixStore.DEFAULT_GAIN_DB,
-            fadeMillis = hit.firstOrNull()?.fadeMillis ?: MicMixStore.DEFAULT_FADE_MILLIS,
-            markedLive = hit.any { it.markedLive }
-        )
-        val sorted = (others + section).sortedBy { it.startMillis }
-        val joined = hit.isNotEmpty()
-        return MicEdit(mix.copy(sections = sorted), sorted.indexOf(section), if (joined) copy(undo = null) else null) to joined
+    fun add(atMillis: Long, durationMillis: Long, gainDb: Float): MicEdit? {
+        if (indexAt(atMillis) != null) return null
+        val floor = sections.lastOrNull { it.endMillis <= atMillis }?.endMillis ?: 0L
+        val ceiling = sections.firstOrNull { it.startMillis > atMillis }?.startMillis ?: durationMillis
+        val end = min(atMillis + ADD_MILLIS, ceiling)
+        val start = min(atMillis, end - MIN_LENGTH_MILLIS)
+        return if (start < floor) null else with(MicSection(start, end, gainDb))
+    }
+
+    /** The mic through the whole set, to split and delete from; only without sections. */
+    fun addWhole(durationMillis: Long, gainDb: Float): MicEdit? =
+        if (sections.isEmpty()) with(MicSection(0, durationMillis, gainDb)) else null
+
+    private fun with(section: MicSection): MicEdit {
+        val sorted = (sections + section).sortedBy { it.startMillis }
+        return MicEdit(mix.copy(sections = sorted), sorted.indexOf(section))
     }
 
     /** Can the selected section be split at [atMillis]: at least [SPLIT_MARGIN_MILLIS] inside it. */
@@ -86,13 +86,6 @@ internal data class MicEdit(
         return replace(index, sections[index].copy(gainDb = gainDb.coerceIn(MIN_GAIN_DB, MAX_GAIN_DB)))
     }
 
-    /** The next fade length of [FADES] for the selected section. */
-    fun cycleFade(): MicEdit {
-        val index = selected ?: return this
-        val fade = sections[index].fadeMillis
-        return replace(index, sections[index].copy(fadeMillis = FADES.firstOrNull { it > fade } ?: FADES.first()))
-    }
-
     /** The offset is not part of the undo: it stays as it is now. */
     fun withOffset(offsetMicros: Long?) = copy(mix = mix.copy(offsetMicros = offsetMicros))
 
@@ -115,8 +108,8 @@ internal data class MicEdit(
     companion object {
         const val MIN_LENGTH_MILLIS = 1_000L
         const val SPLIT_MARGIN_MILLIS = 500L
+        const val ADD_MILLIS = 20_000L
         const val MIN_GAIN_DB = -24f
-        const val MAX_GAIN_DB = 6f
-        val FADES = listOf(200L, 500L, 1_000L, 2_000L)
+        const val MAX_GAIN_DB = 24f
     }
 }

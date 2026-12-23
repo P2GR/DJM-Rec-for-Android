@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class MicEditTest {
     private val duration = 600_000L
@@ -14,33 +13,28 @@ class MicEditTest {
         MicEdit(MicMix(sections.toList(), offsetMicros = 38_000), selected)
 
     @Test
-    fun `a new section gets the default level and fades and is selected`() {
-        val (next, joined) = edit(MicSection(10_000, 20_000)).add(50_000, 40_000, duration)!!
-        assertFalse(joined)
-        assertEquals(MicSection(40_000, 50_000, -6f, 500), next.current)
+    fun `a new section runs twenty seconds from the playhead and is selected`() {
+        val next = edit(MicSection(10_000, 20_000)).add(40_000, duration, 9f)!!
+        assertEquals(MicSection(40_000, 60_000, 9f, 500), next.current)
         assertEquals(1, next.selected)
         assertNull(next.undo)
     }
 
     @Test
-    fun `a section shorter than a second is not added`() {
-        assertNull(edit().add(10_000, 10_900, duration))
+    fun `a new section stops at the next one and the end of the set, and needs a free second`() {
+        val sections = edit(MicSection(10_000, 20_000), MicSection(30_000, 40_000), MicSection(40_900, 50_000))
+        assertEquals(MicSection(25_000, 30_000), sections.add(25_000, duration, -6f)!!.current)
+        assertEquals(MicSection(20_000, 30_000), sections.add(20_000, duration, -6f)!!.current)
+        assertEquals(MicSection(29_000, 30_000), sections.add(29_800, duration, -6f)!!.current)
+        assertNull(sections.add(15_000, duration, -6f))
+        assertNull(sections.add(40_500, duration, -6f))
+        assertEquals(MicSection(duration - 1_000, duration), sections.add(duration, duration, -6f)!!.current)
     }
 
     @Test
-    fun `a section is clamped to the set`() {
-        val (next, _) = edit().add(-5_000, duration + 9_000, duration)!!
-        assertEquals(MicSection(0, duration), next.current)
-    }
-
-    @Test
-    fun `an overlapping section joins the ones it touches and can be undone`() {
-        val before = edit(MicSection(10_000, 20_000, gainDb = -3f, markedLive = true), MicSection(30_000, 40_000), MicSection(90_000, 95_000))
-        val (joined, didJoin) = before.add(15_000, 35_000, duration)!!
-        assertTrue(didJoin)
-        assertEquals(listOf(MicSection(10_000, 40_000, gainDb = -3f, markedLive = true), MicSection(90_000, 95_000)), joined.sections)
-        assertEquals(0, joined.selected)
-        assertEquals(before.sections, joined.undone().sections)
+    fun `the whole set can only be added without sections`() {
+        assertEquals(MicSection(0, duration, 3f), edit().addWhole(duration, 3f)!!.current)
+        assertNull(edit(MicSection(10_000, 20_000)).addWhole(duration, 3f))
     }
 
     @Test
@@ -84,19 +78,27 @@ class MicEditTest {
     fun `other edits drop the undo step, and undo keeps the current offset`() {
         val deleted = edit(MicSection(1_000, 5_000), MicSection(10_000, 15_000), selected = 0).delete()!!
         assertNull(deleted.withGain(-3f).undo)
-        assertNull(deleted.cycleFade().undo)
         val nudged = deleted.withOffset(39_000)
         assertEquals(39_000L, nudged.undone().mix.offsetMicros)
         assertEquals(2, nudged.undone().sections.size)
     }
 
     @Test
-    fun `gain is held to -24 to +6 dB and fades cycle`() {
-        val selected = edit(MicSection(1_000, 5_000, fadeMillis = 500), selected = 0)
-        assertEquals(6f, selected.withGain(12f).current!!.gainDb)
+    fun `gain is held to -24 to +24 dB`() {
+        val selected = edit(MicSection(1_000, 5_000), selected = 0)
+        assertEquals(24f, selected.withGain(30f).current!!.gainDb)
         assertEquals(-24f, selected.withGain(-40f).current!!.gainDb)
-        val fades = generateSequence(selected) { it.cycleFade() }.drop(1).take(4).map { it.current!!.fadeMillis }.toList()
-        assertEquals(listOf(1_000L, 2_000L, 200L, 500L), fades)
+    }
+
+    @Test
+    fun `new sections start where the mic's loud moments peak at -6 dBFS`() {
+        fun peaks(room: Float, crowd: Float) = FloatArray(10_000) { if (it in 500..700) crowd else room }
+        assertEquals(12f, sectionGainDb(peaks(0.01f, 0.125f)))
+        assertEquals(-6f, sectionGainDb(peaks(0.5f, 1f)))
+        assertEquals(18f, sectionGainDb(peaks(0.001f, 0.002f)))
+        // One knock on the phone does not turn the crowd down.
+        assertEquals(12f, sectionGainDb(peaks(0.01f, 0.125f).also { it[42] = 1f }))
+        assertEquals(-6f, sectionGainDb(FloatArray(0)))
     }
 
     @Test

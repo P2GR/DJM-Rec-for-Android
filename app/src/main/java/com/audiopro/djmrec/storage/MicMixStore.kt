@@ -13,9 +13,7 @@ data class MicSection(
     val startMillis: Long,
     val endMillis: Long,
     val gainDb: Float = MicMixStore.DEFAULT_GAIN_DB,
-    val fadeMillis: Long = MicMixStore.DEFAULT_FADE_MILLIS,
-    /** Made by "Mark crowd moment" while recording. */
-    val markedLive: Boolean = false
+    val fadeMillis: Long = MicMixStore.DEFAULT_FADE_MILLIS
 )
 
 /** The phone-mic mix of one recording file: where the mic is heard and how it lines up with the set. */
@@ -32,9 +30,6 @@ data class MicMix(
 object MicMixStore {
     const val DEFAULT_GAIN_DB = -6f
     const val DEFAULT_FADE_MILLIS = 500L
-    /** A live mark covers the 10 s before the tap (the cheer started earlier) and 20 s after. */
-    const val MARK_BEFORE_MILLIS = 10_000L
-    const val MARK_AFTER_MILLIS = 20_000L
 
     private fun file(context: Context, uri: Uri): AtomicFile {
         val key = MessageDigest.getInstance("SHA-256").digest(uri.toString().toByteArray())
@@ -60,34 +55,12 @@ object MicMixStore {
         }
     }
 
-    /** Adds a live mark at [positionMillis] in the set file. */
-    @Synchronized
-    fun addLiveMark(context: Context, uri: Uri, positionMillis: Long) {
-        write(context, uri, withLiveMark(read(context, uri), positionMillis))
-    }
-
-    /** [mix] plus a live mark; a mark overlapping existing sections joins them into one. */
-    internal fun withLiveMark(mix: MicMix, positionMillis: Long): MicMix {
-        val start = (positionMillis - MARK_BEFORE_MILLIS).coerceAtLeast(0)
-        val end = positionMillis.coerceAtLeast(0) + MARK_AFTER_MILLIS
-        val (overlapping, others) = mix.sections.partition { it.startMillis < end && it.endMillis > start }
-        val joined = MicSection(
-            startMillis = minOf(start, overlapping.minOfOrNull { it.startMillis } ?: start),
-            endMillis = maxOf(end, overlapping.maxOfOrNull { it.endMillis } ?: end),
-            gainDb = overlapping.firstOrNull()?.gainDb ?: DEFAULT_GAIN_DB,
-            fadeMillis = overlapping.firstOrNull()?.fadeMillis ?: DEFAULT_FADE_MILLIS,
-            markedLive = true
-        )
-        return mix.copy(sections = (others + joined).sortedBy { it.startMillis })
-    }
-
     internal fun encode(mix: MicMix): JSONObject = JSONObject().apply {
         mix.offsetMicros?.let { put("offsetMicros", it) }
         put("sections", JSONArray().apply {
             mix.sections.forEach { section ->
                 put(JSONObject().put("startMillis", section.startMillis).put("endMillis", section.endMillis)
-                    .put("gainDb", section.gainDb.toDouble()).put("fadeMillis", section.fadeMillis)
-                    .put("markedLive", section.markedLive))
+                    .put("gainDb", section.gainDb.toDouble()).put("fadeMillis", section.fadeMillis))
             }
         })
     }
@@ -99,7 +72,7 @@ object MicMixStore {
                 val item = array.getJSONObject(index)
                 MicSection(item.getLong("startMillis"), item.getLong("endMillis"),
                     item.optDouble("gainDb", DEFAULT_GAIN_DB.toDouble()).toFloat(),
-                    item.optLong("fadeMillis", DEFAULT_FADE_MILLIS), item.optBoolean("markedLive"))
+                    item.optLong("fadeMillis", DEFAULT_FADE_MILLIS))
             }.filter { it.endMillis > it.startMillis }.sortedBy { it.startMillis },
             offsetMicros = if (json.has("offsetMicros")) json.getLong("offsetMicros") else null
         )

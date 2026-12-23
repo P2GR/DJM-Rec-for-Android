@@ -106,8 +106,10 @@ class TranslationsTest {
     fun `model messages translate with their arguments and the messages inside them`() {
         assertEquals("<live_msg_extra|2|<live_msg_extra_key>>",
             translate("Extra destination 2: add the stream key, such as rtmp://live.twitch.tv/app/YOUR-KEY"))
+        assertEquals("<live_msg_extra|1|<live_msg_unreachable>>",
+            translate("Extra destination 1: Could not reach the server. Check the server address and your internet connection."))
         assertEquals("<live_msg_mixer_stopped|<recording_error_disconnected_saved>>",
-            translate("Mixer audio stopped: USB mixer disconnected. Recording finalized safely."))
+            translate("The stream ended: USB mixer disconnected. Recording finalized safely."))
         assertEquals("<recording_error_live_continues|<health_low_storage>.>",
             translate("Less than one minute of storage remains. Livestream continues."))
         assertEquals("<health_low_battery|15>", translate("Battery 15% and not charging: connect power"))
@@ -128,12 +130,12 @@ class TranslationsTest {
             LiveStreamState(videoMode = LiveVideoMode.BACK_CAMERA, audioPcmBytes = 1, audioFramesSent = 1),
             LiveStreamState(audioPcmBytes = 1, audioFramesSent = 1),
             LiveStreamState(audioPcmBytes = 1, audioFramesSent = 1, videoFramesSent = 1))
-        fun stall(pcm: Long, audio: Long) = MediaProgressWatchdog().apply { reset(0) }.failure(10_000, pcm, audio, 0)!!
+        fun stall(pcm: Long, audio: Long, video: Long) = MediaProgressWatchdog().apply { reset(0) }.failure(25_000, pcm, audio, video)!!
         val badNames = listOf("" to "wav", "a".repeat(101) to "wav", "a/b" to "wav", "set" to "ogg")
         val messages = settings.map { runCatching { it.endpoint(); it.extraEndpoints() }.exceptionOrNull()!!.message!! } +
-            stages.map(::mediaValidationFailure) + listOf(stall(0, 0), stall(1, 0), stall(1, 1)) +
+            stages.map(::mediaValidationFailure) + listOf(stall(0, 0, 0), stall(1, 0, 1), stall(1, 1, 0)) +
             badNames.map { (name, extension) -> runCatching { RecordingNamePolicy.displayName(name, extension) }.exceptionOrNull()!!.message!! } +
-            LiveStreamState().message + LivePlatform.entries.map { it.label }.filter { it != "YouTube" && it != "Mixcloud" }
+            LiveStreamState().message + LivePlatform.entries.map { it.label }.filter { it !in setOf("YouTube", "Twitch", "Mixcloud") }
         messages.forEach { assertTrue(translate(it).startsWith("<"), "no template in MessageTranslator.ids for: $it") }
     }
 

@@ -1,5 +1,7 @@
 package com.audiopro.djmrec.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +17,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.audiopro.djmrec.R
+import com.audiopro.djmrec.audio.BeatGrid
+import com.audiopro.djmrec.ui.theme.AccentRed
 import com.audiopro.djmrec.ui.theme.BackgroundDark
+import com.audiopro.djmrec.ui.theme.DjmRecMotion
+import com.audiopro.djmrec.ui.theme.TextPrimary
 import com.audiopro.djmrec.ui.theme.TextSecondary
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.isActive
@@ -23,19 +29,20 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** Collect here so waveform updates do not recompose the entire recorder workspace. */
 @Composable
-fun LiveRgbWaveform(source: StateFlow<FloatArray>, modifier: Modifier = Modifier,
+fun LiveRgbWaveform(source: StateFlow<FloatArray>, beats: StateFlow<BeatGrid?>, modifier: Modifier = Modifier,
                     smooth: Boolean = true, active: Boolean = true, onVisible: (Boolean) -> Unit = {}) {
     DisposableEffect(Unit) {
         onVisible(true)
         onDispose { onVisible(false) }
     }
     val bins by source.collectAsState()
-    RgbWaveform(bins, modifier, smooth, active)
+    val grid by beats.collectAsState()
+    RgbWaveform(bins, modifier, smooth, active, grid)
 }
 
 /** Fixed historical envelopes translate on the display frame clock, drawn as rekordbox's 3-band detail. */
 @Composable
-fun RgbWaveform(bins: FloatArray, modifier: Modifier = Modifier, smooth: Boolean = true, active: Boolean = true) {
+fun RgbWaveform(bins: FloatArray, modifier: Modifier = Modifier, smooth: Boolean = true, active: Boolean = true, beats: BeatGrid? = null) {
     val timeline = remember { WaveformTimeline() }
     val bandHeights = remember { Array(3) { FloatArray(512) } }
     val cache = remember { LayeredPathCache() }
@@ -60,6 +67,10 @@ fun RgbWaveform(bins: FloatArray, modifier: Modifier = Modifier, smooth: Boolean
             }
         }
     }
+    // The last known beats fade out where they stand instead of vanishing.
+    var shownBeats by remember { mutableStateOf<BeatGrid?>(null) }
+    if (beats != null) shownBeats = beats
+    val beatAlpha by animateFloatAsState(if (beats?.sure == true) 1f else 0f, tween(DjmRecMotion.BASE), label = "beats")
     val description = stringResource(R.string.waveform_description)
     Canvas(modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(BackgroundDark)
         .semantics { contentDescription = description }) {
@@ -67,7 +78,7 @@ fun RgbWaveform(bins: FloatArray, modifier: Modifier = Modifier, smooth: Boolean
         val center = size.height / 2f
         for (line in 1..5) {
             val x = size.width * line / 6f
-            drawLine(TextSecondary.copy(alpha = 0.09f), Offset(x, 0f), Offset(x, size.height))
+            drawLine(TextSecondary.copy(alpha = 0.09f * (1f - beatAlpha)), Offset(x, 0f), Offset(x, size.height))
         }
         for (line in 1..3) {
             val y = size.height * line / 4f
@@ -80,6 +91,21 @@ fun RgbWaveform(bins: FloatArray, modifier: Modifier = Modifier, smooth: Boolean
             // scrolling between updates is pure translation, so 60 fps stays smooth without
             // rebuilding every frame.
             translate(left = (lag - 24f) * cache.step) { cache.paths.draw(this) }
+            val grid = shownBeats
+            if (grid != null && beatAlpha > 0f) {
+                val newest = (511 + lag - 24f) * cache.step
+                val behind = grid.behind(timeline.bins[2048].toInt())
+                grid.ages.forEachIndexed { i, age ->
+                    val x = newest - (age + behind) * cache.step
+                    // The first beat of a bar is red as on a CDJ, and longer so it does not depend on colour alone.
+                    val one = grid.one >= 0 && (i - grid.one) % 4 == 0
+                    val color = if (one) AccentRed else TextPrimary
+                    val tick = (if (one) 16.dp else 9.dp).toPx()
+                    drawLine(color.copy(alpha = 0.22f * beatAlpha), Offset(x, tick), Offset(x, size.height - tick), 1.dp.toPx())
+                    drawLine(color.copy(alpha = beatAlpha), Offset(x, 0f), Offset(x, tick), 2.dp.toPx())
+                    drawLine(color.copy(alpha = beatAlpha), Offset(x, size.height - tick), Offset(x, size.height), 2.dp.toPx())
+                }
+            }
         }
     }
 }

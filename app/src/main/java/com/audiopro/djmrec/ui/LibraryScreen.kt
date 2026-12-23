@@ -9,10 +9,12 @@ import android.os.Looper
 import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -111,6 +113,10 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
                 }
             }, resources.getString(R.string.library_share_set))) }.onFailure { error = resources.getString(R.string.library_no_share_app) }
     }
+    val reducedMotion = rememberReducedMotion()
+    val listState = rememberLazyListState()
+    // A new recording or edit goes on top, where the list would otherwise keep it just out of view.
+    LaunchedEffect(recordings.firstOrNull()?.uri) { listState.scrollToItem(0) }
     LaunchedEffect(refresh) {
         withContext(Dispatchers.IO) { runCatching { RecordingLibrary.list(context) } }
             .onSuccess { recordings = it }.onFailure { error = it.message ?: resources.getString(R.string.library_load_failed) }
@@ -140,23 +146,26 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(stringResource(if (query.isBlank()) R.string.library_empty else R.string.library_no_match), color = TextSecondary)
             }
-        } else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
+        } else LazyColumn(Modifier.weight(1f), listState, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
             items(visible, key = { it.uri.toString() }) { recording ->
                 var menu by remember { mutableStateOf(false) }
-                Surface(shape = RoundedCornerShape(16.dp), color = SurfaceDark) {
+                val (mic, tracks) = recording.tracks.partition { PhoneMicTrack.isMicTrack(it.title) }
+                Surface(Modifier.animateItem(), shape = RoundedCornerShape(16.dp), color = SurfaceDark) {
                     Row(Modifier.fillMaxWidth().clickable { selected = recording }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.GraphicEq, null, Modifier.size(28.dp), tint = AccentGreen)
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                            Text(recording.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            // Two lines: the end of a long name tells an edit or a later part from the original.
+                            Text(recording.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text("${recording.extension.uppercase()} / ${elapsedText(recording.duration)} / ${sizeLabel(recording.size)}" +
-                                    if (recording.tracks.isNotEmpty()) " / " + pluralStringResource(R.plurals.library_tracks, recording.tracks.size, recording.tracks.size) else "",
+                                    (if (tracks.isNotEmpty()) " / " + pluralStringResource(R.plurals.library_tracks, tracks.size, tracks.size) else "") +
+                                    if (mic.isNotEmpty()) " / " + stringResource(R.string.mic_editor_tab_mic) else "",
                                 style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                         }
                         Box {
                             IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.library_actions_for, recording.title)) }
                             DropdownMenu(menu, { menu = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.library_play)) }, onClick = { menu = false; selected = recording })
-                                DropdownMenuItem(text = { Text(stringResource(R.string.library_edit)) }, enabled = !busy, onClick = {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.editor_title)) }, enabled = !busy, onClick = {
                                     menu = false
                                     selected = selected?.takeUnless { it.uri == recording.uri }
                                     editing = recording
@@ -174,7 +183,11 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
                 }
             }
         }
-        selected?.let { recording -> SetPlayer(recording, onClose = { selected = null }, onError = { error = it }) }
+        // Another set takes over in the same player; only opening and closing it moves.
+        AnimatedContent(selected, contentKey = { it != null }, transitionSpec = { DjmRecMotion.pageTransform(targetState != null, vertical = true, reduced = reducedMotion) }, label = "player") { recording ->
+            // As wide when empty, so it only folds down.
+            Box(Modifier.fillMaxWidth()) { if (recording != null) SetPlayer(recording, onClose = { selected = null }, onError = { error = it }) }
+        }
         SnackbarHost(snackbarHostState, Modifier.fillMaxWidth())
     }
     rename?.let { recording -> AlertDialog(onDismissRequest = { if (!busy) rename = null }, title = { Text(stringResource(R.string.library_rename_title)) },
@@ -277,7 +290,8 @@ private fun SetPlayer(recording: LibraryRecording, onClose: () -> Unit, onError:
                     Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) R.string.library_pause_playback else R.string.library_play_recording))
                 }
                 Text(recording.title, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.library_close_player)) }
+                // Silent at once, also while the player slides away.
+                IconButton(onClick = { if (playing) player.pause(); onClose() }) { Icon(Icons.Default.Close, stringResource(R.string.library_close_player)) }
             }
             Slider(position.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
                 { position = it.toLong(); player.seekTo(it.toInt()) }, enabled = ready,

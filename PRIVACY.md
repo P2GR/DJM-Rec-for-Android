@@ -33,7 +33,6 @@ or stream them yourself.
 | Microphone (`RECORD_AUDIO`) | Android requires this permission to capture any audio input, including USB audio from your mixer. The phone's own microphone is only recorded when you turn on **Also record the phone mic**, and only from the moment you press Record until you save the set; it is saved as a track next to your set on your phone. |
 | Camera (optional) | Only for video recording and video livestreams, when you turn them on. |
 | Notifications | To show the recording status while recording in the background. |
-| Do Not Disturb access (optional) | To silence notifications during a set, if you enable it. |
 | Internet | For livestreaming and optional diagnostics. |
 
 ## Diagnostics (Firebase Crashlytics and Google Analytics for Firebase)
@@ -81,8 +80,8 @@ which Firebase deletes them. Firebase processes data under Google's privacy poli
   (<https://www.youtube.com/t/terms>) and Google's privacy policy
   (<https://policies.google.com/privacy>). You can revoke the app's access at any time
   at <https://myaccount.google.com/permissions>.
-- **Mixcloud and custom RTMP servers**: the stream key and server address you enter
-  are stored on your phone and only sent to that server.
+- **Twitch, Mixcloud and custom servers**: the stream key and server address you enter
+  are stored on your phone, the key encrypted, and only sent to that server.
 
 The app's use of information received from Google APIs adheres to the Google API
 Services User Data Policy, including the Limited Use requirements.
