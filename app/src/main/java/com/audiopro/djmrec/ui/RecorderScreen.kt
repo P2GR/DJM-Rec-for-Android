@@ -2,6 +2,7 @@ package com.audiopro.djmrec.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -36,6 +37,7 @@ import com.audiopro.djmrec.ui.components.*
 import com.audiopro.djmrec.ui.theme.*
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -49,7 +51,14 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
     val levels by viewModel.levels.collectAsState()
     val elapsed by viewModel.elapsedMillis.collectAsState()
     val awaitingAudio by viewModel.awaitingAudio.collectAsState()
-    val limiterReduction by viewModel.limiterReductionDb.collectAsState()
+    val limiterNow by viewModel.limiterReductionDb.collectAsState()
+    // A kick sets the limiter off for a moment: keep its warning up between beats, like the clip light of the meters.
+    var limiterReduction by remember { mutableFloatStateOf(0f) }
+    val limiterWarning = if (limiterNow >= 3f) limiterNow else 0f
+    LaunchedEffect(limiterWarning) {
+        if (limiterWarning == 0f) delay(1_500)
+        limiterReduction = limiterWarning
+    }
     val waveform by viewModel.waveformEnabled.collectAsState()
     val smooth by viewModel.smoothWaveform.collectAsState()
     val confirmStop by viewModel.confirmStop.collectAsState()
@@ -131,8 +140,8 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
                             state is RecordingState.Monitoring -> if (signal) R.string.recorder_status_input_live else R.string.recorder_status_no_signal
                             else -> R.string.recorder_status_standby
                         })
-                        AnimatedContent(targetState = label to active, transitionSpec = { DjmRecMotion.fadeTransform(reduced = reducedMotion) },
-                            label = "captureStatus") { (status, red) ->
+                        AnimatedContent(targetState = label to active, label = "captureStatus",
+                            transitionSpec = { DjmRecMotion.fadeTransform(reduced = reducedMotion) using SizeTransform(clip = false) }) { (status, red) ->
                             Text(status, color = if (red) AccentRed else AccentGreen,
                                 style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
                                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -193,7 +202,7 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(if (attention) Icons.Default.WarningAmber else Icons.Default.Info, null,
                         Modifier.size(18.dp), tint = if (attention) AccentAmber else TextSecondary)
-                    FadingText(message, MaterialTheme.typography.bodySmall, TextSecondary, Modifier.weight(1f), maxLines = 2)
+                    FadingText(message, MaterialTheme.typography.bodySmall, TextSecondary, Modifier.weight(1f), maxLines = 2, atOnce = attention)
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp), tint = TextSecondary)
                 }
             }

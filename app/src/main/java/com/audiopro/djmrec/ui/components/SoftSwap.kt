@@ -1,6 +1,9 @@
 package com.audiopro.djmrec.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
@@ -12,12 +15,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.audiopro.djmrec.ui.theme.DjmRecMotion
 import com.audiopro.djmrec.ui.theme.rememberReducedMotion
 
-/** Text that fades over to its next wording; when only a number in it changes, that updates in place. */
+/** Text that fades over to its next wording, or shows it [atOnce]; when only a number in it changes, that updates in place. */
 @Composable
-fun FadingText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
+fun FadingText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE,
+    atOnce: Boolean = false) {
     val reducedMotion = rememberReducedMotion()
-    AnimatedContent(text, modifier.fillMaxWidth(), transitionSpec = { DjmRecMotion.fadeTransform(reduced = reducedMotion) },
-        contentKey = { it.filterNot(Char::isDigit) }, label = "text") {
+    AnimatedContent(text, modifier.fillMaxWidth(), transitionSpec = {
+        if (atOnce) EnterTransition.None togetherWith ExitTransition.None else DjmRecMotion.fadeTransform(reduced = reducedMotion)
+    }, contentKey = { it.filterNot(Char::isDigit) }, label = "text") {
         Text(it, style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }
