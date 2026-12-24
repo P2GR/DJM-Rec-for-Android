@@ -304,6 +304,11 @@ Java_com_audiopro_djmrec_audio_AudioEngine_getTrackErrorMask(JNIEnv* /*env*/, jo
     return static_cast<jint>(UsbAudioEngine::instance().getTrackErrorMask());
 }
 
+JNIEXPORT jint JNICALL
+Java_com_audiopro_djmrec_audio_AudioEngine_getTrackSoundMask(JNIEnv* /*env*/, jobject /*thiz*/) {
+    return static_cast<jint>(UsbAudioEngine::instance().getTrackSoundMask());
+}
+
 JNIEXPORT void JNICALL
 Java_com_audiopro_djmrec_audio_AudioEngine_setTrackGainDb(
     JNIEnv* /*env*/, jobject /*thiz*/, jint track, jfloat gainDb) {

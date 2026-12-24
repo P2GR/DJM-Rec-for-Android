@@ -187,6 +187,11 @@ object RecordingLibrary {
         return true
     }
 
+    /** Moves single track files to the Trash, or deletes them where Android has none. */
+    fun trashTracks(context: Context, tracks: List<Uri>) = tracks.forEach {
+        if (!setTrashed(context, it, true)) runCatching { context.contentResolver.delete(it, null, null) }
+    }
+
     /** Reverses [trash] while the undo snackbar is still on screen, tracks included. */
     fun untrash(context: Context, recording: LibraryRecording) {
         (listOf(recording.uri) + recording.tracks.map { it.uri }).forEach { setTrashed(context, it, false) }

@@ -193,6 +193,9 @@ object AudioEngine {
     /** Bit t is set once track t's file failed; the master and the other tracks continue. */
     external fun getTrackErrorMask(): Int
 
+    /** Bit t is set once track t's file holds sound above -60 dBFS; cleared when a recording starts. */
+    external fun getTrackSoundMask(): Int
+
     /** -24..+12 dB. Above 0 dB the track's own limiter keeps peaks under -1 dBFS. */
     external fun setTrackGainDb(track: Int, gainDb: Float)
 

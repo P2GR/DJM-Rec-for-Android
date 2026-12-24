@@ -48,6 +48,13 @@ object MultitrackLayout {
         }
     }
 
+    /** Tracks with sound above the meter floor in a native levels reading (see [trackLevels]). */
+    fun audibleTracks(raw: FloatArray): Set<Int> =
+        (0 until raw.size / 3).filter { raw[it * 3] > -60f }.map { it / 2 }.toSet()
+
+    /** Track indices set in one of the engine's track masks. */
+    fun tracksIn(mask: Int): Set<Int> = (0 until Int.SIZE_BITS).filter { mask and (1 shl it) != 0 }.toSet()
+
     /** Free-space need of the master plus armed tracks, in bytes per second. */
     fun bytesPerSecond(
         sampleRate: Int,

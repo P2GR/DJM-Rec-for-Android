@@ -1,6 +1,8 @@
 package com.audiopro.djmrec.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.MultitrackLayout
 import com.audiopro.djmrec.audio.TrackChannels
 import com.audiopro.djmrec.audio.TrackWaveformHistory
@@ -29,6 +31,29 @@ data class MultitrackTrack(
     val gainDb: Float
 ) {
     val index: Int get() = channels.index
+}
+
+/** What a lane warns about; [text] shows in the lane. */
+enum class LaneNotice(@get:StringRes val text: Int) {
+    NOT_RECORDING(R.string.multitrack_not_recording),
+    NO_SOUND(R.string.multitrack_no_sound);
+
+    companion object {
+        /** A lane that plays needs a moment to be heard again in a new recording. */
+        private const val SILENT_AFTER_MILLIS = 10_000L
+
+        /**
+         * [failed] and [heard] hold track indices, [recordedMillis] is null before Record. The master
+         * lane is always recorded: its armed state is only the raw copy.
+         */
+        fun of(track: MultitrackTrack, failed: Set<Int>, heard: Set<Int>, recordedMillis: Long?): LaneNotice? = when {
+            track.isMaster -> null
+            track.index in failed -> NOT_RECORDING
+            !track.armed || track.index in heard -> null
+            recordedMillis != null && recordedMillis < SILENT_AFTER_MILLIS -> null
+            else -> NO_SOUND
+        }
+    }
 }
 
 /** Per-mixer multitrack choices, persisted by [MainViewModel]. */

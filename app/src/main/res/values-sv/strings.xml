@@ -176,6 +176,11 @@
         <item quantity="one">+%1$d spår</item>
         <item quantity="other">+%1$d spår</item>
     </plurals>
+    <string name="recorder_time_left">Plats för %1$s</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="one">Spår %1$s spelas inte in. Själva setet fortsätter.</item>
+        <item quantity="other">Spår %1$s spelas inte in. Själva setet fortsätter.</item>
+    </plurals>
     <string name="recorder_mark_track">Markera spår</string>
     <string name="recorder_mark_track_count">Markera spår (%1$d)</string>
     <string name="recorder_saving">Sparar</string>
@@ -188,6 +193,14 @@
     <plurals name="recorder_track_files">
         <item quantity="one">%1$d spårfil: %2$s</item>
         <item quantity="other">%1$d spårfiler: %2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="one">Spår %1$s hade inget ljud under setet.</item>
+        <item quantity="other">Spår %1$s hade inget ljud under setet.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="one">Radera %1$d tyst spår</item>
+        <item quantity="other">Radera %1$d tysta spår</item>
     </plurals>
     <string name="recorder_open_sets">Öppna set</string>
     <string name="recorder_settings_locked">Inspelningsinställningarna är låsta under inspelning eller streaming.</string>
@@ -329,8 +342,8 @@
     <string name="multitrack_single_pair">Den här ingången har bara ett stereopar, så det finns inget att spela in bredvid mastern. Avancerat läge kräver en mixer eller ett gränssnitt med fler än 2 kanaler.</string>
     <string name="multitrack_tracks">SPÅR</string>
     <plurals name="multitrack_armed">
-        <item quantity="one">%1$d inspelningsklart + master</item>
-        <item quantity="other">%1$d inspelningsklara + master</item>
+        <item quantity="one">%1$d redo + master</item>
+        <item quantity="other">%1$d redo + master</item>
     </plurals>
     <string name="multitrack_starting">Startar ingången...</string>
     <string name="multitrack_master_gain">Mastergain %1$s, ändras i Inspelningsinställningar</string>
@@ -353,6 +366,8 @@
     <string name="multitrack_selected">Vald</string>
     <string name="multitrack_track_title">Spår %1$d</string>
     <string name="multitrack_locked">Spårinställningarna är låsta under inspelning.</string>
+    <string name="multitrack_not_recording">Spelar inte in</string>
+    <string name="multitrack_no_sound">Inget ljud än</string>
     <string name="multitrack_mixer_source">Mixerkälla</string>
     <string name="multitrack_gain">Gain</string>
     <string name="multitrack_gain_description">Gain för spår %1$d i decibel</string>
@@ -402,6 +417,10 @@
     <plurals name="recording_notice_tracks_failed">
         <item quantity="one">Spår %1$s stoppades i förtid (lagringsfel); mastern och de andra spåren är kompletta.</item>
         <item quantity="other">Spår %1$s stoppades i förtid (lagringsfel); mastern och de andra spåren är kompletta.</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="one">Spår %1$s spelades inte in.</item>
+        <item quantity="other">Spår %1$s spelades inte in.</item>
     </plurals>
     <string name="recording_notice_livestream_running">%1$s Livestreamen pågår fortfarande.</string>
 

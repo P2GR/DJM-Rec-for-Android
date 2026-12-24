@@ -82,4 +82,17 @@ class MultitrackRowsTest {
         assertEquals("Mono input", rows.last().subtitle)
         assertEquals("USB 5", rows.last().fileLabel)
     }
+
+    @Test
+    fun `an armed lane without sound is marked, but not in the first moments of a recording`() {
+        val rows = MultitrackRows.build(device(0x2B73, 0x003C, 10), 10, 0, MultitrackSettings(armed = mapOf(3 to false)))
+        fun notices(recordedMillis: Long?, failed: Set<Int> = emptySet()) =
+            rows.map { LaneNotice.of(it, failed, heard = setOf(1), recordedMillis) }
+        // Master, sounding, silent, not armed, silent.
+        assertEquals(listOf(null, null, LaneNotice.NO_SOUND, null, LaneNotice.NO_SOUND), notices(null))
+        assertEquals(List(5) { null }, notices(9_999))
+        assertEquals(LaneNotice.NO_SOUND, notices(10_000)[2])
+        // A lost file outranks silence and shows at once; the set itself on the master lane never counts as lost.
+        assertEquals(listOf(null, LaneNotice.NOT_RECORDING, LaneNotice.NOT_RECORDING, null, null), notices(0, failed = setOf(0, 1, 2)))
+    }
 }

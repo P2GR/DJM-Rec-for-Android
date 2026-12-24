@@ -169,6 +169,12 @@
         <item quantity="many">+%1$d tracce</item>
         <item quantity="other">+%1$d tracce</item>
     </plurals>
+    <string name="recorder_time_left">Spazio per %1$s</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="one">La traccia %1$s non viene registrata. Il set continua.</item>
+        <item quantity="many">Le tracce %1$s non vengono registrate. Il set continua.</item>
+        <item quantity="other">Le tracce %1$s non vengono registrate. Il set continua.</item>
+    </plurals>
     <string name="recorder_mark_track">Segna brano</string>
     <string name="recorder_mark_track_count">Segna brano (%1$d)</string>
     <string name="recorder_saving">Salvataggio</string>
@@ -182,6 +188,16 @@
         <item quantity="one">%1$d file traccia: %2$s</item>
         <item quantity="many">%1$d file traccia: %2$s</item>
         <item quantity="other">%1$d file traccia: %2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="one">La traccia %1$s non ha avuto suono durante il set.</item>
+        <item quantity="many">Le tracce %1$s non hanno avuto suono durante il set.</item>
+        <item quantity="other">Le tracce %1$s non hanno avuto suono durante il set.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="one">Elimina %1$d traccia senza suono</item>
+        <item quantity="many">Elimina %1$d tracce senza suono</item>
+        <item quantity="other">Elimina %1$d tracce senza suono</item>
     </plurals>
     <string name="recorder_open_sets">Apri set</string>
     <string name="recorder_settings_locked">Impostazioni di cattura bloccate durante la registrazione o lo streaming.</string>
@@ -346,6 +362,8 @@
     <string name="multitrack_selected">Selezionata</string>
     <string name="multitrack_track_title">Traccia %1$d</string>
     <string name="multitrack_locked">Le impostazioni delle tracce sono bloccate durante la registrazione.</string>
+    <string name="multitrack_not_recording">Non registra</string>
+    <string name="multitrack_no_sound">Nessun suono</string>
     <string name="multitrack_mixer_source">Sorgente del mixer</string>
     <string name="multitrack_gain">Guadagno</string>
     <string name="multitrack_gain_description">Guadagno della traccia %1$d in decibel</string>
@@ -393,6 +411,11 @@
         <item quantity="one">La traccia %1$s si è fermata in anticipo (errore di archiviazione); il master e le altre tracce sono complete.</item>
         <item quantity="many">Le tracce %1$s si sono fermate in anticipo (errore di archiviazione); il master e le altre tracce sono complete.</item>
         <item quantity="other">Le tracce %1$s si sono fermate in anticipo (errore di archiviazione); il master e le altre tracce sono complete.</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="one">La traccia %1$s non è stata registrata.</item>
+        <item quantity="many">Le tracce %1$s non sono state registrate.</item>
+        <item quantity="other">Le tracce %1$s non sono state registrate.</item>
     </plurals>
     <string name="recording_notice_livestream_running">%1$s La diretta è ancora in corso.</string>
     <string name="settings_update_check_failed">Impossibile cercare aggiornamenti</string>

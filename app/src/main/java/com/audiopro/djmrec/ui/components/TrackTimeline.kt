@@ -1,8 +1,16 @@
 package com.audiopro.djmrec.ui.components
 
+import android.os.SystemClock
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -22,12 +30,14 @@ import com.audiopro.djmrec.audio.StereoLevels
 import com.audiopro.djmrec.audio.TrackWaveformHistory
 import com.audiopro.djmrec.ui.theme.AccentRed
 import com.audiopro.djmrec.ui.theme.BackgroundDark
+import com.audiopro.djmrec.ui.theme.DjmRecMotion
 import com.audiopro.djmrec.ui.theme.MeterAmber
 import com.audiopro.djmrec.ui.theme.MeterGreen
 import com.audiopro.djmrec.ui.theme.MeterRed
 import com.audiopro.djmrec.ui.theme.SurfaceVariantDark
 import com.audiopro.djmrec.ui.theme.TextSecondary
 import kotlin.math.floor
+import kotlinx.coroutines.delay
 
 /**
  * One track lane of the multitrack timeline: rekordbox's 3-band detail waveform (see
@@ -43,12 +53,13 @@ fun TimelineWaveform(
     modifier: Modifier = Modifier
 ) {
     val cache = remember(history) { TimelinePathCache() }
+    val alpha = animateFloatAsState(if (dimmed) 0.35f else 1f, tween(DjmRecMotion.FAST), label = "laneAlpha")
     Canvas(modifier) {
         drawRoundRect(BackgroundDark, cornerRadius = CornerRadius(6.dp.toPx()))
         val center = size.height / 2f
         drawLine(TextSecondary.copy(alpha = 0.12f), Offset(0f, center), Offset(size.width, center))
         cache.ensureBuilt(history, revision.value, size)
-        cache.paths.draw(this, if (dimmed) 0.35f else 1f)
+        cache.paths.draw(this, alpha.value)
         drawPlayhead(recording)
     }
 }
@@ -145,21 +156,48 @@ internal fun rulerLabel(totalSeconds: Long): String {
     return if (hours > 0) "$hours:${minutes.toString().padStart(2, '0')}:$seconds" else "$minutes:$seconds"
 }
 
-/** Compact two-bar track meter (L above R): RMS fill plus a peak tick, VU colors. */
+/** Compact two-bar track meter (L above R), moving like the main [StereoVuMeter]. */
 @Composable
 fun TrackMeter(levels: StereoLevels, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val gap = 2.dp.toPx()
-        val bar = (size.height - gap) / 2f
-        drawMeterBar(levels.left, 0f, bar)
-        drawMeterBar(levels.right, bar + gap, bar)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        MonoTrackMeter(levels.left, Modifier.fillMaxWidth().weight(1f))
+        MonoTrackMeter(levels.right, Modifier.fillMaxWidth().weight(1f))
     }
 }
 
-/** One-bar [TrackMeter] for a mono source such as the phone mic. */
+/**
+ * One bar: RMS fill, a tick at the held peak and, past 0 dB, a clip light. Everything that moves
+ * is read while drawing, so a lane never recomposes for its meter's animation.
+ */
 @Composable
 fun MonoTrackMeter(level: ChannelLevel, modifier: Modifier = Modifier) {
-    Canvas(modifier) { drawMeterBar(level, 0f, size.height) }
+    val rms = animateFloatAsState(fraction(level.rmsDb), tween(RMS_GLIDE_MS), label = "trackRms")
+    val hold = remember { MeterHold() }
+    val held = remember { mutableStateOf(level) }
+    LaunchedEffect(level) {
+        held.value = hold.accept(level, SystemClock.uptimeMillis())
+        // In unbroken silence no newer reading comes to end the hold.
+        delay(PEAK_HOLD_MS)
+        held.value = hold.accept(level, SystemClock.uptimeMillis())
+    }
+    Canvas(modifier) { drawMeterBar(rms.value, fraction(held.value.peakDb), held.value.isClipping) }
+}
+
+/** The peak and clip hold of the main meter, for one bar. */
+internal class MeterHold {
+    private var peakDb = Float.NEGATIVE_INFINITY
+    private var peakAt = 0L
+    private var clipUntil = Long.MIN_VALUE
+
+    /** [level] with the loudest peak of the last [PEAK_HOLD_MS] and a clip that stays lit for [CLIP_LATCH_MS]. */
+    fun accept(level: ChannelLevel, nowMillis: Long): ChannelLevel {
+        if (level.peakDb >= peakDb || nowMillis - peakAt >= PEAK_HOLD_MS) {
+            peakDb = level.peakDb
+            peakAt = nowMillis
+        }
+        if (level.isClipping) clipUntil = nowMillis + CLIP_LATCH_MS
+        return level.copy(peakDb = peakDb, isClipping = nowMillis < clipUntil)
+    }
 }
 
 private const val FLOOR_DB = -60f
@@ -167,20 +205,22 @@ private const val CEILING_DB = 3f
 
 private fun fraction(db: Float) = ((db - FLOOR_DB) / (CEILING_DB - FLOOR_DB)).coerceIn(0f, 1f)
 
-private fun meterColor(db: Float): Color = when {
-    db >= 0f -> MeterRed
-    db >= -6f -> MeterAmber
+private fun meterColor(fraction: Float): Color = when {
+    fraction >= fraction(0f) -> MeterRed
+    fraction >= fraction(-6f) -> MeterAmber
     else -> MeterGreen
 }
 
-private fun DrawScope.drawMeterBar(level: ChannelLevel, top: Float, height: Float) {
-    val radius = CornerRadius(height / 2f)
-    drawRoundRect(SurfaceVariantDark, Offset(0f, top), Size(size.width, height), radius)
-    val rms = fraction(level.rmsDb) * size.width
-    if (rms > 0.5f) drawRoundRect(meterColor(level.rmsDb), Offset(0f, top), Size(rms, height), radius)
-    val peakX = fraction(level.peakDb) * size.width
-    if (peakX > 1f) {
-        val peakColor = if (level.isClipping) MeterRed else meterColor(level.peakDb)
-        drawRect(peakColor, Offset((peakX - 2.dp.toPx()).coerceAtLeast(0f), top), Size(2.dp.toPx(), height))
+private fun DrawScope.drawMeterBar(rms: Float, peak: Float, clipping: Boolean) {
+    val radius = CornerRadius(size.height / 2f)
+    drawRoundRect(SurfaceVariantDark, cornerRadius = radius)
+    if (rms * size.width > 0.5f) drawRoundRect(meterColor(rms), size = Size(rms * size.width, size.height), cornerRadius = radius)
+    val tick = 2.dp.toPx()
+    if (peak * size.width > 1f) {
+        drawRect(meterColor(peak), Offset((peak * size.width - tick).coerceAtLeast(0f), 0f), Size(tick, size.height))
+    }
+    if (clipping) {
+        val zero = fraction(0f) * size.width
+        drawRoundRect(MeterRed, Offset(zero, 0f), Size(size.width - zero, size.height), radius)
     }
 }

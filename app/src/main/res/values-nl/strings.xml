@@ -176,6 +176,11 @@
         <item quantity="one">+%1$d track</item>
         <item quantity="other">+%1$d tracks</item>
     </plurals>
+    <string name="recorder_time_left">Ruimte voor %1$s</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="one">Track %1$s wordt niet opgenomen. De set zelf loopt door.</item>
+        <item quantity="other">Tracks %1$s worden niet opgenomen. De set zelf loopt door.</item>
+    </plurals>
     <string name="recorder_mark_track">Track markeren</string>
     <string name="recorder_mark_track_count">Track markeren (%1$d)</string>
     <string name="recorder_saving">Opslaan</string>
@@ -188,6 +193,14 @@
     <plurals name="recorder_track_files">
         <item quantity="one">%1$d trackbestand: %2$s</item>
         <item quantity="other">%1$d trackbestanden: %2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="one">Track %1$s had tijdens de set geen geluid.</item>
+        <item quantity="other">Tracks %1$s hadden tijdens de set geen geluid.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="one">%1$d stille track verwijderen</item>
+        <item quantity="other">%1$d stille tracks verwijderen</item>
     </plurals>
     <string name="recorder_open_sets">Sets openen</string>
     <string name="recorder_settings_locked">Opname-instellingen zijn vergrendeld tijdens het opnemen of streamen.</string>
@@ -353,6 +366,8 @@
     <string name="multitrack_selected">Geselecteerd</string>
     <string name="multitrack_track_title">Track %1$d</string>
     <string name="multitrack_locked">Trackinstellingen zijn vergrendeld tijdens het opnemen.</string>
+    <string name="multitrack_not_recording">Neemt niet op</string>
+    <string name="multitrack_no_sound">Nog geen geluid</string>
     <string name="multitrack_mixer_source">Mixerbron</string>
     <string name="multitrack_gain">Gain</string>
     <string name="multitrack_gain_description">Gain van track %1$d in decibel</string>
@@ -402,6 +417,10 @@
     <plurals name="recording_notice_tracks_failed">
         <item quantity="one">Track %1$s is te vroeg gestopt (opslagfout); de master en de andere tracks zijn compleet.</item>
         <item quantity="other">Tracks %1$s zijn te vroeg gestopt (opslagfout); de master en de andere tracks zijn compleet.</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="one">Track %1$s is niet opgenomen.</item>
+        <item quantity="other">Tracks %1$s zijn niet opgenomen.</item>
     </plurals>
     <string name="recording_notice_livestream_running">%1$s De livestream loopt nog.</string>
 

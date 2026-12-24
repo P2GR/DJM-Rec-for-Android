@@ -169,6 +169,12 @@
         <item quantity="many">+%1$d pistas</item>
         <item quantity="other">+%1$d pistas</item>
     </plurals>
+    <string name="recorder_time_left">Espacio para %1$s</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="one">La pista %1$s no se está grabando. El set sigue grabándose.</item>
+        <item quantity="many">Las pistas %1$s no se están grabando. El set sigue grabándose.</item>
+        <item quantity="other">Las pistas %1$s no se están grabando. El set sigue grabándose.</item>
+    </plurals>
     <string name="recorder_mark_track">Marcar tema</string>
     <string name="recorder_mark_track_count">Marcar tema (%1$d)</string>
     <string name="recorder_saving">Guardando</string>
@@ -182,6 +188,16 @@
         <item quantity="one">%1$d archivo de pista: %2$s</item>
         <item quantity="many">%1$d archivos de pista: %2$s</item>
         <item quantity="other">%1$d archivos de pista: %2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="one">La pista %1$s no tuvo sonido durante el set.</item>
+        <item quantity="many">Las pistas %1$s no tuvieron sonido durante el set.</item>
+        <item quantity="other">Las pistas %1$s no tuvieron sonido durante el set.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="one">Eliminar %1$d pista sin sonido</item>
+        <item quantity="many">Eliminar %1$d pistas sin sonido</item>
+        <item quantity="other">Eliminar %1$d pistas sin sonido</item>
     </plurals>
     <string name="recorder_open_sets">Abrir sets</string>
     <string name="recorder_settings_locked">Los ajustes de captura están bloqueados mientras grabas o transmites.</string>
@@ -346,6 +362,8 @@
     <string name="multitrack_selected">Seleccionada</string>
     <string name="multitrack_track_title">Pista %1$d</string>
     <string name="multitrack_locked">Los ajustes de pista están bloqueados mientras grabas.</string>
+    <string name="multitrack_not_recording">No está grabando</string>
+    <string name="multitrack_no_sound">Aún sin sonido</string>
     <string name="multitrack_mixer_source">Fuente del mezclador</string>
     <string name="multitrack_gain">Ganancia</string>
     <string name="multitrack_gain_description">Ganancia de la pista %1$d en decibelios</string>
@@ -393,6 +411,11 @@
         <item quantity="one">La pista %1$s se detuvo antes de tiempo (error de almacenamiento); el máster y las demás pistas están completos.</item>
         <item quantity="many">Las pistas %1$s se detuvieron antes de tiempo (error de almacenamiento); el máster y las demás pistas están completos.</item>
         <item quantity="other">Las pistas %1$s se detuvieron antes de tiempo (error de almacenamiento); el máster y las demás pistas están completos.</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="one">La pista %1$s no se grabó.</item>
+        <item quantity="many">Las pistas %1$s no se grabaron.</item>
+        <item quantity="other">Las pistas %1$s no se grabaron.</item>
     </plurals>
     <string name="recording_notice_livestream_running">%1$s El directo sigue en marcha.</string>
     <string name="settings_update_check_failed">No se pudieron buscar actualizaciones</string>

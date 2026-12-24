@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * [alsoSaved] names an extra file written with the set, such as the MP3 copy.
  * [tracksSaved] multitrack files written next to the set, in [tracksFolder].
  * [phoneMicSaved] the phone-mic track was written, also in [tracksFolder].
+ * [silentTracks] files of the tracks that held no sound, by track number; part of [tracksSaved].
  */
 data class SavedRecording(
     val uri: Uri,
@@ -17,7 +18,8 @@ data class SavedRecording(
     val alsoSaved: String? = null,
     val tracksSaved: Int = 0,
     val tracksFolder: String? = null,
-    val phoneMicSaved: Boolean = false
+    val phoneMicSaved: Boolean = false,
+    val silentTracks: Map<Int, List<Uri>> = emptyMap()
 )
 
 /** Process-owned UI events. Capture never depends on an Activity remaining alive. */

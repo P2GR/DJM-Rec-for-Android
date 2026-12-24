@@ -169,6 +169,12 @@
         <item quantity="many">+%1$d pistes</item>
         <item quantity="other">+%1$d pistes</item>
     </plurals>
+    <string name="recorder_time_left">De la place pour %1$s</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="one">La piste %1$s n\'est pas enregistrée. Le set, lui, continue.</item>
+        <item quantity="many">Les pistes %1$s ne sont pas enregistrées. Le set, lui, continue.</item>
+        <item quantity="other">Les pistes %1$s ne sont pas enregistrées. Le set, lui, continue.</item>
+    </plurals>
     <string name="recorder_mark_track">Marquer le morceau</string>
     <string name="recorder_mark_track_count">Marquer le morceau (%1$d)</string>
     <string name="recorder_saving">Sauvegarde</string>
@@ -182,6 +188,16 @@
         <item quantity="one">%1$d fichier de piste : %2$s</item>
         <item quantity="many">%1$d fichiers de pistes : %2$s</item>
         <item quantity="other">%1$d fichiers de pistes : %2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="one">La piste %1$s est restée sans son pendant le set.</item>
+        <item quantity="many">Les pistes %1$s sont restées sans son pendant le set.</item>
+        <item quantity="other">Les pistes %1$s sont restées sans son pendant le set.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="one">Supprimer %1$d piste sans son</item>
+        <item quantity="many">Supprimer %1$d pistes sans son</item>
+        <item quantity="other">Supprimer %1$d pistes sans son</item>
     </plurals>
     <string name="recorder_open_sets">Ouvrir les sets</string>
     <string name="recorder_settings_locked">Réglages de capture verrouillés pendant l\'enregistrement ou le stream.</string>
@@ -346,6 +362,8 @@
     <string name="multitrack_selected">Sélectionnée</string>
     <string name="multitrack_track_title">Piste %1$d</string>
     <string name="multitrack_locked">Les réglages des pistes sont verrouillés pendant l\'enregistrement.</string>
+    <string name="multitrack_not_recording">N\'enregistre pas</string>
+    <string name="multitrack_no_sound">Aucun son</string>
     <string name="multitrack_mixer_source">Source de la table</string>
     <string name="multitrack_gain">Gain</string>
     <string name="multitrack_gain_description">Gain de la piste %1$d en décibels</string>
@@ -393,6 +411,11 @@
         <item quantity="one">La piste %1$s s\'est arrêtée prématurément (erreur de stockage) ; le master et les autres pistes sont complets.</item>
         <item quantity="many">Les pistes %1$s se sont arrêtées prématurément (erreur de stockage) ; le master et les autres pistes sont complets.</item>
         <item quantity="other">Les pistes %1$s se sont arrêtées prématurément (erreur de stockage) ; le master et les autres pistes sont complets.</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="one">La piste %1$s n\'a pas été enregistrée.</item>
+        <item quantity="many">Les pistes %1$s n\'ont pas été enregistrées.</item>
+        <item quantity="other">Les pistes %1$s n\'ont pas été enregistrées.</item>
     </plurals>
     <string name="recording_notice_livestream_running">%1$s Le live continue.</string>
     <string name="settings_update_check_failed">Impossible de rechercher des mises à jour</string>

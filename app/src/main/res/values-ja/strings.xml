@@ -180,6 +180,10 @@
     <plurals name="recorder_extra_tracks">
         <item quantity="other">+%1$dトラック</item>
     </plurals>
+    <string name="recorder_time_left">あと%1$s録音できます</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="other">トラック%1$sは録音されていません。セット本体の録音は続いています。</item>
+    </plurals>
     <string name="recorder_mark_track">トラックをマーク</string>
     <string name="recorder_mark_track_count">トラックをマーク (%1$d)</string>
     <string name="recorder_saving">保存中</string>
@@ -192,6 +196,12 @@
     <!-- %2$s: the folder holding the track files -->
     <plurals name="recorder_track_files">
         <item quantity="other">トラックファイル%1$d件：%2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="other">トラック%1$sはセット中ずっと無音でした。</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="other">無音のトラック%1$d件を削除</item>
     </plurals>
     <string name="recorder_open_sets">セットを開く</string>
     <string name="recorder_settings_locked">録音中または配信中は、キャプチャ設定がロックされます。</string>
@@ -362,6 +372,8 @@
     <string name="multitrack_selected">選択中</string>
     <string name="multitrack_track_title">トラック%1$d</string>
     <string name="multitrack_locked">録音中はトラック設定がロックされます。</string>
+    <string name="multitrack_not_recording">録音していません</string>
+    <string name="multitrack_no_sound">まだ音がありません</string>
     <string name="multitrack_mixer_source">ミキサーのソース</string>
     <string name="multitrack_gain">ゲイン</string>
     <string name="multitrack_gain_description">トラック%1$dのゲイン（デシベル）</string>
@@ -418,6 +430,9 @@
     <!-- %1$s: track numbers, e.g. 2, 3 -->
     <plurals name="recording_notice_tracks_failed">
         <item quantity="other">トラック%1$sがストレージエラーにより途中で停止しました。マスターと他のトラックは最後まで録音されています。</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="other">トラック%1$sは録音されませんでした。</item>
     </plurals>
     <!-- %1$s: why the recording stopped -->
     <string name="recording_notice_livestream_running">%1$s ライブ配信は継続中です。</string>

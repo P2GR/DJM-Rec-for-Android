@@ -52,6 +52,14 @@ class RecordingStoragePolicyTest {
     }
 
     @Test
+    fun `time left counts the tracks and the MP3 copy, and an MP3 set at its own size`() {
+        // Four stereo tracks next to the master at 48 kHz, 24-bit: about 5 GB an hour.
+        assertEquals(1_440_000L, RecordingStoragePolicy.setBytesPerSecond(RecordingFormat.WAV, 288_000, 4 * 288_000, mp3Copy = false))
+        assertEquals(328_000L, RecordingStoragePolicy.setBytesPerSecond(RecordingFormat.FLAC, 288_000, 0, mp3Copy = true))
+        assertEquals(40_000L, RecordingStoragePolicy.setBytesPerSecond(RecordingFormat.MP3, 288_000, 0, mp3Copy = true))
+    }
+
+    @Test
     fun `start reserve never falls below 256 MiB`() {
         assertEquals(
             RecordingStoragePolicy.MINIMUM_START_BYTES,

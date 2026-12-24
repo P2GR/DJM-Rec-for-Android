@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
@@ -19,6 +20,7 @@ import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import android.view.SurfaceView
+import androidx.annotation.PluralsRes
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -134,8 +136,6 @@ class RecordingService : LifecycleService() {
         /** Stop a recording after this many minutes of silence; 0 disables (default 10). */
         const val PREF_SILENCE_AUTO_STOP_MINUTES = "silence_auto_stop_minutes"
         const val DEFAULT_SILENCE_AUTO_STOP_MINUTES = 10
-        /** Rough extra storage for the 320 kbps MP3 copy. */
-        private const val MP3_COPY_BYTES_PER_SECOND = 40_000L
 
         // --- Raw USB iso capture params (only used when EXTRA_CAPTURE_MODE == CAPTURE_MODE_USB_ISO) ---
         /** `UsbDeviceConnection.getFileDescriptor()`; see [UsbAudioManager.openIsoCaptureHandle]. */
@@ -215,6 +215,12 @@ class RecordingService : LifecycleService() {
     /** One waveform snapshot per track (AudioEngine.getTrackWaveformBins layout). */
     private val _trackWaveforms = MutableStateFlow<List<FloatArray>>(emptyList())
     val trackWaveforms: StateFlow<List<FloatArray>> = _trackWaveforms.asStateFlow()
+    /** Tracks with sound: in their file while recording, else since the input opened. */
+    private val _heardTracks = MutableStateFlow(emptySet<Int>())
+    val heardTracks: StateFlow<Set<Int>> = _heardTracks.asStateFlow()
+    /** Armed tracks this recording goes on without: their file never opened or failed on the way. */
+    private val _failedTracks = MutableStateFlow(emptySet<Int>())
+    val failedTracks: StateFlow<Set<Int>> = _failedTracks.asStateFlow()
     /** First channel of the pair recorded as the master; -1 until known. */
     private val _masterChannelOffset = MutableStateFlow(-1)
     val masterChannelOffset: StateFlow<Int> = _masterChannelOffset.asStateFlow()
@@ -251,6 +257,10 @@ class RecordingService : LifecycleService() {
     /** Multitrack files of the current recording, by native track index. */
     private val currentTrackOutputs = sortedMapOf<Int, PendingRecordingOutput>()
     private val currentTrackLabels = mutableMapOf<Int, String>()
+    /** Every file of the current recording's tracks, finished WAV parts included. */
+    private val currentTrackFiles = mutableMapOf<Int, List<Uri>>()
+    /** Armed tracks whose file could not be opened. */
+    @Volatile private var missingTracks = emptySet<Int>()
     private var currentTrackFormat = RecordingFormat.WAV
     private var trackBytesPerSecond = 0L
     private var pendingTrackPlan = TrackRecordingPlan.NONE
@@ -296,8 +306,12 @@ class RecordingService : LifecycleService() {
                 _limiterReductionDb.value = AudioEngine.takeLimiterReductionDb()
                 if (multitrackSession) {
                     AudioEngine.getTrackLevels()?.let { _trackLevels.value = it }
+                    _heardTracks.value = if (_state.value is RecordingState.Monitoring) {
+                        _heardTracks.value + MultitrackLayout.audibleTracks(_trackLevels.value)
+                    } else MultitrackLayout.tracksIn(AudioEngine.getTrackSoundMask())
                     AudioEngine.getMasterChannelOffset().takeIf { it >= 0 }?.let { _masterChannelOffset.value = it }
                 }
+                updateFailedTracks()
                 monitorHandler.postDelayed(this, if (uiVisible) METER_UPDATE_INTERVAL_MS else 1_000L)
             } else {
                 // However capture ended, its last level and time must not stay on screen.
@@ -347,8 +361,7 @@ class RecordingService : LifecycleService() {
             val remaining = if (freeBytes == Long.MAX_VALUE) Long.MAX_VALUE
             else RecordingStoragePolicy.remainingSeconds(
                 freeBytes,
-                bytesPerSecond + trackBytesPerSecond +
-                    if (currentCompanion != null) MP3_COPY_BYTES_PER_SECOND else 0L
+                RecordingStoragePolicy.setBytesPerSecond(currentFormat, bytesPerSecond, trackBytesPerSecond, currentCompanion != null)
             )
             val stats = AudioEngine.getUsbIsoTransferStats()
             val packetDelta = if (usbHealthInitialized) stats.getOrElse(0) { 0 } - lastUsbStats.getOrElse(0) { 0 } else 1
@@ -575,6 +588,8 @@ class RecordingService : LifecycleService() {
         _trackChannels.value = 0
         _trackLevels.value = FloatArray(0)
         _trackWaveforms.value = emptyList()
+        _heardTracks.value = emptySet()
+        _failedTracks.value = emptySet()
         _masterChannelOffset.value = -1
     }
 
@@ -1042,6 +1057,7 @@ class RecordingService : LifecycleService() {
         val trackPlan = pendingTrackPlan
         pendingTrackPlan = TrackRecordingPlan.NONE
         val tracks = if (multitrackSession) prepareTrackOutputs(sessionId, format, trackPlan) else emptyMap()
+        missingTracks = trackPlan.tracks.toSet() - tracks.keys
         val micOutput = if (phoneMicOn) preparePhoneMic(sessionId, format) else null
         val started = AudioEngine.startRecordingFd(output.descriptor.fd, format.nativeValue)
         runCatching { output.descriptor.close() }
@@ -1061,6 +1077,8 @@ class RecordingService : LifecycleService() {
         currentCompanion = companion
         currentTrackOutputs.clear()
         currentTrackOutputs.putAll(tracks)
+        currentTrackFiles.clear()
+        tracks.forEach { (track, file) -> currentTrackFiles[track] = listOf(file.uri) }
         micOutput?.let {
             currentTrackOutputs[AudioEngine.PHONE_MIC_SLOT] = it
             currentTrackLabels[AudioEngine.PHONE_MIC_SLOT] = PhoneMicTrack.LABEL
@@ -1089,7 +1107,8 @@ class RecordingService : LifecycleService() {
             RecordingHealthLevel.GOOD,
             "Recording healthy",
             freeBytes,
-            RecordingStoragePolicy.remainingSeconds(freeBytes, bytesPerSecond + trackBytesPerSecond),
+            RecordingStoragePolicy.remainingSeconds(freeBytes,
+                RecordingStoragePolicy.setBytesPerSecond(format, bytesPerSecond, trackBytesPerSecond, companion != null)),
             R.string.health_recording
         )
         startPolling()
@@ -1129,6 +1148,19 @@ class RecordingService : LifecycleService() {
             currentTrackLabels[track] = label
         }
         return prepared
+    }
+
+    /** Meter thread: shows a track or phone-mic file that is not (or no longer) being written. */
+    private fun updateFailedTracks() {
+        if (_state.value is RecordingState.Monitoring) {
+            _failedTracks.value = emptySet()
+            return
+        }
+        val stopped = MultitrackLayout.tracksIn(AudioEngine.getTrackErrorMask())
+        _failedTracks.value = missingTracks + stopped - AudioEngine.PHONE_MIC_SLOT
+        if (AudioEngine.PHONE_MIC_SLOT in stopped && !_saving.value && micCapture.state.value !is PhoneMicState.Failed) {
+            micCapture.unavailable(PhoneMicFailure.FILE)
+        }
     }
 
     /**
@@ -1307,6 +1339,7 @@ class RecordingService : LifecycleService() {
         if (previousFinalized) RecordingSessionStore.markFinalized(this, previous.uri)
         nextTracks.forEach { (track, part) ->
             runCatching { RecordingSessionStore.addPart(this, part.toRecord()) }
+            currentTrackFiles[track] = currentTrackFiles[track].orEmpty() + part.uri
             currentTrackOutputs.put(track, part)?.let { finished ->
                 if (RecordingOutputManager.finalize(this, finished, elapsed - currentPartStartedElapsed)) {
                     RecordingSessionStore.markFinalized(this, finished.uri)
@@ -1454,13 +1487,13 @@ class RecordingService : LifecycleService() {
                     val duration = AudioEngine.stopRecording()
                     val micNotice = finishPhoneMic()
                     val micSaved = currentTrackOutputs.containsKey(AudioEngine.PHONE_MIC_SLOT)
-                    val (tracks, trackNotice) = trackSummary()
+                    val (tracks, trackNotice, silentTracks) = trackSummary()
                     val finalized = finalizeCurrentOutput(duration)
                     val complete = finalized && RecordingSessionStore.completeIfFinalized(this@RecordingService)
                     StopResult(
                         (duration - partStart).coerceAtLeast(0L), complete, savedOutput, companionName,
                         tracks, sessionId?.takeIf { tracks > 0 || micSaved }?.let(RecordingOutputManager::trackFolder),
-                        listOfNotNull(trackNotice, micNotice).joinToString(" ").ifEmpty { null }, micSaved
+                        listOfNotNull(trackNotice, micNotice).joinToString(" ").ifEmpty { null }, micSaved, silentTracks
                     )
                 } }
             }
@@ -1479,7 +1512,8 @@ class RecordingService : LifecycleService() {
                         alsoSaved = companionName,
                         tracksSaved = stop.tracksSaved,
                         tracksFolder = stop.tracksFolder,
-                        phoneMicSaved = stop.phoneMicSaved
+                        phoneMicSaved = stop.phoneMicSaved,
+                        silentTracks = stop.silentTracks
                     )
                 }
                 _state.value = RecordingState.Monitoring
@@ -1549,16 +1583,17 @@ class RecordingService : LifecycleService() {
         return allFinalized
     }
 
-    /** Track count and a notice for tracks that failed mid-set, for the saved-set dialog. */
-    private fun trackSummary(): Pair<Int, String?> {
+    /** For the saved-set dialog: track count, a notice for tracks that failed, and the files without any sound. */
+    private fun trackSummary(): Triple<Int, String?, Map<Int, List<Uri>>> {
         val tracks = currentTrackOutputs.keys - AudioEngine.PHONE_MIC_SLOT // reported by finishPhoneMic()
-        val count = tracks.size
-        if (count == 0) return 0 to null
-        val failedMask = AudioEngine.getTrackErrorMask()
-        val failed = tracks.filter { failedMask and (1 shl it) != 0 }.map { it + 1 }
-        val notice = if (failed.isEmpty()) null
-            else resources.getQuantityString(R.plurals.recording_notice_tracks_failed, failed.size, failed.joinToString(", "))
-        return count to notice
+        val failed = tracks intersect MultitrackLayout.tracksIn(AudioEngine.getTrackErrorMask())
+        val silent = tracks - failed - MultitrackLayout.tracksIn(AudioEngine.getTrackSoundMask())
+        fun notice(@PluralsRes text: Int, lost: Set<Int>) = if (lost.isEmpty()) null
+            else resources.getQuantityString(text, lost.size, lost.joinToString(", ") { "${it + 1}" })
+        val notices = listOfNotNull(notice(R.plurals.recording_notice_tracks_failed, failed),
+            notice(R.plurals.recording_notice_tracks_missing, missingTracks))
+        return Triple(tracks.size, notices.joinToString(" ").ifEmpty { null },
+            silent.associate { it + 1 to currentTrackFiles[it].orEmpty() })
     }
 
     /** The MP3 copy spans the whole set (it never rolls over like WAV parts). */
@@ -1583,6 +1618,7 @@ class RecordingService : LifecycleService() {
         val partStart = currentPartStartedElapsed
         val duration = if (alreadyStopped) AudioEngine.getElapsedMillis() else AudioEngine.stopRecording()
         finishPhoneMic()
+        val trackNotice = trackSummary().second
         val finalized = finalizeCurrentOutput(duration)
         if (finalized) RecordingSessionStore.completeIfFinalized(this)
         if (keepCapture) {
@@ -1603,7 +1639,8 @@ class RecordingService : LifecycleService() {
                     savedOutput.uri,
                     savedOutput.displayName,
                     (duration - partStart).coerceAtLeast(0L),
-                    notice = getString(R.string.recording_notice_livestream_running, MessageTranslator.translate(this, reason))
+                    notice = listOfNotNull(getString(R.string.recording_notice_livestream_running, MessageTranslator.translate(this, reason)),
+                        trackNotice).joinToString(" ")
                 )
             }
             safetyStopPending = false
@@ -1904,5 +1941,6 @@ private data class StopResult(
     val tracksSaved: Int = 0,
     val tracksFolder: String? = null,
     val trackNotice: String? = null,
-    val phoneMicSaved: Boolean = false
+    val phoneMicSaved: Boolean = false,
+    val silentTracks: Map<Int, List<Uri>> = emptyMap()
 )
