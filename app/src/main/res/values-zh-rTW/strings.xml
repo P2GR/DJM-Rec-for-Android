@@ -478,7 +478,7 @@
     <string name="live_what_viewers_see">觀眾會看到什麼？</string>
     <string name="live_artwork_power">靜態圖片比相機更省電。</string>
     <string name="live_orientation">直播方向：%1$s</string>
-    <string name="live_orientation_hint">與你開播時手持手機的方向相同。直播會維持這個比例；螢幕上的控制項會隨手機旋轉。</string>
+    <string name="live_orientation_hint">與你開播時手持手機的方向相同。直播會維持這個比例：之後轉動手機，畫面仍會保持端正，並出現黑邊。</string>
     <string name="live_mixcloud_pillarbox">Mixcloud 的播放器只支援 16:9，因此直拿手機拍攝的畫面會置中顯示，左右兩側加上黑邊。將手機橫拿即可填滿畫面。</string>
     <string name="live_video_quality">影片畫質</string>
     <string name="live_stream_quality">直播畫質</string>
@@ -559,6 +559,7 @@
     <string name="live_msg_recording_video">正在將影片錄製到 Movies/DJMRec</string>
     <string name="live_msg_connecting">正在連線至 %1$s</string>
     <string name="live_msg_no_video_storage">可用儲存空間不足，無法儲存影片</string>
+    <string name="live_msg_smaller_video">這支手機不支援 %1$dp，畫面已改為 %2$dp。</string>
     <string name="live_msg_video_not_started">無法開始錄影</string>
     <string name="live_msg_storage_full">儲存空間即將用盡：已停止錄影，讓音訊錄音能順利完成。</string>
     <string name="live_msg_storage_left">儲存空間：約可再錄 %1$d 分鐘影片</string>
@@ -573,7 +574,7 @@
     <string name="live_msg_waiting_camera">已連線。正在等待相機。</string>
     <string name="live_msg_key_rejected">%1$s 拒絕了串流。請檢查串流金鑰。</string>
     <string name="live_msg_camera_failed">相機發生錯誤：%1$s</string>
-    <string name="live_msg_camera_disconnected">相機已中斷連線</string>
+    <string name="live_msg_camera_disconnected">其他應用程式占用了相機，影片已停止。</string>
     <string name="live_msg_no_pcm">混音器的聲音沒有傳到直播。請檢查混音器和傳輸線，然後重新開播。</string>
     <string name="live_msg_no_aac">手機無法傳送聲音。請重新開播。</string>
     <string name="live_msg_no_h264">手機無法傳送畫面。請選擇較低的畫質，然後重新開播。</string>

@@ -486,7 +486,7 @@
     <string name="live_what_viewers_see">¿Qué verán los espectadores?</string>
     <string name="live_artwork_power">Una imagen fija consume menos batería que la cámara.</string>
     <string name="live_orientation">Orientación de la transmisión: %1$s</string>
-    <string name="live_orientation_hint">Coincide con cómo sujetas el teléfono al emitir en directo. La transmisión mantiene esta forma; los controles en pantalla giran con el teléfono.</string>
+    <string name="live_orientation_hint">Coincide con cómo sujetas el teléfono al emitir en directo. La transmisión mantiene esta forma: si giras el teléfono después, la imagen sigue derecha, con franjas negras.</string>
     <string name="live_mixcloud_pillarbox">El reproductor de Mixcloud solo es 16:9, así que tu cámara en vertical sale centrada con bandas negras a los lados. Gira el teléfono en horizontal para llenar el encuadre.</string>
     <string name="live_video_quality">Calidad de vídeo</string>
     <string name="live_stream_quality">Calidad de la transmisión</string>
@@ -566,6 +566,7 @@
     <string name="live_msg_recording_video">Grabando vídeo en Movies/DJMRec</string>
     <string name="live_msg_connecting">Conectando con %1$s</string>
     <string name="live_msg_no_video_storage">No hay suficiente espacio libre para guardar vídeo</string>
+    <string name="live_msg_smaller_video">Este teléfono no puede con %1$dp, así que la imagen es de %2$dp.</string>
     <string name="live_msg_video_not_started">No se pudo iniciar la grabación de vídeo</string>
     <string name="live_msg_storage_full">Almacenamiento casi lleno: se ha detenido el vídeo para que la grabación de audio pueda terminar.</string>
     <string name="live_msg_storage_left">Almacenamiento: quedan unos %1$d min de vídeo</string>
@@ -580,7 +581,7 @@
     <string name="live_msg_waiting_camera">Conectado. Esperando la cámara.</string>
     <string name="live_msg_key_rejected">%1$s ha rechazado la transmisión. Comprueba tu clave de transmisión.</string>
     <string name="live_msg_camera_failed">Error de la cámara: %1$s</string>
-    <string name="live_msg_camera_disconnected">Cámara desconectada</string>
+    <string name="live_msg_camera_disconnected">Otra app ha tomado el control de la cámara, así que el vídeo se ha detenido.</string>
     <string name="live_msg_no_pcm">El sonido del mezclador no llega a la transmisión. Comprueba el mezclador y su cable y vuelve a emitir en directo.</string>
     <string name="live_msg_no_aac">El teléfono no pudo enviar el sonido. Vuelve a emitir en directo.</string>
     <string name="live_msg_no_h264">El teléfono no pudo enviar la imagen. Elige una calidad más baja y vuelve a emitir en directo.</string>

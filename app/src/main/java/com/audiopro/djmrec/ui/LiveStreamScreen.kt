@@ -5,15 +5,21 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import androidx.activity.result.IntentSenderRequest
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
@@ -21,6 +27,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -76,7 +83,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -95,12 +101,15 @@ import com.audiopro.djmrec.BuildConfig
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.translated
 import com.audiopro.djmrec.audio.RecordingState
+import com.audiopro.djmrec.storage.RecordingStoragePolicy
 import com.audiopro.djmrec.streaming.LivePlatform
 import com.audiopro.djmrec.streaming.LiveStreamConfig
 import com.audiopro.djmrec.streaming.LiveStreamQuality
 import com.audiopro.djmrec.streaming.LiveStreamState
 import com.audiopro.djmrec.streaming.LiveStreamStatus
 import com.audiopro.djmrec.streaming.LiveVideoMode
+import com.audiopro.djmrec.streaming.PhonePose
+import com.audiopro.djmrec.streaming.PhonePoseSensor
 import com.audiopro.djmrec.streaming.StreamSetupStatus
 import com.audiopro.djmrec.streaming.StreamingSetupRepository
 import com.audiopro.djmrec.streaming.VideoRecordingPolicy
@@ -146,9 +155,9 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
     }
     var confirmEnd by remember { mutableStateOf(false) }
     var authorizing by remember { mutableStateOf(false) }
-    // Stream shape follows how the phone is held when the user goes live. The encoder keeps that
-    // orientation for the whole broadcast; on-screen controls rotate with the device.
-    val streamPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+    // Stream shape follows how the phone is held when the user goes live, also with rotation lock on.
+    // The encoder keeps that shape for the whole broadcast; on-screen controls rotate with the device.
+    val streamPortrait = rememberPhonePose().portrait
     val draft = LiveStreamConfig(platform, serverUrl, streamKey, videoMode, streamPortrait)
     val orientationLabel = stringResource(when {
         !draft.landscapeFrame -> R.string.live_orientation_portrait
@@ -353,6 +362,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
         }
     }
 
+    BackHandler(enabled = !liveState.isActive && step > 0) { step-- }
     val scroll = rememberScrollState()
     LaunchedEffect(step) { scroll.scrollTo(0) }
     Column(Modifier.fillMaxSize()) {
@@ -449,85 +459,95 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                         val extraError = localError?.takeIf { it.startsWith("Extra destination") }
                         val keyError = localError?.takeIf { extraError == null && it.contains("key", ignoreCase = true) }
                         val serverError = localError?.takeIf { keyError == null && extraError == null }
-                        when (platform) {
-                            LivePlatform.YOUTUBE -> {
-                                if (destinationReady) {
-                                    Text(stringResource(R.string.live_youtube_ready), color = AccentGreen)
-                                    (youtubeBroadcast.watchUrl ?: destinationUrl)?.let { url ->
-                                        TextButton(onClick = { openUrl(url) }) { Text(stringResource(R.string.live_open_broadcast)) }
-                                    }
-                                } else {
-                                    OutlinedTextField(
-                                        value = youtubeTitle,
-                                        onValueChange = { youtubeTitle = it },
-                                        enabled = !setupState.isBusy && !authorizing,
-                                        label = { Text(stringResource(R.string.live_broadcast_title)) },
-                                        supportingText = { Text(stringResource(if (youtubeTitle.isBlank()) R.string.live_required else R.string.live_title_hint)) },
-                                        singleLine = true,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        YouTubePrivacy.entries.forEach { option ->
-                                            FilterChip(youtubePrivacy == option, { youtubePrivacy = option }, enabled = !setupState.isBusy && !authorizing,
-                                                label = { Text(stringResource(option.label)) })
+                        AnimatedContent(platform, transitionSpec = { DjmRecMotion.fadeTransform(reducedMotion) }, label = "platform") { shown ->
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                when (shown) {
+                                    LivePlatform.YOUTUBE -> {
+                                        if (destinationReady) {
+                                            Text(stringResource(R.string.live_youtube_ready), color = AccentGreen)
+                                            (youtubeBroadcast.watchUrl ?: destinationUrl)?.let { url ->
+                                                TextButton(onClick = { openUrl(url) }) { Text(stringResource(R.string.live_open_broadcast)) }
+                                            }
+                                        } else {
+                                            OutlinedTextField(
+                                                value = youtubeTitle,
+                                                onValueChange = { youtubeTitle = it },
+                                                enabled = !setupState.isBusy && !authorizing,
+                                                label = { Text(stringResource(R.string.live_broadcast_title)) },
+                                                supportingText = { Text(stringResource(if (youtubeTitle.isBlank()) R.string.live_required else R.string.live_title_hint)) },
+                                                singleLine = true,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                YouTubePrivacy.entries.forEach { option ->
+                                                    FilterChip(youtubePrivacy == option, { youtubePrivacy = option }, enabled = !setupState.isBusy && !authorizing,
+                                                        label = { Text(stringResource(option.label)) })
+                                                }
+                                            }
+                                            Text(stringResource(R.string.live_youtube_hint))
+                                            OpenPlatformButton(shown, ::openUrl)
                                         }
                                     }
-                                    Text(stringResource(R.string.live_youtube_hint))
-                                    OpenPlatformButton(platform, ::openUrl)
+                                    LivePlatform.TWITCH, LivePlatform.MIXCLOUD -> {
+                                        Text(stringResource(if (shown == LivePlatform.TWITCH) R.string.live_twitch_hint else R.string.live_mixcloud_hint))
+                                        OpenPlatformButton(shown, ::openUrl)
+                                        StreamKeyField(streamKey, { streamKey = it; clearProblem() }, stringResource(R.string.live_stream_key),
+                                            keyError != null, keyError?.let { translated(it) } ?: stringResource(R.string.live_key_kept))
+                                    }
+                                    LivePlatform.LOCAL -> {
+                                        Text(stringResource(R.string.live_local_hint_joined, VideoRecordingPolicy.SEGMENT_MINUTES))
+                                    }
+                                    LivePlatform.CUSTOM -> {
+                                        Text(stringResource(R.string.live_custom_hint))
+                                        OutlinedTextField(serverUrl, { serverUrl = it; clearProblem() }, label = { Text(stringResource(R.string.live_server_label)) },
+                                            singleLine = true, isError = serverError != null,
+                                            supportingText = serverError?.let { text -> { Text(translated(text)) } },
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                                            modifier = Modifier.fillMaxWidth())
+                                        StreamKeyField(streamKey, { streamKey = it; clearProblem() }, stringResource(R.string.live_stream_key),
+                                            keyError != null, keyError?.let { translated(it) } ?: stringResource(R.string.live_key_kept))
+                                    }
                                 }
-                            }
-                            LivePlatform.TWITCH, LivePlatform.MIXCLOUD -> {
-                                Text(stringResource(if (platform == LivePlatform.TWITCH) R.string.live_twitch_hint else R.string.live_mixcloud_hint))
-                                OpenPlatformButton(platform, ::openUrl)
-                                StreamKeyField(streamKey, { streamKey = it; clearProblem() }, stringResource(R.string.live_stream_key),
-                                    keyError != null, keyError?.let { translated(it) } ?: stringResource(R.string.live_key_kept))
-                            }
-                            LivePlatform.LOCAL -> {
-                                Text(stringResource(R.string.live_local_hint_joined, VideoRecordingPolicy.SEGMENT_MINUTES))
-                            }
-                            LivePlatform.CUSTOM -> {
-                                Text(stringResource(R.string.live_custom_hint))
-                                OutlinedTextField(serverUrl, { serverUrl = it; clearProblem() }, label = { Text(stringResource(R.string.live_server_label)) },
-                                    singleLine = true, isError = serverError != null,
-                                    supportingText = serverError?.let { text -> { Text(translated(text)) } },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                                    modifier = Modifier.fillMaxWidth())
-                                StreamKeyField(streamKey, { streamKey = it; clearProblem() }, stringResource(R.string.live_stream_key),
-                                    keyError != null, keyError?.let { translated(it) } ?: stringResource(R.string.live_key_kept))
                             }
                         }
                         var showExtras by rememberSaveable { mutableStateOf(extraDestinations.any(String::isNotBlank)) }
-                        if (!localOnly && !showExtras) {
-                            TextButton(onClick = { showExtras = true }) { Text(stringResource(R.string.live_also_stream)) }
-                        } else if (!localOnly) {
-                            Text(stringResource(R.string.live_also_stream), style = MaterialTheme.typography.titleSmall)
-                            Text(stringResource(R.string.live_extra_hint),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            val shown = (extraDestinations.indexOfLast { it.isNotBlank() } + 2)
-                                .coerceAtMost(LiveStreamConfig.MAX_EXTRA_DESTINATIONS)
-                            repeat(shown) { index ->
-                                StreamKeyField(extraDestinations.getOrElse(index) { "" }, { value ->
-                                    extraDestinations = List(maxOf(extraDestinations.size, index + 1)) {
-                                        if (it == index) value else extraDestinations.getOrElse(it) { "" }
+                        if (!localOnly) AnimatedContent(showExtras, transitionSpec = { DjmRecMotion.fadeTransform(reducedMotion) },
+                            label = "extraDestinations") { open ->
+                            if (!open) TextButton(onClick = { showExtras = true }) { Text(stringResource(R.string.live_also_stream)) }
+                            else Column(Modifier.fillMaxWidth()) {
+                                Text(stringResource(R.string.live_also_stream), style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(R.string.live_extra_hint), Modifier.padding(top = 16.dp),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                val filled = extraDestinations.indexOfLast { it.isNotBlank() } + 1
+                                repeat(LiveStreamConfig.MAX_EXTRA_DESTINATIONS) { index ->
+                                    // One empty field after the last filled one.
+                                    Unfold(index <= filled) {
+                                        StreamKeyField(extraDestinations.getOrElse(index) { "" }, { value ->
+                                            extraDestinations = List(maxOf(extraDestinations.size, index + 1)) {
+                                                if (it == index) value else extraDestinations.getOrElse(it) { "" }
+                                            }
+                                            clearProblem()
+                                        }, stringResource(R.string.live_extra_destination, index + 1),
+                                            extraError?.startsWith("Extra destination ${index + 1}") == true,
+                                            extraError?.takeIf { it.startsWith("Extra destination ${index + 1}") }?.let { translated(it) })
                                     }
-                                    clearProblem()
-                                }, stringResource(R.string.live_extra_destination, index + 1),
-                                    extraError?.startsWith("Extra destination ${index + 1}") == true,
-                                    extraError?.takeIf { it.startsWith("Extra destination ${index + 1}") }?.let { translated(it) })
+                                }
                             }
                         }
                     }
                     1 -> {
                         Text(stringResource(if (localOnly) R.string.live_which_camera else R.string.live_what_viewers_see),
                             style = MaterialTheme.typography.titleMedium)
-                        LiveChoices(LiveVideoMode.entries.filter { !localOnly || it != LiveVideoMode.ARTWORK }, videoMode,
-                            { stringResource(it.label) }) { videoMode = it; clearProblem() }
-                        if (videoMode == LiveVideoMode.ARTWORK) {
-                            CustomArtworkPicker(artworkUri, true, { artworkPicker.launch(arrayOf("image/*")) }, {
-                                artworkUri = null
-                                artworkPreferences.edit().remove("custom_artwork_uri").apply()
-                            })
-                            Text(stringResource(R.string.live_artwork_power), style = MaterialTheme.typography.bodySmall)
+                        Column {
+                            LiveChoices(LiveVideoMode.entries.filter { !localOnly || it != LiveVideoMode.ARTWORK }, videoMode,
+                                { stringResource(it.label) }) { videoMode = it; clearProblem() }
+                            Unfold(videoMode == LiveVideoMode.ARTWORK) {
+                                CustomArtworkPicker(artworkUri, true, { artworkPicker.launch(arrayOf("image/*")) }, {
+                                    artworkUri = null
+                                    artworkPreferences.edit().remove("custom_artwork_uri").apply()
+                                })
+                                Text(stringResource(R.string.live_artwork_power), style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                         Text(stringResource(R.string.live_orientation, orientationLabel))
                         Text(stringResource(R.string.live_orientation_hint),
@@ -538,42 +558,44 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                         }
                         Text(stringResource(if (localOnly) R.string.live_video_quality else R.string.live_stream_quality),
                             style = MaterialTheme.typography.titleMedium)
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            LiveStreamQuality.PRESETS.forEach { option ->
-                                FilterChip(if (localOnly) streamQuality.height == option.height else streamQuality == option,
-                                    { viewModel.setStreamQuality(option) }, label = { Text(option.label) })
-                            }
-                            if (!localOnly) FilterChip(!streamQuality.preset, {
-                                if (streamQuality.preset) {
-                                    viewModel.setStreamQuality(
-                                        streamQuality.copy(id = "custom", label = "Custom", preset = false)
-                                    )
-                                }
-                            }, label = { Text(stringResource(R.string.live_quality_custom)) })
-                        }
-                        if (!localOnly && !streamQuality.preset) {
-                            Text(stringResource(R.string.live_resolution), style = MaterialTheme.typography.titleSmall)
+                        Column {
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf(720 to 1280, 1080 to 1920, 1440 to 2560).forEach { (height, width) ->
-                                    FilterChip(
-                                        selected = streamQuality.height == height,
-                                        onClick = { viewModel.setStreamQuality(streamQuality.copy(width = width, height = height)) },
-                                        label = { Text("${height}p") }
-                                    )
+                                LiveStreamQuality.PRESETS.forEach { option ->
+                                    FilterChip(if (localOnly) streamQuality.height == option.height else streamQuality == option,
+                                        { viewModel.setStreamQuality(option) }, label = { Text(option.label) })
                                 }
+                                if (!localOnly) FilterChip(!streamQuality.preset, {
+                                    if (streamQuality.preset) {
+                                        viewModel.setStreamQuality(
+                                            streamQuality.copy(id = "custom", label = "Custom", preset = false)
+                                        )
+                                    }
+                                }, label = { Text(stringResource(R.string.live_quality_custom)) })
                             }
-                            Text(stringResource(R.string.live_bitrate, streamQuality.videoBitrate / 1_000_000),
-                                style = MaterialTheme.typography.titleSmall)
-                            Slider(
-                                value = (streamQuality.videoBitrate / 1_000_000).toFloat(),
-                                onValueChange = {
-                                    viewModel.setStreamQuality(streamQuality.copy(videoBitrate = it.toInt() * 1_000_000))
-                                },
-                                valueRange = 5f..30f,
-                                steps = 24
-                            )
+                            Unfold(!localOnly && !streamQuality.preset) {
+                                Text(stringResource(R.string.live_resolution), style = MaterialTheme.typography.titleSmall)
+                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(720 to 1280, 1080 to 1920, 1440 to 2560).forEach { (height, width) ->
+                                        FilterChip(
+                                            selected = streamQuality.height == height,
+                                            onClick = { viewModel.setStreamQuality(streamQuality.copy(width = width, height = height)) },
+                                            label = { Text("${height}p") }
+                                        )
+                                    }
+                                }
+                                Text(stringResource(R.string.live_bitrate, streamQuality.videoBitrate / 1_000_000),
+                                    style = MaterialTheme.typography.titleSmall)
+                                Slider(
+                                    value = (streamQuality.videoBitrate / 1_000_000).toFloat(),
+                                    onValueChange = {
+                                        viewModel.setStreamQuality(streamQuality.copy(videoBitrate = it.toInt() * 1_000_000))
+                                    },
+                                    valueRange = 5f..30f,
+                                    steps = 24
+                                )
+                            }
                         }
                         if (!localOnly) {
                             Text(sentQuality)
@@ -602,28 +624,32 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                                 StreamSetupMeters(viewModel)
                             }
                         }
-                        GoLiveSwitch(
-                            title = stringResource(R.string.live_also_record),
-                            detail = stringResource(if (localOnly) R.string.live_also_record_film else R.string.live_also_record_stream),
-                            checked = alsoRecordAudio,
-                            onChange = { alsoRecordAudio = it }
-                        )
-                        if (!localOnly && videoMode != LiveVideoMode.ARTWORK) {
+                        Column {
                             GoLiveSwitch(
-                                title = stringResource(R.string.live_save_video),
-                                detail = stringResource(R.string.live_save_video_detail),
-                                checked = saveVideo,
-                                onChange = { saveVideo = it }
+                                title = stringResource(R.string.live_also_record),
+                                detail = stringResource(if (localOnly) R.string.live_also_record_film else R.string.live_also_record_stream),
+                                checked = alsoRecordAudio,
+                                onChange = { alsoRecordAudio = it }
                             )
-                        }
-                        if (videoWillSave) {
-                            val freeBytes = viewModel.freeStorageBytes()
-                            val bitrate = VideoRecordingPolicy.recordBitrate(streamQuality.height)
-                            val perHour = VideoRecordingPolicy.gigabytesPerHour(bitrate)
-                            val minutes = VideoRecordingPolicy.minutesRemaining(freeBytes, bitrate)
-                            Text(if (freeBytes == Long.MAX_VALUE) stringResource(R.string.live_video_per_hour, perHour)
-                                else stringResource(R.string.live_video_room, perHour, minutes / 60, minutes % 60),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (!localOnly && videoMode != LiveVideoMode.ARTWORK) {
+                                Spacer(Modifier.height(16.dp))
+                                GoLiveSwitch(
+                                    title = stringResource(R.string.live_save_video),
+                                    detail = stringResource(R.string.live_save_video_detail),
+                                    checked = saveVideo,
+                                    onChange = { saveVideo = it }
+                                )
+                            }
+                            Unfold(videoWillSave) {
+                                val freeBytes = viewModel.freeStorageBytes()
+                                val bitrate = VideoRecordingPolicy.recordBitrate(streamQuality.height)
+                                val perHour = VideoRecordingPolicy.gigabytesPerHour(bitrate)
+                                val audio = if (alsoRecordAudio) RecordingStoragePolicy.worstCaseBytesPerSecond(48_000, 2, 24) else 0
+                                val minutes = VideoRecordingPolicy.minutesRemaining(freeBytes, bitrate, audio)
+                                Text(if (freeBytes == Long.MAX_VALUE) stringResource(R.string.live_video_per_hour, perHour)
+                                    else stringResource(R.string.live_video_room, perHour, minutes / 60, minutes % 60),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                         Text(stringResource(R.string.live_check_meters))
                         if (!localOnly) Text(stringResource(R.string.live_experimental),
@@ -1011,5 +1037,28 @@ private fun LiveStatusCard(liveState: LiveStreamState, captureReady: Boolean) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun rememberPhonePose(): PhonePose {
+    val context = LocalContext.current
+    var pose by remember { mutableStateOf(PhonePoseSensor(context) {}.pose) }
+    DisposableEffect(context) {
+        val sensor = PhonePoseSensor(context) { pose = it }
+        sensor.enable()
+        onDispose { sensor.disable() }
+    }
+    return pose
+}
+
+/** Fields that belong to the choice above them: they unfold below it instead of popping in. */
+@Composable
+private fun ColumnScope.Unfold(visible: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    val reducedMotion = rememberReducedMotion()
+    AnimatedVisibility(visible,
+        enter = if (reducedMotion) fadeIn(tween(DjmRecMotion.FAST)) else fadeIn(tween(DjmRecMotion.BASE)) + expandVertically(),
+        exit = if (reducedMotion) fadeOut(tween(DjmRecMotion.FAST)) else fadeOut(tween(DjmRecMotion.EXIT)) + shrinkVertically()) {
+        Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
     }
 }

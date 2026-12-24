@@ -87,6 +87,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
     private var reconnects = ReconnectPolicy()
     private var connectFuture: ScheduledFuture<*>? = null
     private var previewView: SurfaceView? = null
+    /** On while a camera stream runs, to [keepUpright]. */
+    private var poseSensor: PhonePoseSensor? = null
     @Volatile
     private var validationFuture: ScheduledFuture<*>? = null
     private var progressFuture: ScheduledFuture<*>? = null
@@ -108,6 +110,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
     }
     private val pendingJoins = AtomicInteger()
     private var recordBitrate = 0
+    /** Says that the phone could not do the chosen size; shown as long as there is nothing more urgent. */
+    private var smallerNotice: String? = null
     @Volatile
     private var overheating = false
     /** Latest lens focus distance from the camera, used to freeze focus where it is. */
@@ -234,10 +238,13 @@ class LiveStreamController(context: Context) : ConnectChecker {
                 return true
             }
         })
-        // prepareVideo owns both encoder shape and camera transform. Letting the sensor or a
-        // later setOrientation call change only the transform stretches it inside the fixed frame.
+        // keepUpright() does this: the library's own version turns the picture but not its shape, which stretches it.
         candidate.getGlInterface().autoHandleOrientation = false
         stream = candidate
+        if (videoSource is Camera2Source) poseSensor = PhonePoseSensor(appContext) { pose ->
+            runCatching { executor.execute { keepUpright(pose) } }
+        }.also { it.enable() }
+        smallerNotice = null
         val preparation = runCatching {
             destinations.zip(urls).forEach { (destination, url) ->
                 candidate.getStreamClient(destination.first, destination.second).apply {
@@ -262,9 +269,10 @@ class LiveStreamController(context: Context) : ConnectChecker {
             check(prepareAac(CodecUtil.CodecType.SOFTWARE) || prepareAac(CodecUtil.CodecType.FIRST_COMPATIBLE_FOUND)) {
                 "AAC audio preparation failed at ${audioFormat.encoderRate} Hz stereo. Check device encoder support."
             }
-            check(prepareVideo(candidate, config, recordVideo)) {
+            val size = checkNotNull(prepareVideo(candidate, config, recordVideo)) {
                 if (config.videoMode == LiveVideoMode.ARTWORK) ARTWORK_UNUSABLE else CAMERA_NOT_STARTED
             }
+            if (size.sourceHeight < config.quality.height) smallerNotice = smallerVideo(config.quality.height, size.sourceHeight)
         }
         if (preparation.isFailure) {
             stopInternal(LiveStreamState(LiveStreamStatus.ERROR,
@@ -284,7 +292,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
                 it.copy(
                     status = LiveStreamStatus.LIVE,
                     message = "Recording video to Movies/DJMRec",
-                    startedAtMillis = SystemClock.elapsedRealtime()
+                    startedAtMillis = SystemClock.elapsedRealtime(),
+                    videoMessage = smallerNotice
                 )
             }
             previewView?.let(::startPreviewIfReady)
@@ -296,7 +305,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
             "Connecting to ${config.platform.label}",
             config.platform,
             config.videoMode,
-            videoMessage = if (config.recordVideo && !recordVideo) "Not enough free storage to save video" else null
+            videoMessage = if (config.recordVideo && !recordVideo) "Not enough free storage to save video" else smallerNotice
         ))
         runCatching {
             urls.forEachIndexed { index, url -> candidate.startStream(destinations[index].first, destinations[index].second, url) }
@@ -394,7 +403,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
             videoRecorder = segments
             candidate.startRecord(VIDEO_RECORD_LABEL, RecordController.RecordTracks.ALL, recordListener)
             _state.update {
-                it.copy(recordingVideo = true, videoStartedAtMillis = SystemClock.elapsedRealtime(), videoMessage = null,
+                it.copy(recordingVideo = true, videoStartedAtMillis = SystemClock.elapsedRealtime(),
                     videoJoinMessage = if (it.finishingVideo) it.videoJoinMessage else null)
             }
             scheduleStorageChecks()
@@ -435,7 +444,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
                 return@scheduleWithFixedDelay
             }
             val minutes = VideoRecordingPolicy.minutesRemaining(freeBytes, recordBitrate)
-            val warning = if (minutes < VideoRecordingPolicy.WARN_MINUTES) "Storage: about $minutes min of video left" else null
+            val warning = if (minutes < VideoRecordingPolicy.WARN_MINUTES) "Storage: about $minutes min of video left" else smallerNotice
             _state.update { if (it.recordingVideo && it.videoMessage != warning) it.copy(videoMessage = warning) else it }
         }, STORAGE_CHECK_SECONDS, STORAGE_CHECK_SECONDS, TimeUnit.SECONDS)
     }
@@ -457,7 +466,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
                 else LiveStreamState(LiveStreamStatus.ERROR, message, current.platform, current.videoMode)
             )
         } else {
-            _state.update { it.copy(recordingVideo = false, videoMessage = message) }
+            _state.update { it.copy(recordingVideo = false, videoMessage = message ?: smallerNotice) }
         }
     }
 
@@ -589,6 +598,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
         progressFuture = null
         storageFuture?.cancel(false)
         storageFuture = null
+        poseSensor?.disable()
+        poseSensor = null
         val active = stream
         stream = null
         extras = emptyList()
@@ -661,9 +672,27 @@ class LiveStreamController(context: Context) : ConnectChecker {
         }.onFailure { Log.e(TAG, "Camera preview failed", it) }
     }
 
+    /**
+     * The frame keeps the shape it went live in, but the picture in it stays upright however the phone is held,
+     * with black bars where the shapes differ. Viewers and the file get the front camera as others see it, so
+     * text reads normally; only the preview is a mirror.
+     */
+    private fun keepUpright(pose: PhonePose) {
+        val active = stream ?: return
+        val camera = active.videoSource as? Camera2Source ?: return
+        active.getGlInterface().apply {
+            setCameraOrientation(pose.phoneTurn)
+            setStreamIsPortrait(pose.portrait)
+            setPreviewIsPortrait(pose.screenPortrait)
+            setPreviewRotation(pose.previewRotation)
+            setIsStreamHorizontalFlip(camera.getCameraFacing() == CameraHelper.Facing.FRONT)
+        }
+    }
+
     fun switchCamera() {
         executor.execute {
             (stream?.videoSource as? Camera2Source)?.let { runCatching { it.switchCamera() } }
+            poseSensor?.let { keepUpright(it.pose) }
             // The other camera starts with automatic exposure, focus and white balance.
             lastFocusDistance = null
             _state.update { it.copy(cameraLocks = CameraLocks()) }
@@ -871,7 +900,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
                 }
 
                 override fun onCameraDisconnected() {
-                    onFailure("Camera disconnected")
+                    onFailure("Another app took over the camera, so the video stopped.")
                 }
             })
             enableFrameCaptureCallback(object : FrameCapturedCallback {
@@ -889,10 +918,12 @@ class LiveStreamController(context: Context) : ConnectChecker {
     /**
      * Streaming + saving video uses a second encoder for the file at [recordBitrate], so the
      * adaptive stream bitrate never lowers the saved quality. Phone-only uses one encoder.
+     * Returns the first size the camera and encoder take, or null when they take none.
      */
-    private fun prepareVideo(candidate: MultiStream, config: LiveStreamConfig, recordVideo: Boolean): Boolean {
-        return liveVideoProfiles(config.videoMode, !config.landscapeFrame, config.quality).any { profile ->
+    private fun prepareVideo(candidate: MultiStream, config: LiveStreamConfig, recordVideo: Boolean): LiveVideoProfile? {
+        return liveVideoProfiles(config.videoMode, !config.landscapeFrame, config.quality).firstOrNull { profile ->
             val separateRecordEncoder = recordVideo && config.streams
+            recordBitrate = VideoRecordingPolicy.recordBitrate(profile.sourceHeight)
             val prepared = runCatching {
                 candidate.prepareVideo(
                     width = profile.sourceWidth,
@@ -906,9 +937,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
                     recordBitrate = recordBitrate
                 )
             }.getOrDefault(false)
-            // Upright phone, 16:9 frame: the camera keeps its portrait transform and RootEncoder pillarboxes it.
-            if (prepared && config.portraitPicture && config.landscapeFrame) candidate.getGlInterface().setIsPortrait(true)
             if (prepared) {
+                poseSensor?.let { keepUpright(it.pose) } // prepareVideo has just set its own turn
                 Log.i(
                     TAG,
                     "H.264 output ${profile.encodedWidth}x${profile.encodedHeight} at ${videoFps(config)}fps / " +
@@ -983,6 +1013,7 @@ internal fun liveVideoProfiles(
     // The requested quality leads; classic sizes remain as encoder-capability fallbacks.
     val sizes = buildList {
         add(quality.width to quality.height)
+        if (quality.height > 1080) add(1920 to 1080)
         add(1280 to 720)
         if (videoMode != LiveVideoMode.ARTWORK) add(640 to 480)
     }.distinct()
@@ -997,6 +1028,7 @@ internal const val CAMERA_NOT_STARTED =
     "The camera could not start. Close other camera apps or choose a lower quality, then try again."
 internal const val ARTWORK_UNUSABLE = "This picture cannot be used. Choose another one."
 internal const val STREAM_NOT_STARTED = "The stream did not start. Go live again."
+internal fun smallerVideo(asked: Int, got: Int) = "This phone cannot do ${asked}p, so the picture is ${got}p."
 
 internal fun mediaValidationFailure(state: LiveStreamState): String = when {
     state.audioPcmBytes == 0L -> NO_MIXER_SOUND

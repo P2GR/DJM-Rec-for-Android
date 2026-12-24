@@ -526,7 +526,7 @@
     <string name="live_what_viewers_see">Co zobaczą widzowie?</string>
     <string name="live_artwork_power">Statyczna grafika zużywa mniej energii niż kamera.</string>
     <string name="live_orientation">Orientacja transmisji: %1$s</string>
-    <string name="live_orientation_hint">Odpowiada temu, jak trzymasz telefon w chwili rozpoczęcia transmisji. Transmisja zachowuje ten kształt; elementy sterujące na ekranie obracają się razem z telefonem.</string>
+    <string name="live_orientation_hint">Odpowiada temu, jak trzymasz telefon w chwili rozpoczęcia transmisji. Transmisja zachowuje ten kształt: jeśli później obrócisz telefon, obraz pozostanie prosty, z czarnymi pasami.</string>
     <string name="live_mixcloud_pillarbox">Odtwarzacz Mixcloud obsługuje tylko 16:9, więc pionowy obraz z kamery jest wyśrodkowany z czarnymi pasami po bokach. Obróć telefon poziomo, aby wypełnić kadr.</string>
     <string name="live_video_quality">Jakość wideo</string>
     <string name="live_stream_quality">Jakość transmisji</string>
@@ -607,6 +607,7 @@
     <string name="live_msg_recording_video">Nagrywanie wideo do Movies/DJMRec</string>
     <string name="live_msg_connecting">Łączenie z %1$s</string>
     <string name="live_msg_no_video_storage">Za mało wolnego miejsca, aby zapisać wideo</string>
+    <string name="live_msg_smaller_video">Ten telefon nie obsługuje %1$dp, więc obraz ma %2$dp.</string>
     <string name="live_msg_video_not_started">Nie udało się rozpocząć nagrywania wideo</string>
     <string name="live_msg_storage_full">Pamięć prawie pełna: wideo zatrzymano, aby nagrywanie dźwięku mogło się zakończyć.</string>
     <string name="live_msg_storage_left">Pamięć: zostało około %1$d min wideo</string>
@@ -621,7 +622,7 @@
     <string name="live_msg_waiting_camera">Połączono. Oczekiwanie na kamerę.</string>
     <string name="live_msg_key_rejected">Transmisja odrzucona przez %1$s. Sprawdź klucz strumienia.</string>
     <string name="live_msg_camera_failed">Błąd kamery: %1$s</string>
-    <string name="live_msg_camera_disconnected">Kamera odłączona</string>
+    <string name="live_msg_camera_disconnected">Inna aplikacja przejęła kamerę, więc wideo zostało zatrzymane.</string>
     <string name="live_msg_no_pcm">Dźwięk z miksera nie dociera do transmisji. Sprawdź mikser i kabel, a potem rozpocznij transmisję ponownie.</string>
     <string name="live_msg_no_aac">Telefon nie mógł wysłać dźwięku. Rozpocznij transmisję ponownie.</string>
     <string name="live_msg_no_h264">Telefon nie mógł wysłać obrazu. Wybierz niższą jakość, a potem rozpocznij transmisję ponownie.</string>

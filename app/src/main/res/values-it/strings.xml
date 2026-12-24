@@ -486,7 +486,7 @@
     <string name="live_what_viewers_see">Cosa vedranno gli spettatori?</string>
     <string name="live_artwork_power">Un\'immagine fissa consuma meno energia della fotocamera.</string>
     <string name="live_orientation">Orientamento dello stream: %1$s</string>
-    <string name="live_orientation_hint">Corrisponde a come tieni il telefono quando vai in diretta. Lo stream mantiene questa forma; i controlli sullo schermo ruotano con il telefono.</string>
+    <string name="live_orientation_hint">Corrisponde a come tieni il telefono quando vai in diretta. Lo stream mantiene questa forma: se poi giri il telefono, l\'immagine resta dritta, con bande nere.</string>
     <string name="live_mixcloud_pillarbox">Il player di Mixcloud è solo 16:9, quindi la fotocamera in verticale esce centrata con bande nere ai lati. Ruota il telefono in orizzontale per riempire l\'inquadratura.</string>
     <string name="live_video_quality">Qualità video</string>
     <string name="live_stream_quality">Qualità dello stream</string>
@@ -566,6 +566,7 @@
     <string name="live_msg_recording_video">Registrazione video in Movies/DJMRec</string>
     <string name="live_msg_connecting">Connessione a %1$s</string>
     <string name="live_msg_no_video_storage">Spazio libero insufficiente per salvare il video</string>
+    <string name="live_msg_smaller_video">Questo telefono non supporta %1$dp, quindi l\'immagine è a %2$dp.</string>
     <string name="live_msg_video_not_started">Impossibile avviare la registrazione video</string>
     <string name="live_msg_storage_full">Memoria quasi piena: video interrotto per permettere alla registrazione audio di terminare.</string>
     <string name="live_msg_storage_left">Memoria: restano circa %1$d min di video</string>
@@ -580,7 +581,7 @@
     <string name="live_msg_waiting_camera">Connesso. In attesa della fotocamera.</string>
     <string name="live_msg_key_rejected">%1$s ha rifiutato lo stream. Controlla la tua chiave stream.</string>
     <string name="live_msg_camera_failed">Errore della fotocamera: %1$s</string>
-    <string name="live_msg_camera_disconnected">Fotocamera scollegata</string>
+    <string name="live_msg_camera_disconnected">Un\'altra app ha preso la fotocamera, quindi il video si è fermato.</string>
     <string name="live_msg_no_pcm">L\'audio del mixer non arriva allo stream. Controlla il mixer e il suo cavo, poi torna in diretta.</string>
     <string name="live_msg_no_aac">Il telefono non è riuscito a inviare l\'audio. Torna in diretta.</string>
     <string name="live_msg_no_h264">Il telefono non è riuscito a inviare l\'immagine. Scegli una qualità più bassa, poi torna in diretta.</string>

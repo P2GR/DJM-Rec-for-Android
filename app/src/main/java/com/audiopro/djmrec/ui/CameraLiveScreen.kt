@@ -8,11 +8,16 @@ import android.os.SystemClock
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,6 +67,7 @@ import com.audiopro.djmrec.streaming.YouTubeBroadcastStatus
 import com.audiopro.djmrec.ui.components.StereoVuMeter
 import com.audiopro.djmrec.ui.theme.AccentAmber
 import com.audiopro.djmrec.ui.theme.AccentRed
+import com.audiopro.djmrec.ui.theme.DjmRecMotion
 import com.audiopro.djmrec.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -87,6 +93,7 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
     var grid by rememberSaveable { mutableStateOf(false) }
     var awake by rememberSaveable { mutableStateOf(true) }
     var controlsShown by rememberSaveable { mutableStateOf(true) }
+    val reducedMotion = rememberReducedMotion()
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     val view = LocalView.current
@@ -183,7 +190,7 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
             live.localOnly -> live.videoMessage?.let { translated(it) }
             live.platform == LivePlatform.YOUTUBE && youtube.status != YouTubeBroadcastStatus.LIVE -> translated(youtube.message)
             youtube.healthIssues.isNotEmpty() -> youtube.healthIssues.first()
-            else -> null
+            else -> live.videoMessage?.let { translated(it) }
         }?.let { Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 2) }
     }
     val controlsPanel: @Composable () -> Unit = {
@@ -230,7 +237,10 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         // Landscape puts the controls in a column beside the picture, never over it.
+        // It only fades: a sliding column would resize the camera surface on every frame.
         val sidePanel = landscape && controlsShown
+        val appear = fadeIn(tween(if (reducedMotion) DjmRecMotion.FAST else DjmRecMotion.BASE))
+        val vanish = fadeOut(tween(if (reducedMotion) DjmRecMotion.FAST else DjmRecMotion.EXIT))
         Box(Modifier.fillMaxSize().padding(end = if (sidePanel) SIDE_PANEL_WIDTH else 0.dp)) {
             AndroidView(
                 factory = {
@@ -261,8 +271,8 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
                 }
                 .semantics { contentDescription = previewDescription })
         }
-        when {
-            !controlsShown -> Surface(Modifier.align(Alignment.TopStart).padding(12.dp),
+        AnimatedVisibility(!controlsShown, Modifier.align(Alignment.TopStart), enter = appear, exit = vanish) {
+            Surface(Modifier.padding(12.dp),
                 color = Color.Black.copy(alpha = 0.78f), contentColor = Color.White, shape = RoundedCornerShape(50)) {
                 Row(Modifier.clickable(role = Role.Button) { controlsShown = true }
                     .heightIn(min = 48.dp).padding(horizontal = 12.dp),
@@ -273,7 +283,9 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
                     Text(stringResource(R.string.camera_show_controls), style = MaterialTheme.typography.labelMedium)
                 }
             }
-            sidePanel -> Surface(Modifier.align(Alignment.CenterEnd).width(SIDE_PANEL_WIDTH).fillMaxHeight(),
+        }
+        if (landscape) AnimatedVisibility(controlsShown, Modifier.align(Alignment.CenterEnd), enter = appear, exit = vanish) {
+            Surface(Modifier.width(SIDE_PANEL_WIDTH).fillMaxHeight(),
                 color = Color.Black, contentColor = Color.White) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -281,13 +293,20 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
                     controlsPanel()
                 }
             }
-            else -> {
-                Surface(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(12.dp),
+        } else {
+            AnimatedVisibility(controlsShown, Modifier.align(Alignment.TopCenter),
+                enter = if (reducedMotion) appear else appear + slideInVertically { -it / 2 },
+                exit = if (reducedMotion) vanish else vanish + slideOutVertically { -it / 2 }) {
+                Surface(Modifier.fillMaxWidth().padding(12.dp),
                     color = Color.Black.copy(alpha = 0.78f), contentColor = Color.White,
                     shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { statusPanel() }
                 }
-                Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
+            }
+            AnimatedVisibility(controlsShown, Modifier.align(Alignment.BottomCenter),
+                enter = if (reducedMotion) appear else appear + slideInVertically { it / 2 },
+                exit = if (reducedMotion) vanish else vanish + slideOutVertically { it / 2 }) {
+                Surface(Modifier.fillMaxWidth().padding(12.dp),
                     color = Color.Black.copy(alpha = 0.78f), contentColor = Color.White,
                     shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { controlsPanel() }

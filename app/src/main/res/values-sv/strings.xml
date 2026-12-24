@@ -494,7 +494,7 @@
     <string name="live_what_viewers_see">Vad ska tittarna se?</string>
     <string name="live_artwork_power">En stillbild drar mindre ström än kameran.</string>
     <string name="live_orientation">Streamens orientering: %1$s</string>
-    <string name="live_orientation_hint">Följer hur du håller telefonen när du går live. Streamen behåller den formen; kontrollerna på skärmen roterar med telefonen.</string>
+    <string name="live_orientation_hint">Följer hur du håller telefonen när du går live. Streamen behåller den formen: vrider du telefonen senare förblir bilden upprätt, med svarta fält.</string>
     <string name="live_mixcloud_pillarbox">Mixclouds spelare är bara 16:9, så din stående kamera sänds centrerad med svarta kanter på sidorna. Vrid telefonen på tvären för att fylla bilden.</string>
     <string name="live_video_quality">Videokvalitet</string>
     <string name="live_stream_quality">Streamkvalitet</string>
@@ -575,6 +575,7 @@
     <string name="live_msg_recording_video">Spelar in video till Movies/DJMRec</string>
     <string name="live_msg_connecting">Ansluter till %1$s</string>
     <string name="live_msg_no_video_storage">Inte tillräckligt med ledigt utrymme för att spara video</string>
+    <string name="live_msg_smaller_video">Den här telefonen klarar inte %1$dp, så bilden är %2$dp.</string>
     <string name="live_msg_video_not_started">Det gick inte att starta videoinspelningen</string>
     <string name="live_msg_storage_full">Lagringen är nästan full: videon stoppades så att ljudinspelningen kan slutföras.</string>
     <string name="live_msg_storage_left">Lagring: cirka %1$d min video kvar</string>
@@ -589,7 +590,7 @@
     <string name="live_msg_waiting_camera">Ansluten. Väntar på kameran.</string>
     <string name="live_msg_key_rejected">%1$s nekade streamen. Kontrollera din streamnyckel.</string>
     <string name="live_msg_camera_failed">Kamerafel: %1$s</string>
-    <string name="live_msg_camera_disconnected">Kameran frånkopplad</string>
+    <string name="live_msg_camera_disconnected">En annan app tog över kameran, så videon stoppades.</string>
     <string name="live_msg_no_pcm">Inget ljud från mixern når streamen. Kontrollera mixern och kabeln och gå sedan live igen.</string>
     <string name="live_msg_no_aac">Telefonen kunde inte skicka ljudet. Gå live igen.</string>
     <string name="live_msg_no_h264">Telefonen kunde inte skicka bilden. Välj en lägre kvalitet och gå sedan live igen.</string>

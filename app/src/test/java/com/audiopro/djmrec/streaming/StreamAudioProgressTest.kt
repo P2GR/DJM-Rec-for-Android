@@ -77,6 +77,21 @@ class StreamAudioProgressTest {
         assertTrue(last > 8_000_000)
     }
 
+    @Test fun soundThatTurnsUpAfterItsGapIsLeftOut() {
+        val clock = PcmFrameClock(48_000)
+        for (block in 0..600) {
+            val captured = 1_000_000 + block * 42_667L
+            // From block 100 the phone is 2 s late, for 5 s; then it has all the missing sound at once.
+            val now = when {
+                block < 100 -> captured + 42_667
+                block <= 270 -> captured + 2_000_000
+                else -> maxOf(captured + 42_667, 14_562_000)
+            }
+            val sent = clock.next(ByteArray(8192), now) ?: continue
+            if (block > 330) assertEquals(captured.toDouble(), sent.timeMicros.toDouble(), 21_000.0)
+        }
+    }
+
     @Test fun audioStallDetectedEvenWhenVideoKeepsFlowing() {
         val watchdog = MediaProgressWatchdog()
         watchdog.reset(0)

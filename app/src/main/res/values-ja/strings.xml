@@ -512,7 +512,7 @@
     <string name="live_what_viewers_see">視聴者に何を見せますか？</string>
     <string name="live_artwork_power">静止画のアートワークは、カメラより消費電力が少なくなります。</string>
     <string name="live_orientation">配信の向き：%1$s</string>
-    <string name="live_orientation_hint">ライブ配信を始めるときのスマートフォンの持ち方に合わせます。配信はこの形のまま維持され、画面上のコントロールはスマートフォンに合わせて回転します。</string>
+    <string name="live_orientation_hint">ライブ配信を始めるときのスマートフォンの持ち方に合わせます。配信はこの形のまま維持されます。あとで向きを変えても映像は正しい向きのままで、黒い帯が付きます。</string>
     <string name="live_mixcloud_pillarbox">Mixcloudのプレーヤーは16:9のみに対応しているため、縦向きのカメラ映像は左右に黒帯が入った状態で中央に配置されます。画面いっぱいに映すには、スマートフォンを横向きにしてください。</string>
     <string name="live_video_quality">動画の画質</string>
     <string name="live_stream_quality">配信の画質</string>
@@ -599,6 +599,7 @@
     <string name="live_msg_recording_video">Movies/DJMRecに録画中</string>
     <string name="live_msg_connecting">%1$s に接続中</string>
     <string name="live_msg_no_video_storage">動画を保存するための空き容量が不足しています</string>
+    <string name="live_msg_smaller_video">このスマートフォンは%1$dpに対応していないため、映像は%2$dpになります。</string>
     <string name="live_msg_video_not_started">録画を開始できませんでした</string>
     <string name="live_msg_storage_full">ストレージがほぼいっぱいです：音声の録音を完了できるよう、録画を停止しました。</string>
     <string name="live_msg_storage_left">ストレージ：動画の残り約%1$d分</string>
@@ -613,7 +614,7 @@
     <string name="live_msg_waiting_camera">接続しました。カメラを待っています。</string>
     <string name="live_msg_key_rejected">%1$s が配信を拒否しました。ストリームキーを確認してください。</string>
     <string name="live_msg_camera_failed">カメラのエラー：%1$s</string>
-    <string name="live_msg_camera_disconnected">カメラが切断されました</string>
+    <string name="live_msg_camera_disconnected">他のアプリがカメラを使い始めたため、映像が停止しました。</string>
     <string name="live_msg_no_pcm">ミキサーの音声が配信に届いていません。ミキサーとケーブルを確認してから、もう一度配信を開始してください。</string>
     <string name="live_msg_no_aac">スマートフォンから音声を送信できませんでした。もう一度配信を開始してください。</string>
     <string name="live_msg_no_h264">スマートフォンから映像を送信できませんでした。画質を下げて、もう一度配信を開始してください。</string>

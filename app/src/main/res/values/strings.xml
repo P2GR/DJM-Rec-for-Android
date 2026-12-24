@@ -536,7 +536,7 @@
     <string name="live_what_viewers_see">What will viewers see?</string>
     <string name="live_artwork_power">Still artwork uses less power than the camera.</string>
     <string name="live_orientation">Stream orientation: %1$s</string>
-    <string name="live_orientation_hint">Matches how you hold your phone when you go live. The stream keeps this shape; on-screen controls rotate with your phone.</string>
+    <string name="live_orientation_hint">Matches how you hold your phone when you go live. The stream keeps this shape: if you turn the phone later, the picture stays upright, with black bars.</string>
     <string name="live_mixcloud_pillarbox">Mixcloud\'s player is 16:9 only, so your upright camera goes out centred with black bars at the sides. Turn the phone sideways to fill the frame.</string>
     <string name="live_video_quality">Video quality</string>
     <string name="live_stream_quality">Stream quality</string>
@@ -623,6 +623,7 @@
     <string name="live_msg_recording_video">Recording video to Movies/DJMRec</string>
     <string name="live_msg_connecting">Connecting to %1$s</string>
     <string name="live_msg_no_video_storage">Not enough free storage to save video</string>
+    <string name="live_msg_smaller_video">This phone cannot do %1$dp, so the picture is %2$dp.</string>
     <string name="live_msg_video_not_started">Could not start video recording</string>
     <string name="live_msg_storage_full">Storage almost full: video stopped so the audio recording can finish.</string>
     <string name="live_msg_storage_left">Storage: about %1$d min of video left</string>
@@ -637,7 +638,7 @@
     <string name="live_msg_waiting_camera">Connected. Waiting for the camera.</string>
     <string name="live_msg_key_rejected">%1$s refused the stream. Check your stream key.</string>
     <string name="live_msg_camera_failed">Camera failed: %1$s</string>
-    <string name="live_msg_camera_disconnected">Camera disconnected</string>
+    <string name="live_msg_camera_disconnected">Another app took over the camera, so the video stopped.</string>
     <string name="live_msg_no_pcm">No sound from the mixer is reaching the stream. Check the mixer and its cable, then go live again.</string>
     <string name="live_msg_no_aac">The phone could not send the sound. Go live again.</string>
     <string name="live_msg_no_h264">The phone could not send the picture. Choose a lower quality, then go live again.</string>
