@@ -45,13 +45,14 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
                 Text(stringResource(if (locked) R.string.input_locked else R.string.input_choose),
                     style = MaterialTheme.typography.bodyMedium)
             }
-            notice?.let { message -> item(key = "notice") { Text(message, Modifier.animateItem(), color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+            // What goes away is gone at once, so the rows that take its place do not slide through it.
+            notice?.let { message -> item(key = "notice") { Text(message, Modifier.animateItem(fadeOutSpec = null), color = MaterialTheme.colorScheme.onSurfaceVariant) } }
             if (inputs.isEmpty()) item(key = "none") {
-                Text(stringResource(R.string.input_none), Modifier.animateItem())
+                Text(stringResource(R.string.input_none), Modifier.animateItem(fadeOutSpec = null))
             }
             items(inputs, key = { it.deviceName }) { input ->
                 val selected = input.deviceName == device?.deviceName
-                Surface(Modifier.animateItem(), shape = RoundedCornerShape(16.dp), tonalElevation = if (selected) 4.dp else 1.dp) {
+                Surface(Modifier.animateItem(fadeOutSpec = null), shape = RoundedCornerShape(16.dp), tonalElevation = if (selected) 4.dp else 1.dp) {
                     Row(Modifier.fillMaxWidth().clickable(enabled = !locked && input.captureCandidate && !selected) {
                         viewModel.selectInput(input.deviceName)
                         close()
@@ -71,7 +72,7 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
                 }
             }
             device?.let { input -> item(key = "profile") {
-                Column(Modifier.animateItem()) {
+                Column(Modifier.animateItem(fadeOutSpec = null)) {
                     Text(profileText(input), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(input.allInOneProfile?.setupHint ?: R.string.input_generic_hint),
                         style = MaterialTheme.typography.bodySmall)

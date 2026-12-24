@@ -1,8 +1,9 @@
 package com.audiopro.djmrec.ui.components
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,8 @@ fun FadingText(text: String, style: TextStyle, color: Color, modifier: Modifier 
     atOnce: Boolean = false) {
     val reducedMotion = rememberReducedMotion()
     AnimatedContent(text, modifier.fillMaxWidth(), transitionSpec = {
-        if (atOnce) EnterTransition.None togetherWith ExitTransition.None else DjmRecMotion.fadeTransform(reduced = reducedMotion)
+        if (atOnce) fadeIn(snap()) togetherWith fadeOut(snap()) using null
+        else DjmRecMotion.fadeTransform(reduced = reducedMotion)
     }, contentKey = { it.filterNot(Char::isDigit) }, label = "text") {
         Text(it, style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }

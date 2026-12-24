@@ -3,6 +3,9 @@ package com.audiopro.djmrec.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -152,7 +155,11 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
                             style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     }
                     AnimatedContent(advanced && device != null && !compact, Modifier.fillMaxWidth().weight(1f),
-                        transitionSpec = { DjmRecMotion.fadeTransform(reduced = reducedMotion) }, label = "lanes") { lanes ->
+                        transitionSpec = {
+                            val fade = DjmRecMotion.fadeTransform(reduced = reducedMotion)
+                            // Lanes lose their tracks before they could fade out, and would show their "single pair" text.
+                            if (targetState) fade else fade.targetContentEnter togetherWith fadeOut(snap())
+                        }, label = "lanes") { lanes ->
                     if (lanes) {
                         // Advanced mode: one lane per input pair; the master lane carries the set's meter.
                         MultitrackPanel(viewModel, onOpenSetup = { setupOpen = true }, modifier = Modifier.fillMaxSize())
