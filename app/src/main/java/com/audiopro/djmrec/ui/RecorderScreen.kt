@@ -163,24 +163,26 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
     }
     val transport: @Composable (Boolean) -> Unit = { compact ->
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val failedTracks by viewModel.failedTracks.collectAsState()
+        val tracksFailed = if (active && failedTracks.isNotEmpty()) pluralStringResource(R.plurals.recorder_tracks_failed, failedTracks.size,
+            failedTracks.sorted().joinToString(", ") { "${it + 1}" }) else null
+        val secondsLeft by viewModel.secondsLeft.collectAsState()
+        val timeLeft = recordingTimeLeft(secondsLeft)
         if (!compact) {
-            val failedTracks by viewModel.failedTracks.collectAsState()
-            val secondsLeft by viewModel.secondsLeft.collectAsState()
-            val healthText = listOfNotNull(health.text(), recordingTimeLeft(secondsLeft)).joinToString(" · ")
+            val healthText = listOfNotNull(health.text(), timeLeft).joinToString(" · ")
             val healthy = health.level == RecordingHealthLevel.GOOD || health.level == RecordingHealthLevel.SILENCE
             val message = when {
                 saving -> stringResource(R.string.recorder_finalizing)
                 state is RecordingState.Error -> translated((state as RecordingState.Error).message)
                 active && (levels.left.isClipping || levels.right.isClipping) -> stringResource(R.string.recorder_clipping)
                 active && limiterReduction >= 3f -> stringResource(R.string.recorder_limiter, limiterReduction)
-                active && healthy && failedTracks.isNotEmpty() -> pluralStringResource(R.plurals.recorder_tracks_failed, failedTracks.size,
-                    failedTracks.sorted().joinToString(", ") { "${it + 1}" })
+                tracksFailed != null && healthy -> tracksFailed
                 state is RecordingState.Recording && awaitingAudio && healthy -> stringResource(R.string.recorder_waiting_audio)
                 active -> healthText
                 device == null -> connectionNotice ?: stringResource(R.string.recorder_connect_hint)
                 else -> healthText
             }
-            val attention = saving || state is RecordingState.Error || (active && failedTracks.isNotEmpty()) ||
+            val attention = saving || state is RecordingState.Error || tracksFailed != null ||
                 (active && (levels.left.isClipping || levels.right.isClipping || limiterReduction >= 3f)) ||
                 health.level == RecordingHealthLevel.LOW_BATTERY || health.level == RecordingHealthLevel.OVERHEATING
             Surface(shape = RoundedCornerShape(14.dp), color = SurfaceVariantDark.copy(alpha = 0.5f)) {
@@ -204,6 +206,11 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
                 // Before Record too, so it is clear the mic will run; while recording its own lane says so.
                 if (phoneMicOn && !micLane) "+" + stringResource(R.string.mic_editor_tab_mic) else null
             ).joinToString(" / "), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+            // Landscape has no status line.
+            if (compact) (tracksFailed ?: timeLeft)?.let {
+                Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
+                    color = if (tracksFailed != null) AccentAmber else TextSecondary)
+            }
         }
         val reducedMotion = rememberReducedMotion()
         AnimatedContent(

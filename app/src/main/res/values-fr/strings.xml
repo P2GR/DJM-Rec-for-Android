@@ -363,7 +363,7 @@
     <string name="multitrack_track_title">Piste %1$d</string>
     <string name="multitrack_locked">Les réglages des pistes sont verrouillés pendant l\'enregistrement.</string>
     <string name="multitrack_not_recording">N\'enregistre pas</string>
-    <string name="multitrack_no_sound">Pas encore de son</string>
+    <string name="multitrack_no_sound">Aucun son</string>
     <string name="multitrack_mixer_source">Source de la table</string>
     <string name="multitrack_gain">Gain</string>
     <string name="multitrack_gain_description">Gain de la piste %1$d en décibels</string>

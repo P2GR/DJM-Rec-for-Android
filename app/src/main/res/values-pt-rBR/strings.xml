@@ -379,7 +379,7 @@
     <string name="multitrack_selected">Selecionada</string>
     <string name="multitrack_track_title">Faixa %1$d</string>
     <string name="multitrack_locked">As configurações das faixas ficam bloqueadas durante a gravação.</string>
-    <string name="multitrack_not_recording">Não está gravando</string>
+    <string name="multitrack_not_recording">Sem gravação</string>
     <string name="multitrack_no_sound">Ainda sem som</string>
     <string name="multitrack_mixer_source">Fonte do mixer</string>
     <string name="multitrack_gain">Ganho</string>

@@ -393,7 +393,7 @@
     <string name="multitrack_track_title">Ścieżka %1$d</string>
     <string name="multitrack_locked">Ustawienia ścieżek są zablokowane podczas nagrywania.</string>
     <string name="multitrack_not_recording">Nie nagrywa</string>
-    <string name="multitrack_no_sound">Jeszcze bez dźwięku</string>
+    <string name="multitrack_no_sound">Brak dźwięku</string>
     <string name="multitrack_mixer_source">Źródło w mikserze</string>
     <string name="multitrack_gain">Wzmocnienie</string>
     <string name="multitrack_gain_description">Wzmocnienie ścieżki %1$d w decybelach</string>

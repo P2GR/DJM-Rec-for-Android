@@ -363,7 +363,7 @@
     <string name="multitrack_track_title">Traccia %1$d</string>
     <string name="multitrack_locked">Le impostazioni delle tracce sono bloccate durante la registrazione.</string>
     <string name="multitrack_not_recording">Non registra</string>
-    <string name="multitrack_no_sound">Ancora nessun suono</string>
+    <string name="multitrack_no_sound">Nessun suono</string>
     <string name="multitrack_mixer_source">Sorgente del mixer</string>
     <string name="multitrack_gain">Guadagno</string>
     <string name="multitrack_gain_description">Guadagno della traccia %1$d in decibel</string>

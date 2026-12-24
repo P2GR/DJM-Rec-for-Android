@@ -61,7 +61,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -120,7 +119,6 @@ fun MultitrackPanel(viewModel: MainViewModel, onOpenSetup: () -> Unit, modifier:
     val masterGain by viewModel.recordingGainDb.collectAsState()
     val failed by viewModel.failedTracks.collectAsState()
     val heard by viewModel.heardTracks.collectAsState()
-    val secondsLeft by viewModel.secondsLeft.collectAsState()
     val revision = viewModel.timelineRevision.collectAsState()
     val recording = state is RecordingState.Recording || state is RecordingState.Paused
     val locked = saving || recording
@@ -140,7 +138,6 @@ fun MultitrackPanel(viewModel: MainViewModel, onOpenSetup: () -> Unit, modifier:
         masterLevels = masterLevels,
         historyFor = { if (it.isMaster) timeline.master else timeline.track(it.index) },
         noticeFor = { if (active) LaneNotice.of(it, failed, heard, elapsed.takeIf { recording }) else null },
-        timeLeft = recordingTimeLeft(secondsLeft),
         revision = revision,
         spanMillis = timeline.master.capacity * timeline.master.columnMillis,
         elapsedMillis = elapsed,
@@ -164,7 +161,6 @@ fun MultitrackContent(
     masterLevels: StereoLevels,
     historyFor: (MultitrackTrack) -> TrackWaveformHistory,
     noticeFor: (MultitrackTrack) -> LaneNotice?,
-    timeLeft: String?,
     revision: State<Long>,
     spanMillis: Double,
     elapsedMillis: Long,
@@ -199,9 +195,8 @@ fun MultitrackContent(
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().height(32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.width(if (compact) TrackHeaderWidthCompact else TrackHeaderWidth).padding(start = 8.dp)) {
-                    // Landscape has no status line below the lanes, so the time left shows here.
-                    Text(timeLeft?.takeIf { compact } ?: stringResource(R.string.multitrack_tracks), style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold, color = TextSecondary, maxLines = 1)
+                    Text(stringResource(R.string.multitrack_tracks), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                        color = TextSecondary)
                     AnimatedContent(active, transitionSpec = { DjmRecMotion.fadeTransform(reducedMotion) }, label = "armedCount") { open ->
                         Text(if (open) pluralStringResource(R.plurals.multitrack_armed, armedCount, armedCount) else stringResource(R.string.multitrack_starting),
                             style = MaterialTheme.typography.labelSmall, color = TextSecondary, maxLines = 1)
@@ -321,13 +316,19 @@ private fun TrackRow(
                         contentDescription = waveformDescription
                     }
                 )
-                Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    LaneLabel(subtitle, TextSecondary, Modifier.weight(1f, fill = false))
-                    AnimatedContent(notice, transitionSpec = { DjmRecMotion.fadeTransform(reducedMotion) }, label = "laneNotice") { shown ->
-                        if (shown != null) LaneLabel(stringResource(shown.text),
-                            if (shown == LaneNotice.NOT_RECORDING) AccentAmber else TextPrimary,
-                            if (shown == LaneNotice.NOT_RECORDING) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier)
-                    }
+                // A warning takes the place of the input's name: a narrow lane has no room for both.
+                AnimatedContent(notice, transitionSpec = { DjmRecMotion.fadeTransform(reducedMotion) }, label = "laneNotice") { shown ->
+                    Text(shown?.let { stringResource(it.text) } ?: subtitle, style = MaterialTheme.typography.labelSmall,
+                        color = when (shown) {
+                            null -> TextSecondary
+                            LaneNotice.NO_SOUND -> TextPrimary
+                            LaneNotice.NOT_RECORDING -> AccentAmber
+                        },
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(4.dp)
+                            .background(BackgroundDark.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                            .semantics { if (shown == LaneNotice.NOT_RECORDING) liveRegion = LiveRegionMode.Polite })
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -336,14 +337,6 @@ private fun TrackRow(
             })
         }
     }
-}
-
-/** Small text on top of a lane's waveform. */
-@Composable
-private fun LaneLabel(text: String, color: Color, modifier: Modifier) {
-    Text(text, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = modifier.background(BackgroundDark.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
-            .padding(horizontal = 4.dp, vertical = 1.dp))
 }
 
 /**
