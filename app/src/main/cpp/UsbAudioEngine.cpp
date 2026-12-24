@@ -258,6 +258,8 @@ void UsbAudioEngine::onUsbIsoFrames(const int32_t* interleavedStereo, const int3
     mRightPeakDb.store(reading.rightPeakDb, std::memory_order_relaxed);
     mRightRmsDb.store(reading.rightRmsDb, std::memory_order_relaxed);
     mClipping.store(reading.clipping, std::memory_order_relaxed);
+    mPeakSinceReadDb.store(std::max({mPeakSinceReadDb.load(std::memory_order_relaxed),
+                                     reading.leftPeakDb, reading.rightPeakDb}), std::memory_order_relaxed);
 
     if (mWaveformEnabled.load(std::memory_order_relaxed) && mWaveformAnalyzer) {
         mWaveformAnalyzer->pushFrames(processedStereo, frameCount);
@@ -360,6 +362,8 @@ oboe::DataCallbackResult UsbAudioEngine::onAudioReady(oboe::AudioStream* /*strea
     mRightPeakDb.store(reading.rightPeakDb, std::memory_order_relaxed);
     mRightRmsDb.store(reading.rightRmsDb, std::memory_order_relaxed);
     mClipping.store(reading.clipping, std::memory_order_relaxed);
+    mPeakSinceReadDb.store(std::max({mPeakSinceReadDb.load(std::memory_order_relaxed),
+                                     reading.leftPeakDb, reading.rightPeakDb}), std::memory_order_relaxed);
 
     mAaudioLeftPeakSinceLog = std::max(mAaudioLeftPeakSinceLog, reading.leftPeakDb);
     mAaudioRightPeakSinceLog = std::max(mAaudioRightPeakSinceLog, reading.rightPeakDb);
@@ -486,6 +490,7 @@ void UsbAudioEngine::configureCaptureProcessing() {
     mHistoryFrozen.store(false, std::memory_order_relaxed);
     mHistoryClearRequested.store(false, std::memory_order_relaxed);
     mLimiterReductionDb.store(0.0f, std::memory_order_relaxed);
+    mPeakSinceReadDb.store(kMeterFloorDb, std::memory_order_relaxed);
     mLimiter.store(mLimiterStorage.get(), std::memory_order_release);
     mHistory.store(mHistoryStorage.get(), std::memory_order_release);
 }
@@ -981,11 +986,12 @@ void UsbAudioEngine::publishSilenceGateState() {
     }
 }
 
-void UsbAudioEngine::getLevels(float outLevels[4]) const {
+void UsbAudioEngine::getLevels(float outLevels[5]) {
     outLevels[0] = mLeftPeakDb.load(std::memory_order_relaxed);
     outLevels[1] = mLeftRmsDb.load(std::memory_order_relaxed);
     outLevels[2] = mRightPeakDb.load(std::memory_order_relaxed);
     outLevels[3] = mRightRmsDb.load(std::memory_order_relaxed);
+    outLevels[4] = mPeakSinceReadDb.exchange(kMeterFloorDb, std::memory_order_relaxed);
 }
 
 bool UsbAudioEngine::isClipping() const {

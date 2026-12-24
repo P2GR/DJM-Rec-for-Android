@@ -164,11 +164,11 @@ Java_com_audiopro_djmrec_audio_AudioEngine_close(JNIEnv* /*env*/, jobject /*thiz
 
 JNIEXPORT jfloatArray JNICALL
 Java_com_audiopro_djmrec_audio_AudioEngine_getLevels(JNIEnv* env, jobject /*thiz*/) {
-    float levels[4];
+    float levels[5];
     UsbAudioEngine::instance().getLevels(levels);
 
-    jfloatArray result = env->NewFloatArray(4);
-    env->SetFloatArrayRegion(result, 0, 4, levels);
+    jfloatArray result = env->NewFloatArray(5);
+    env->SetFloatArrayRegion(result, 0, 5, levels);
     return result;
 }
 

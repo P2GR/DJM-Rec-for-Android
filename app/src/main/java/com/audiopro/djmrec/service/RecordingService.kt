@@ -35,6 +35,7 @@ import com.audiopro.djmrec.audio.ChannelLevel
 import com.audiopro.djmrec.audio.MicCapture
 import com.audiopro.djmrec.audio.PhoneMicFailure
 import com.audiopro.djmrec.audio.PhoneMicState
+import com.audiopro.djmrec.audio.RecentPeak
 import com.audiopro.djmrec.audio.RecordingFormat
 import com.audiopro.djmrec.audio.RecordingHealth
 import com.audiopro.djmrec.audio.RecordingHealthEvaluator
@@ -180,6 +181,7 @@ class RecordingService : LifecycleService() {
     private val floorLevel = ChannelLevel(peakDb = -60f, rmsDb = -60f, isClipping = false)
     private val _levels = MutableStateFlow(StereoLevels(floorLevel, floorLevel))
     val levels: StateFlow<StereoLevels> = _levels.asStateFlow()
+    private var recentPeak = RecentPeak()
 
     private val _elapsedMillis = MutableStateFlow(0L)
     val elapsedMillis: StateFlow<Long> = _elapsedMillis.asStateFlow()
@@ -285,7 +287,8 @@ class RecordingService : LifecycleService() {
                 val clipping = AudioEngine.isClipping()
                 _levels.value = StereoLevels(
                     left = ChannelLevel(peakDb = raw[0], rmsDb = raw[1], isClipping = clipping),
-                    right = ChannelLevel(peakDb = raw[2], rmsDb = raw[3], isClipping = clipping)
+                    right = ChannelLevel(peakDb = raw[2], rmsDb = raw[3], isClipping = clipping),
+                    recentPeakDb = recentPeak.add(raw[4], SystemClock.elapsedRealtime())
                 )
                 // The engine keeps the length of the last set until the next one starts.
                 _elapsedMillis.value = if (_state.value is RecordingState.Monitoring) 0L else AudioEngine.getElapsedMillis()
@@ -300,6 +303,7 @@ class RecordingService : LifecycleService() {
                 // However capture ended, its last level and time must not stay on screen.
                 _elapsedMillis.value = 0L
                 _levels.value = StereoLevels(floorLevel, floorLevel)
+                recentPeak = RecentPeak()
                 _waveformBins.value = emptyWaveform
             }
         }
@@ -382,7 +386,7 @@ class RecordingService : LifecycleService() {
                     resubmitFailures = resubmitDelta,
                     xRuns = xRunDelta,
                     writerErrorCode = AudioEngine.getRecordingErrorCode(),
-                    selectedPeakDb = maxOf(_levels.value.left.peakDb, _levels.value.right.peakDb),
+                    selectedPeakDb = _levels.value.recentPeakDb,
                     batteryPercent = battery.first,
                     charging = battery.second,
                     thermalStatus = thermal
@@ -1780,7 +1784,7 @@ class RecordingService : LifecycleService() {
         val isRecording = _state.value is RecordingState.Recording || isPaused
         val live = _liveState.value
         val elapsed = formatElapsed(_elapsedMillis.value)
-        val hasSignal = _levels.value.left.peakDb > -50f || _levels.value.right.peakDb > -50f
+        val hasSignal = _levels.value.recentPeakDb > -50f
 
         val contentIntent = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),

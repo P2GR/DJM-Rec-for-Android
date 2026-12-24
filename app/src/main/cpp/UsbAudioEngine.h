@@ -129,8 +129,9 @@ public:
     int64_t stopRecording();
     void closeEngine();
 
-    /** [leftPeakDb, leftRmsDb, rightPeakDb, rightRmsDb] — safe to call from any thread. */
-    void getLevels(float outLevels[4]) const;
+    /** [leftPeakDb, leftRmsDb, rightPeakDb, rightRmsDb] of the last buffer, then the loudest peak
+     *  of both channels since the previous call. */
+    void getLevels(float outLevels[5]);
     bool isClipping() const;
     int64_t getElapsedMillis() const;
     int32_t getXRunCount() const;
@@ -281,6 +282,7 @@ private:
     std::atomic<float> mRightPeakDb{-60.0f};
     std::atomic<float> mRightRmsDb{-60.0f};
     std::atomic<bool> mClipping{false};
+    std::atomic<float> mPeakSinceReadDb{-60.0f};
 
 };
 

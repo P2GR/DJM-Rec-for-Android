@@ -27,4 +27,24 @@ sealed class RecordingState {
 /** Real-time peak/RMS reading for one channel, already converted to dBFS by the native meter. */
 data class ChannelLevel(val peakDb: Float, val rmsDb: Float, val isClipping: Boolean)
 
-data class StereoLevels(val left: ChannelLevel, val right: ChannelLevel)
+data class StereoLevels(
+    val left: ChannelLevel,
+    val right: ChannelLevel,
+    /** [RecentPeak] of both channels: tells whether there is a signal. Only the main meter holds it. */
+    val recentPeakDb: Float = maxOf(left.peakDb, right.peakDb)
+)
+
+/** Loudest level of the last [HOLD_MILLIS]: the silence between two kicks is not a lost signal. */
+internal class RecentPeak {
+    private val readings = ArrayDeque<Pair<Long, Float>>()
+
+    fun add(peakDb: Float, nowMillis: Long): Float {
+        readings.addLast(nowMillis to peakDb)
+        while (nowMillis - readings.first().first >= HOLD_MILLIS) readings.removeFirst()
+        return readings.maxOf { it.second }
+    }
+
+    private companion object {
+        const val HOLD_MILLIS = 3_000L // one bar at 80 BPM
+    }
+}

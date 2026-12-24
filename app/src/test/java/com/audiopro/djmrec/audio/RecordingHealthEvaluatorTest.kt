@@ -47,6 +47,9 @@ class RecordingHealthEvaluatorTest {
     fun `digital silence is distinguished from disconnect`() {
         val health = RecordingHealthEvaluator.evaluate(input(nonZeroByteDelta = 0))
         assertEquals(RecordingHealthLevel.SILENCE, health.level)
+        // Nothing since the last check, but a kick just before it: still a signal.
+        assertEquals(RecordingHealthLevel.GOOD,
+            RecordingHealthEvaluator.evaluate(input(nonZeroByteDelta = 0).copy(selectedPeakDb = -20f)).level)
     }
 
     @Test

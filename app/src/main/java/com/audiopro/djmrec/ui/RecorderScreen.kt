@@ -74,7 +74,7 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
     val phoneMic by viewModel.phoneMicState.collectAsState()
     val phoneMicOn by viewModel.phoneMic.collectAsState()
     val micLane = active && phoneMic !is PhoneMicState.Off
-    val signal = levels.left.peakDb > -55 || levels.right.peakDb > -55
+    val signal = levels.recentPeakDb > -55
     // Keep-awake is owned by MainActivity (window flag) so it holds on every screen while a
     // recording is active; this screen no longer toggles it.
     if (inputsOpen) InputPicker(viewModel) { inputsOpen = false }

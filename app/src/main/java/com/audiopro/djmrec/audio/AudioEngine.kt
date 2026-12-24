@@ -113,10 +113,8 @@ object AudioEngine {
     external fun close()
 
     /**
-     * Instantaneous stereo meter reading, in the layout
-     * `[leftPeakDb, leftRmsDb, rightPeakDb, rightRmsDb]`, already scaled to dBFS in
-     * Trailing floats: committed cursor modulo 1048576, then bin duration in milliseconds.
-     * Polled by the monitoring thread; UI scrolling uses the display frame clock.
+     * Stereo meter reading in dBFS: `[leftPeakDb, leftRmsDb, rightPeakDb, rightRmsDb]` of the last
+     * audio buffer, then the loudest peak of both channels since the previous call.
      */
     external fun getLevels(): FloatArray
 

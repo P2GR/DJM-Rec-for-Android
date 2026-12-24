@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **The recorder no longer says "no signal" between the kicks.** Before you pressed Record, the
+  label above the waveform kept jumping between *INPUT LIVE* and *ARMED / NO SIGNAL* when a track
+  was silent between its kicks, and the notification could say *Waiting for mixer signal* while
+  music was playing. Both now wait for three seconds of silence.
+
 ## v0.49.0 (2026-12-23)
 
 See the BPM and the beats while you record, edit your set and the phone mic with fewer taps, and

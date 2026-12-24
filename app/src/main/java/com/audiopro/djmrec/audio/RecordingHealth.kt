@@ -140,7 +140,7 @@ object RecordingHealthEvaluator {
         if (DevicePowerPolicy.batteryLow(input.batteryPercent, input.charging)) {
             return batteryWarning(input)
         }
-        if (input.usbIso && input.byteDelta > 0 && (input.nonZeroByteDelta == 0L || input.selectedPeakDb?.let { it <= -60f } == true)) {
+        if (input.usbIso && input.byteDelta > 0 && (input.selectedPeakDb?.let { it <= -60f } ?: (input.nonZeroByteDelta == 0L))) {
             return RecordingHealth(
                 RecordingHealthLevel.SILENCE,
                 "USB connected; no audible signal on the selected channels",
