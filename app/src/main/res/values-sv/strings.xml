@@ -342,8 +342,8 @@
     <string name="multitrack_single_pair">Den här ingången har bara ett stereopar, så det finns inget att spela in bredvid mastern. Avancerat läge kräver en mixer eller ett gränssnitt med fler än 2 kanaler.</string>
     <string name="multitrack_tracks">SPÅR</string>
     <plurals name="multitrack_armed">
-        <item quantity="one">%1$d inspelningsklart + master</item>
-        <item quantity="other">%1$d inspelningsklara + master</item>
+        <item quantity="one">%1$d redo + master</item>
+        <item quantity="other">%1$d redo + master</item>
     </plurals>
     <string name="multitrack_starting">Startar ingången...</string>
     <string name="multitrack_master_gain">Mastergain %1$s, ändras i Inspelningsinställningar</string>

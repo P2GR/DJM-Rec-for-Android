@@ -342,8 +342,8 @@
     <string name="multitrack_single_pair">Dieser Eingang hat nur ein Stereopaar, also gibt es neben dem Master nichts aufzunehmen. Der erweiterte Modus braucht einen Mixer oder ein Interface mit mehr als 2 Kanälen.</string>
     <string name="multitrack_tracks">TRACKS</string>
     <plurals name="multitrack_armed">
-        <item quantity="one">%1$d aufnahmebereit + Master</item>
-        <item quantity="other">%1$d aufnahmebereit + Master</item>
+        <item quantity="one">%1$d bereit + Master</item>
+        <item quantity="other">%1$d bereit + Master</item>
     </plurals>
     <string name="multitrack_starting">Eingang wird gestartet...</string>
     <string name="multitrack_master_gain">Master-Gain %1$s, änderbar in den Aufnahme-Einstellungen</string>

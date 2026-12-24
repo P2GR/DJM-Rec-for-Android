@@ -201,12 +201,12 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
         Column {
             Text(elapsedText(elapsed), style = MaterialTheme.typography.headlineLarge.copy(fontFamily = FontFamily.Monospace))
             val armedTracks = if (multitrackActive) multitrackTracks.count { it.armed } else 0
-            Text(listOfNotNull("${format.name} / ${if (gain > 0) "+" else ""}$gain dB",
+            // Landscape has no status line and little height: failed tracks take the format's place.
+            if (!compact || tracksFailed == null) Text(listOfNotNull("${format.name} / ${if (gain > 0) "+" else ""}$gain dB",
                 if (armedTracks > 0) pluralStringResource(R.plurals.recorder_extra_tracks, armedTracks, armedTracks) else null,
                 // Before Record too, so it is clear the mic will run; while recording its own lane says so.
                 if (phoneMicOn && !micLane) "+" + stringResource(R.string.mic_editor_tab_mic) else null
             ).joinToString(" / "), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
-            // Landscape has no status line.
             if (compact) (tracksFailed ?: timeLeft)?.let {
                 Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
                     color = if (tracksFailed != null) AccentAmber else TextSecondary)
