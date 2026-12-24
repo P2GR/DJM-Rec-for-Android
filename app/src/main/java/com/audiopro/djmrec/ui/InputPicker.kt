@@ -1,5 +1,6 @@
 package com.audiopro.djmrec.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,7 +35,7 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
         state is RecordingState.Paused || state is RecordingState.Preparing
     LaunchedEffect(Unit) { viewModel.rescanUsbDevices() }
     SlidingSheet(onDismiss) { close ->
-        LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(20.dp),
+        LazyColumn(Modifier.fillMaxWidth().animateContentSize(), contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -44,13 +45,13 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
                 Text(stringResource(if (locked) R.string.input_locked else R.string.input_choose),
                     style = MaterialTheme.typography.bodyMedium)
             }
-            notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
-            if (inputs.isEmpty()) item {
-                Text(stringResource(R.string.input_none))
+            notice?.let { message -> item(key = "notice") { Text(message, Modifier.animateItem(), color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+            if (inputs.isEmpty()) item(key = "none") {
+                Text(stringResource(R.string.input_none), Modifier.animateItem())
             }
             items(inputs, key = { it.deviceName }) { input ->
                 val selected = input.deviceName == device?.deviceName
-                Surface(shape = RoundedCornerShape(16.dp), tonalElevation = if (selected) 4.dp else 1.dp) {
+                Surface(Modifier.animateItem(), shape = RoundedCornerShape(16.dp), tonalElevation = if (selected) 4.dp else 1.dp) {
                     Row(Modifier.fillMaxWidth().clickable(enabled = !locked && input.captureCandidate && !selected) {
                         viewModel.selectInput(input.deviceName)
                         close()
@@ -69,12 +70,14 @@ fun InputPicker(viewModel: MainViewModel, onDismiss: () -> Unit) {
                     }
                 }
             }
-            device?.let { input -> item {
-                Text(profileText(input), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(input.allInOneProfile?.setupHint ?: R.string.input_generic_hint),
-                    style = MaterialTheme.typography.bodySmall)
+            device?.let { input -> item(key = "profile") {
+                Column(Modifier.animateItem()) {
+                    Text(profileText(input), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(input.allInOneProfile?.setupHint ?: R.string.input_generic_hint),
+                        style = MaterialTheme.typography.bodySmall)
+                }
             } }
-            item { Button(onClick = close, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) } }
+            item(key = "done") { Button(onClick = close, modifier = Modifier.animateItem().fillMaxWidth()) { Text(stringResource(R.string.action_done)) } }
         }
     }
 }

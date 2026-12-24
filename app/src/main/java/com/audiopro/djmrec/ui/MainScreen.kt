@@ -2,7 +2,14 @@ package com.audiopro.djmrec.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -38,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -86,6 +94,10 @@ fun MainScreen(viewModel: MainViewModel) {
     // Scoped to the Record tab so a deep link can't leave other screens without chrome.
     val chromeless = cameraMode ||
         (viewModel.powerSaveActive.value && selectedDestination == Destination.RECORDING)
+    // Not on the Live tab: a camera preview that changes size on every frame is set up again every time.
+    val slideBars = selectedDestination != Destination.LIVE
+    // Before the screens, so their own Back handling (power saving, camera) goes first.
+    BackHandler(selectedDestination != Destination.RECORDING) { selectedDestination = Destination.RECORDING }
     var availableUpdate by remember { mutableStateOf<AppUpdate?>(null) }
 
     LaunchedEffect(Unit) {
@@ -143,7 +155,10 @@ fun MainScreen(viewModel: MainViewModel) {
     Scaffold(
         containerColor = BackgroundDark,
         bottomBar = {
-            if (!chromeless) NavigationBar(containerColor = SurfaceDark, tonalElevation = 0.dp) {
+            AnimatedVisibility(!chromeless,
+                enter = if (slideBars) expandVertically(tween(DjmRecMotion.BASE), Alignment.Top) else EnterTransition.None,
+                exit = if (slideBars) shrinkVertically(tween(DjmRecMotion.EXIT), Alignment.Top) else ExitTransition.None
+            ) { NavigationBar(containerColor = SurfaceDark, tonalElevation = 0.dp) {
                 listOf(Destination.RECORDING, Destination.LIVE, Destination.RECORDINGS, Destination.SETTINGS).forEach { dest ->
                     // Red while it runs: a recording that outlives its stream is easy to forget on another tab.
                     val running = when (dest) {
@@ -166,10 +181,13 @@ fun MainScreen(viewModel: MainViewModel) {
                         )
                     )
                 }
-            }
+            } }
         },
         topBar = {
-            if (!chromeless) TopAppBar(
+            AnimatedVisibility(!chromeless,
+                enter = if (slideBars) expandVertically(tween(DjmRecMotion.BASE)) else EnterTransition.None,
+                exit = if (slideBars) shrinkVertically(tween(DjmRecMotion.EXIT)) else ExitTransition.None
+            ) { TopAppBar(
                 title = {
                     Text(
                         text = stringResource(if (selectedDestination == Destination.RECORDING) R.string.brand_name else selectedDestination.label),
@@ -201,7 +219,7 @@ fun MainScreen(viewModel: MainViewModel) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceDark)
-            )
+            ) }
         }
     ) { padding ->
         val reducedMotion = rememberReducedMotion()
