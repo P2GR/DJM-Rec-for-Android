@@ -61,6 +61,19 @@ class MultitrackLayoutTest {
     }
 
     @Test
+    fun `one sounding side makes a track audible`() {
+        val raw = floatArrayOf(-60f, -60f, 0f, -60f, -60f, 0f, -60f, -60f, 0f, -59f, -60f, 0f, -3f, -9f, 0f)
+        assertEquals(setOf(1, 2), MultitrackLayout.audibleTracks(raw))
+        assertEquals(emptySet(), MultitrackLayout.audibleTracks(FloatArray(0)))
+    }
+
+    @Test
+    fun `engine masks read as track indices`() {
+        assertEquals(emptySet(), MultitrackLayout.tracksIn(0))
+        assertEquals(setOf(0, 3, AudioEngine.PHONE_MIC_SLOT), MultitrackLayout.tracksIn(0b1001 or (1 shl AudioEngine.PHONE_MIC_SLOT)))
+    }
+
+    @Test
     fun `storage estimate adds every armed track channel to the master`() {
         val tracks = MultitrackLayout.tracks(5)
         // 96 kHz, 24-bit: master 2 ch + stereo track 2 ch + mono track 1 ch = 5 ch * 3 bytes.

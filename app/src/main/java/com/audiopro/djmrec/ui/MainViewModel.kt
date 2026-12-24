@@ -26,6 +26,8 @@ import com.audiopro.djmrec.audio.RecordingHealth
 import com.audiopro.djmrec.audio.RecordingState
 import com.audiopro.djmrec.audio.StereoLevels
 import com.audiopro.djmrec.service.RecordingService
+import com.audiopro.djmrec.storage.RecordingLibrary
+import com.audiopro.djmrec.storage.RecordingStoragePolicy
 import com.audiopro.djmrec.streaming.LiveStreamConfig
 import com.audiopro.djmrec.streaming.LiveStreamQuality
 import com.audiopro.djmrec.streaming.LiveStreamState
@@ -57,6 +59,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
@@ -218,6 +221,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         streamQuality.value = value
     }
     fun dismissSavedRecording() { sessionEvents.lastSaved.value = null }
+    /** Moves the saved set's silent track files to the Trash. */
+    fun deleteSilentTracks() {
+        val saved = lastSaved.value ?: return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { RecordingLibrary.trashTracks(getApplication(), saved.silentTracks.values.flatten()) }
+            sessionEvents.lastSaved.update {
+                if (it?.uri == saved.uri) it.copy(tracksSaved = saved.tracksSaved - saved.silentTracks.size, silentTracks = emptyMap()) else it
+            }
+        }
+    }
 
 
     private val floorLevel = ChannelLevel(peakDb = -60f, rmsDb = -60f, isClipping = false)
@@ -376,6 +389,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         MultitrackLayout.trackLevels(raw, tracks.map { it.channels })
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    private val _heardTracks = MutableStateFlow(emptySet<Int>())
+    /** Tracks with sound: in this recording's file, or before Record since the input opened. */
+    val heardTracks: StateFlow<Set<Int>> = _heardTracks.asStateFlow()
+    private val _failedTracks = MutableStateFlow(emptySet<Int>())
+    /** Armed tracks the running recording goes on without. */
+    val failedTracks: StateFlow<Set<Int>> = _failedTracks.asStateFlow()
+
+    /** Seconds of recording that still fit: of the running set, or before Record with what is armed now. */
+    val secondsLeft: StateFlow<Long?> = combine(
+        _recordingHealth, _recordingState, multitrackTracks, _selectedFormat, mp3Copy.combine(phoneMic, ::Pair)
+    ) { health, state, tracks, format, (copy, mic) ->
+        val device = deviceState.value
+        when {
+            health.freeBytes <= 0 || health.freeBytes == Long.MAX_VALUE || device == null -> null
+            state is RecordingState.Recording || state is RecordingState.Paused -> health.remainingSeconds
+            else -> {
+                val rate = device.preferredSampleRate
+                val depth = device.bitResolution
+                val extra = MultitrackLayout.bytesPerSecond(rate, depth, 0, tracks.filter { it.armed }.map { it.channels }) +
+                    if (mic) RecordingStoragePolicy.worstCaseBytesPerSecond(rate, 1, depth) else 0L
+                RecordingStoragePolicy.remainingSeconds(health.freeBytes, RecordingStoragePolicy.setBytesPerSecond(
+                    format, RecordingStoragePolicy.worstCaseBytesPerSecond(rate, 2, depth), extra, copy))
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     @SuppressLint("StaticFieldLeak")
     private var boundService: RecordingService? = null
     private var isBound = false
@@ -418,6 +457,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope.launch { service.health.collect { _recordingHealth.value = it } }
             viewModelScope.launch { service.liveState.collect { _liveStreamState.value = it } }
             viewModelScope.launch { service.trackLevels.collect { _trackLevelsRaw.value = it } }
+            viewModelScope.launch { service.heardTracks.collect { _heardTracks.value = it } }
+            viewModelScope.launch { service.failedTracks.collect { _failedTracks.value = it } }
             viewModelScope.launch { service.masterChannelOffset.collect { _masterChannelOffset.value = it } }
             viewModelScope.launch { service.phoneMic.collect { _phoneMicState.value = it } }
             viewModelScope.launch {

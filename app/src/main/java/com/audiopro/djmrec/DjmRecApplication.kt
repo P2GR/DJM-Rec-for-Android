@@ -9,6 +9,7 @@ import com.audiopro.djmrec.usb.UsbAudioManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 
 /**
  * Owns app-wide singletons. [UsbAudioManager] must observe attach/detach for the whole app
@@ -47,7 +48,7 @@ class DjmRecApplication : Application() {
         usbAudioManager.start()
         val diagnosticsScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         diagnosticsScope.launch { usbAudioManager.deviceState.collect { RemoteDiagnostics.device(it) } }
-        diagnosticsScope.launch { sessionEvents.lastSaved.collect { saved ->
+        diagnosticsScope.launch { sessionEvents.lastSaved.distinctUntilChangedBy { it?.uri }.collect { saved ->
             saved?.let { RemoteDiagnostics.event("RecordingSaved", "Published successfully; duration_ms=${it.durationMillis}") }
         } }
         if (recovery.hasWork) RemoteDiagnostics.event("Recovery", recovery.text(AppLanguage.english(this)))

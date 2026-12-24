@@ -1,5 +1,11 @@
 package com.audiopro.djmrec.ui
 
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,8 +61,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
@@ -79,10 +89,12 @@ import com.audiopro.djmrec.ui.components.TrackMeter
 import com.audiopro.djmrec.ui.theme.AccentAmber
 import com.audiopro.djmrec.ui.theme.AccentRed
 import com.audiopro.djmrec.ui.theme.BackgroundDark
+import com.audiopro.djmrec.ui.theme.DjmRecMotion
 import com.audiopro.djmrec.ui.theme.OutlineSubtle
 import com.audiopro.djmrec.ui.theme.SurfaceVariantDark
 import com.audiopro.djmrec.ui.theme.TextPrimary
 import com.audiopro.djmrec.ui.theme.TextSecondary
+import com.audiopro.djmrec.ui.theme.rememberReducedMotion
 import java.util.Locale
 
 private val TrackHeaderWidth = 164.dp
@@ -106,6 +118,9 @@ fun MultitrackPanel(viewModel: MainViewModel, onOpenSetup: () -> Unit, modifier:
     val elapsed by viewModel.elapsedMillis.collectAsState()
     val active by viewModel.multitrackActive.collectAsState()
     val masterGain by viewModel.recordingGainDb.collectAsState()
+    val failed by viewModel.failedTracks.collectAsState()
+    val heard by viewModel.heardTracks.collectAsState()
+    val secondsLeft by viewModel.secondsLeft.collectAsState()
     val revision = viewModel.timelineRevision.collectAsState()
     val recording = state is RecordingState.Recording || state is RecordingState.Paused
     val locked = saving || recording
@@ -124,6 +139,8 @@ fun MultitrackPanel(viewModel: MainViewModel, onOpenSetup: () -> Unit, modifier:
         trackLevels = levels,
         masterLevels = masterLevels,
         historyFor = { if (it.isMaster) timeline.master else timeline.track(it.index) },
+        noticeFor = { if (active) LaneNotice.of(it, failed, heard, elapsed.takeIf { recording }) else null },
+        timeLeft = recordingTimeLeft(secondsLeft),
         revision = revision,
         spanMillis = timeline.master.capacity * timeline.master.columnMillis,
         elapsedMillis = elapsed,
@@ -146,6 +163,8 @@ fun MultitrackContent(
     trackLevels: List<StereoLevels>,
     masterLevels: StereoLevels,
     historyFor: (MultitrackTrack) -> TrackWaveformHistory,
+    noticeFor: (MultitrackTrack) -> LaneNotice?,
+    timeLeft: String?,
     revision: State<Long>,
     spanMillis: Double,
     elapsedMillis: Long,
@@ -173,16 +192,20 @@ fun MultitrackContent(
     // Master first, then the other pairs in USB order.
     val ordered = remember(tracks) { tracks.sortedByDescending { it.isMaster } }
     val armedCount = tracks.count { it.armed && !it.isMaster }
+    val reducedMotion = rememberReducedMotion()
     BoxWithConstraints(modifier) {
         // Short panels (landscape phones) switch to one-line rows so more lanes stay visible.
         val compact = maxHeight < 420.dp
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().height(32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.width(if (compact) TrackHeaderWidthCompact else TrackHeaderWidth).padding(start = 8.dp)) {
-                    Text(stringResource(R.string.multitrack_tracks), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
-                        color = TextSecondary)
-                    Text(if (active) pluralStringResource(R.plurals.multitrack_armed, armedCount, armedCount) else stringResource(R.string.multitrack_starting),
-                        style = MaterialTheme.typography.labelSmall, color = TextSecondary, maxLines = 1)
+                    // Landscape has no status line below the lanes, so the time left shows here.
+                    Text(timeLeft?.takeIf { compact } ?: stringResource(R.string.multitrack_tracks), style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold, color = TextSecondary, maxLines = 1)
+                    AnimatedContent(active, transitionSpec = { DjmRecMotion.fadeTransform(reducedMotion) }, label = "armedCount") { open ->
+                        Text(if (open) pluralStringResource(R.plurals.multitrack_armed, armedCount, armedCount) else stringResource(R.string.multitrack_starting),
+                            style = MaterialTheme.typography.labelSmall, color = TextSecondary, maxLines = 1)
+                    }
                 }
                 TimelineRuler(
                     spanMillis = spanMillis,
@@ -198,6 +221,8 @@ fun MultitrackContent(
                         track = track,
                         levels = if (track.isMaster) masterLevels else trackLevels.getOrNull(track.index) ?: floorLevels,
                         history = historyFor(track),
+                        notice = noticeFor(track),
+                        reducedMotion = reducedMotion,
                         revision = revision,
                         masterGainDb = masterGainDb,
                         recording = recording,
@@ -231,6 +256,8 @@ private fun TrackRow(
     track: MultitrackTrack,
     levels: StereoLevels,
     history: TrackWaveformHistory,
+    notice: LaneNotice?,
+    reducedMotion: Boolean,
     revision: State<Long>,
     masterGainDb: Int,
     recording: Boolean,
@@ -288,17 +315,20 @@ private fun TrackRow(
                 TimelineWaveform(
                     history = history,
                     revision = revision,
-                    dimmed = !track.armed && !track.isMaster,
+                    dimmed = !track.armed && !track.isMaster || notice == LaneNotice.NOT_RECORDING,
                     recording = recording,
                     modifier = Modifier.fillMaxSize().semantics {
                         contentDescription = waveformDescription
                     }
                 )
-                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = TextSecondary,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(4.dp)
-                        .background(BackgroundDark.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 4.dp, vertical = 1.dp))
+                Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    LaneLabel(subtitle, TextSecondary, Modifier.weight(1f, fill = false))
+                    AnimatedContent(notice, transitionSpec = { DjmRecMotion.fadeTransform(reducedMotion) }, label = "laneNotice") { shown ->
+                        if (shown != null) LaneLabel(stringResource(shown.text),
+                            if (shown == LaneNotice.NOT_RECORDING) AccentAmber else TextPrimary,
+                            if (shown == LaneNotice.NOT_RECORDING) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier)
+                    }
+                }
             }
             Spacer(Modifier.height(4.dp))
             TrackMeter(levels, Modifier.fillMaxWidth().height(if (compact) 6.dp else 8.dp).semantics {
@@ -306,6 +336,14 @@ private fun TrackRow(
             })
         }
     }
+}
+
+/** Small text on top of a lane's waveform. */
+@Composable
+private fun LaneLabel(text: String, color: Color, modifier: Modifier) {
+    Text(text, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        modifier = modifier.background(BackgroundDark.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+            .padding(horizontal = 4.dp, vertical = 1.dp))
 }
 
 /**
@@ -345,15 +383,17 @@ private fun ArmControl(track: MultitrackTrack, number: Int, recording: Boolean, 
             stateDescription = armState
         }
     ) {
-        Icon(
-            if (track.armed) Icons.Default.FiberManualRecord else Icons.Default.RadioButtonUnchecked,
-            contentDescription = null,
-            tint = when {
-                !track.armed -> TextSecondary
-                locked && !recording -> AccentRed.copy(alpha = 0.5f)
-                else -> AccentRed
-            }
-        )
+        Crossfade(track.armed, animationSpec = tween(DjmRecMotion.FAST), label = "arm") { armed ->
+            Icon(
+                if (armed) Icons.Default.FiberManualRecord else Icons.Default.RadioButtonUnchecked,
+                contentDescription = null,
+                tint = when {
+                    !armed -> TextSecondary
+                    locked && !recording -> AccentRed.copy(alpha = 0.5f)
+                    else -> AccentRed
+                }
+            )
+        }
     }
 }
 
@@ -495,6 +535,20 @@ private fun TrackSheet(
             Spacer(Modifier.height(8.dp))
         }
     }
+}
+
+/** "Room for 3 hr, 10 min" in the app language; null while unknown and in the last minute, which has its own warning. */
+@Composable
+internal fun recordingTimeLeft(seconds: Long?): String? {
+    val minutes = (seconds ?: 0L) / 60
+    if (minutes == 0L) return null
+    val locale = LocalConfiguration.current.locales[0]
+    val time = remember(minutes, locale) {
+        val parts = listOf(Measure(minutes / 60, MeasureUnit.HOUR), Measure(minutes % 60, MeasureUnit.MINUTE))
+        MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT)
+            .formatMeasures(*parts.filter { it.number != 0L }.toTypedArray())
+    }
+    return stringResource(R.string.recorder_time_left, time)
 }
 
 private fun formatGain(db: Float, decimals: Boolean = true): String {

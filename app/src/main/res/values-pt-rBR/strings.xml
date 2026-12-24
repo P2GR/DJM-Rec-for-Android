@@ -180,6 +180,12 @@
         <item quantity="many">+%1$d faixas</item>
         <item quantity="other">+%1$d faixas</item>
     </plurals>
+    <string name="recorder_time_left">Espaço para %1$s</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="one">A faixa %1$s não está sendo gravada. O set continua.</item>
+        <item quantity="many">As faixas %1$s não estão sendo gravadas. O set continua.</item>
+        <item quantity="other">As faixas %1$s não estão sendo gravadas. O set continua.</item>
+    </plurals>
     <string name="recorder_mark_track">Marcar faixa</string>
     <string name="recorder_mark_track_count">Marcar faixa (%1$d)</string>
     <string name="recorder_saving">Salvando</string>
@@ -193,6 +199,16 @@
         <item quantity="one">%1$d arquivo de faixa: %2$s</item>
         <item quantity="many">%1$d arquivos de faixa: %2$s</item>
         <item quantity="other">%1$d arquivos de faixa: %2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="one">A faixa %1$s ficou sem som durante o set.</item>
+        <item quantity="many">As faixas %1$s ficaram sem som durante o set.</item>
+        <item quantity="other">As faixas %1$s ficaram sem som durante o set.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="one">Excluir %1$d faixa sem som</item>
+        <item quantity="many">Excluir %1$d faixas sem som</item>
+        <item quantity="other">Excluir %1$d faixas sem som</item>
     </plurals>
     <string name="recorder_open_sets">Abrir sets</string>
     <string name="recorder_settings_locked">Configurações de captura bloqueadas durante a gravação ou a transmissão.</string>
@@ -363,6 +379,8 @@
     <string name="multitrack_selected">Selecionada</string>
     <string name="multitrack_track_title">Faixa %1$d</string>
     <string name="multitrack_locked">As configurações das faixas ficam bloqueadas durante a gravação.</string>
+    <string name="multitrack_not_recording">Não está gravando</string>
+    <string name="multitrack_no_sound">Ainda sem som</string>
     <string name="multitrack_mixer_source">Fonte do mixer</string>
     <string name="multitrack_gain">Ganho</string>
     <string name="multitrack_gain_description">Ganho da faixa %1$d em decibéis</string>
@@ -414,6 +432,11 @@
         <item quantity="one">A faixa %1$s parou antes da hora (erro de armazenamento); o master e as outras faixas estão completos.</item>
         <item quantity="many">As faixas %1$s pararam antes da hora (erro de armazenamento); o master e as outras faixas estão completos.</item>
         <item quantity="other">As faixas %1$s pararam antes da hora (erro de armazenamento); o master e as outras faixas estão completos.</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="one">A faixa %1$s não foi gravada.</item>
+        <item quantity="many">As faixas %1$s não foram gravadas.</item>
+        <item quantity="other">As faixas %1$s não foram gravadas.</item>
     </plurals>
     <string name="recording_notice_livestream_running">%1$s A transmissão ao vivo continua.</string>
 

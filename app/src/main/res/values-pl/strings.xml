@@ -184,6 +184,13 @@
         <item quantity="many">+%1$d ścieżek</item>
         <item quantity="other">+%1$d ścieżek</item>
     </plurals>
+    <string name="recorder_time_left">Miejsce na %1$s</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="one">Ścieżka %1$s nie jest nagrywana. Sam set nagrywa się dalej.</item>
+        <item quantity="few">Ścieżki %1$s nie są nagrywane. Sam set nagrywa się dalej.</item>
+        <item quantity="many">Ścieżki %1$s nie są nagrywane. Sam set nagrywa się dalej.</item>
+        <item quantity="other">Ścieżki %1$s nie są nagrywane. Sam set nagrywa się dalej.</item>
+    </plurals>
     <string name="recorder_mark_track">Oznacz utwór</string>
     <string name="recorder_mark_track_count">Oznacz utwór (%1$d)</string>
     <string name="recorder_saving">Zapisywanie</string>
@@ -198,6 +205,18 @@
         <item quantity="few">%1$d pliki ścieżek: %2$s</item>
         <item quantity="many">%1$d plików ścieżek: %2$s</item>
         <item quantity="other">%1$d plików ścieżek: %2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="one">Na ścieżce %1$s nie było dźwięku podczas setu.</item>
+        <item quantity="few">Na ścieżkach %1$s nie było dźwięku podczas setu.</item>
+        <item quantity="many">Na ścieżkach %1$s nie było dźwięku podczas setu.</item>
+        <item quantity="other">Na ścieżkach %1$s nie było dźwięku podczas setu.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="one">Usuń %1$d cichą ścieżkę</item>
+        <item quantity="few">Usuń %1$d ciche ścieżki</item>
+        <item quantity="many">Usuń %1$d cichych ścieżek</item>
+        <item quantity="other">Usuń %1$d cichych ścieżek</item>
     </plurals>
     <string name="recorder_open_sets">Otwórz sety</string>
     <string name="recorder_settings_locked">Ustawienia przechwytywania są zablokowane podczas nagrywania lub transmisji.</string>
@@ -373,6 +392,8 @@
     <string name="multitrack_selected">Wybrano</string>
     <string name="multitrack_track_title">Ścieżka %1$d</string>
     <string name="multitrack_locked">Ustawienia ścieżek są zablokowane podczas nagrywania.</string>
+    <string name="multitrack_not_recording">Nie nagrywa</string>
+    <string name="multitrack_no_sound">Jeszcze bez dźwięku</string>
     <string name="multitrack_mixer_source">Źródło w mikserze</string>
     <string name="multitrack_gain">Wzmocnienie</string>
     <string name="multitrack_gain_description">Wzmocnienie ścieżki %1$d w decybelach</string>
@@ -426,6 +447,12 @@
         <item quantity="few">Ścieżki %1$s zatrzymały się przedwcześnie (błąd zapisu); master i pozostałe ścieżki są kompletne.</item>
         <item quantity="many">Ścieżki %1$s zatrzymały się przedwcześnie (błąd zapisu); master i pozostałe ścieżki są kompletne.</item>
         <item quantity="other">Ścieżki %1$s zatrzymały się przedwcześnie (błąd zapisu); master i pozostałe ścieżki są kompletne.</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="one">Ścieżka %1$s nie została nagrana.</item>
+        <item quantity="few">Ścieżki %1$s nie zostały nagrane.</item>
+        <item quantity="many">Ścieżki %1$s nie zostały nagrane.</item>
+        <item quantity="other">Ścieżki %1$s nie zostały nagrane.</item>
     </plurals>
     <string name="recording_notice_livestream_running">%1$s Transmisja na żywo nadal trwa.</string>
 

@@ -188,6 +188,13 @@
         <item quantity="one">+%1$d track</item>
         <item quantity="other">+%1$d tracks</item>
     </plurals>
+    <!-- %1$s: recording time that still fits, e.g. 3 hr, 10 min -->
+    <string name="recorder_time_left">Room for %1$s</string>
+    <!-- %1$s: track numbers, e.g. 2, 3 -->
+    <plurals name="recorder_tracks_failed">
+        <item quantity="one">Track %1$s is not being recorded. The set itself continues.</item>
+        <item quantity="other">Tracks %1$s are not being recorded. The set itself continues.</item>
+    </plurals>
     <string name="recorder_mark_track">Mark track</string>
     <string name="recorder_mark_track_count">Mark track (%1$d)</string>
     <string name="recorder_saving">Saving</string>
@@ -201,6 +208,15 @@
     <plurals name="recorder_track_files">
         <item quantity="one">%1$d track file: %2$s</item>
         <item quantity="other">%1$d track files: %2$s</item>
+    </plurals>
+    <!-- %1$s: track numbers, e.g. 2, 3 -->
+    <plurals name="recorder_silent_tracks">
+        <item quantity="one">Track %1$s had no sound during the set.</item>
+        <item quantity="other">Tracks %1$s had no sound during the set.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="one">Delete %1$d silent track</item>
+        <item quantity="other">Delete %1$d silent tracks</item>
     </plurals>
     <string name="recorder_open_sets">Open sets</string>
     <string name="recorder_settings_locked">Capture settings locked while recording or streaming.</string>
@@ -376,6 +392,8 @@
     <string name="multitrack_selected">Selected</string>
     <string name="multitrack_track_title">Track %1$d</string>
     <string name="multitrack_locked">Track settings are locked while recording.</string>
+    <string name="multitrack_not_recording">Not recording</string>
+    <string name="multitrack_no_sound">No sound yet</string>
     <string name="multitrack_mixer_source">Mixer source</string>
     <string name="multitrack_gain">Gain</string>
     <string name="multitrack_gain_description">Track %1$d gain in decibels</string>
@@ -434,6 +452,11 @@
     <plurals name="recording_notice_tracks_failed">
         <item quantity="one">Track %1$s stopped early (storage error); the master and the other tracks are complete.</item>
         <item quantity="other">Tracks %1$s stopped early (storage error); the master and the other tracks are complete.</item>
+    </plurals>
+    <!-- %1$s: track numbers, e.g. 2, 3 -->
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="one">Track %1$s was not recorded.</item>
+        <item quantity="other">Tracks %1$s were not recorded.</item>
     </plurals>
     <!-- %1$s: why the recording stopped -->
     <string name="recording_notice_livestream_running">%1$s The livestream is still running.</string>

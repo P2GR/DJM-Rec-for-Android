@@ -85,6 +85,8 @@ public:
     bool prepareTrackRollFd(int track, int fd, ContainerFormat format);
     /** Bit t set once track t's writer failed; the master and the other tracks continue. */
     uint32_t getTrackErrorMask() const;
+    /** Bit t set once track t's file holds an audible sample; cleared when a recording starts. */
+    uint32_t getTrackSoundMask() const;
     void setTrackGainDb(int track, float gainDb);
     void setTrackWaveformsEnabled(bool enabled);
     /** TrackBus::kLevelStride floats per channel; returns the channel count written. */
@@ -226,6 +228,7 @@ private:
     std::array<std::unique_ptr<AudioWriter>, TrackBus::kMaxTracks> mPendingTrackWriters; // mControlMutex
     std::array<std::unique_ptr<AudioWriter>, TrackBus::kMaxTracks> mPendingTrackRolls;   // mControlMutex
     std::atomic<uint32_t> mTrackErrorMask{0};
+    std::atomic<uint32_t> mTrackSoundMask{0};
     // Published to the capture thread through the atomics below; storage only changes while
     // every capture source is stopped (open/close), so the capture thread never sees a freed one.
     std::unique_ptr<SafetyLimiter> mLimiterStorage;

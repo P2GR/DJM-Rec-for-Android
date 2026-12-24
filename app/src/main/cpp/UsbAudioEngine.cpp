@@ -559,6 +559,7 @@ bool UsbAudioEngine::startRecording(const std::string& path, ContainerFormat for
     mTrailingSilenceFrames.store(0, std::memory_order_relaxed);
     mCompanionErrorCode.store(0, std::memory_order_relaxed);
     mTrackErrorMask.store(0, std::memory_order_relaxed);
+    mTrackSoundMask.store(0, std::memory_order_relaxed);
     {
         std::lock_guard<std::mutex> writerLock(mWriterMutex);
         mCompanionWriter = std::move(mPendingCompanion);
@@ -606,6 +607,7 @@ bool UsbAudioEngine::startRecordingFd(int fd, ContainerFormat format) {
     mTrailingSilenceFrames.store(0, std::memory_order_relaxed);
     mCompanionErrorCode.store(0, std::memory_order_relaxed);
     mTrackErrorMask.store(0, std::memory_order_relaxed);
+    mTrackSoundMask.store(0, std::memory_order_relaxed);
     {
         std::lock_guard<std::mutex> writerLock(mWriterMutex);
         mCompanionWriter = std::move(mPendingCompanion);
@@ -1146,6 +1148,7 @@ void UsbAudioEngine::writeTrackFrames(const int32_t* combined, size_t frameCount
     const int masterChannels = mFormat.channelCount;
     const int ringChannels = mRecordChannels;
     const uint32_t failed = mTrackErrorMask.load(std::memory_order_relaxed);
+    const uint32_t heard = mTrackSoundMask.load(std::memory_order_relaxed);
     for (size_t t = 0; t < mTrackLayout.size() && t < mTrackWriters.size(); ++t) {
         AudioWriter* writer = mTrackWriters[t].get();
         const uint32_t bit = 1u << t;
@@ -1160,6 +1163,10 @@ void UsbAudioEngine::writeTrackFrames(const int32_t* combined, size_t frameCount
             // A full or failing track file never stops the master or the other tracks.
             LOGE("Track %zu writer failed; the master recording continues", t + 1);
             mTrackErrorMask.fetch_or(bit, std::memory_order_release);
+        }
+        if ((heard & bit) == 0 &&
+            LeadingSilenceGate::lastAudibleFrame(scratch.data(), frameCount, track.width) != frameCount) {
+            mTrackSoundMask.fetch_or(bit, std::memory_order_release);
         }
     }
 }
@@ -1210,6 +1217,10 @@ bool UsbAudioEngine::prepareTrackRollFd(int track, int fd, ContainerFormat forma
 
 uint32_t UsbAudioEngine::getTrackErrorMask() const {
     return mTrackErrorMask.load(std::memory_order_acquire);
+}
+
+uint32_t UsbAudioEngine::getTrackSoundMask() const {
+    return mTrackSoundMask.load(std::memory_order_acquire);
 }
 
 void UsbAudioEngine::setTrackGainDb(int track, float gainDb) {

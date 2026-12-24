@@ -176,6 +176,11 @@
         <item quantity="one">+%1$d Track</item>
         <item quantity="other">+%1$d Tracks</item>
     </plurals>
+    <string name="recorder_time_left">Platz für %1$s</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="one">Track %1$s wird nicht aufgenommen. Das Set selbst läuft weiter.</item>
+        <item quantity="other">Tracks %1$s werden nicht aufgenommen. Das Set selbst läuft weiter.</item>
+    </plurals>
     <string name="recorder_mark_track">Track markieren</string>
     <string name="recorder_mark_track_count">Track markieren (%1$d)</string>
     <string name="recorder_saving">Speichern</string>
@@ -188,6 +193,14 @@
     <plurals name="recorder_track_files">
         <item quantity="one">%1$d Track-Datei: %2$s</item>
         <item quantity="other">%1$d Track-Dateien: %2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="one">Track %1$s hatte während des Sets keinen Ton.</item>
+        <item quantity="other">Tracks %1$s hatten während des Sets keinen Ton.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="one">%1$d stummen Track löschen</item>
+        <item quantity="other">%1$d stumme Tracks löschen</item>
     </plurals>
     <string name="recorder_open_sets">Sets öffnen</string>
     <string name="recorder_settings_locked">Aufnahme-Einstellungen sind während Aufnahme oder Stream gesperrt.</string>
@@ -353,6 +366,8 @@
     <string name="multitrack_selected">Ausgewählt</string>
     <string name="multitrack_track_title">Track %1$d</string>
     <string name="multitrack_locked">Track-Einstellungen sind während der Aufnahme gesperrt.</string>
+    <string name="multitrack_not_recording">Nimmt nicht auf</string>
+    <string name="multitrack_no_sound">Noch kein Ton</string>
     <string name="multitrack_mixer_source">Mixer-Quelle</string>
     <string name="multitrack_gain">Gain</string>
     <string name="multitrack_gain_description">Gain von Track %1$d in Dezibel</string>
@@ -402,6 +417,10 @@
     <plurals name="recording_notice_tracks_failed">
         <item quantity="one">Track %1$s wurde vorzeitig gestoppt (Speicherfehler); der Master und die anderen Tracks sind vollständig.</item>
         <item quantity="other">Tracks %1$s wurden vorzeitig gestoppt (Speicherfehler); der Master und die anderen Tracks sind vollständig.</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="one">Track %1$s wurde nicht aufgenommen.</item>
+        <item quantity="other">Tracks %1$s wurden nicht aufgenommen.</item>
     </plurals>
     <string name="recording_notice_livestream_running">%1$s Der Livestream läuft weiter.</string>
 

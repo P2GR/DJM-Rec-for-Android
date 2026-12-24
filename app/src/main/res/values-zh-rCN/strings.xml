@@ -172,6 +172,10 @@
     <plurals name="recorder_extra_tracks">
         <item quantity="other">+%1$d 条音轨</item>
     </plurals>
+    <string name="recorder_time_left">还可录制 %1$s</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="other">音轨 %1$s 未在录制。混音本身仍在继续录制。</item>
+    </plurals>
     <string name="recorder_mark_track">标记曲目</string>
     <string name="recorder_mark_track_count">标记曲目（%1$d）</string>
     <string name="recorder_saving">保存中</string>
@@ -183,6 +187,12 @@
     <string name="recorder_mp3_copy">MP3 副本：%1$s</string>
     <plurals name="recorder_track_files">
         <item quantity="other">%1$d 个音轨文件：%2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="other">音轨 %1$s 在整场混音中都没有声音。</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="other">删除 %1$d 条无声音轨</item>
     </plurals>
     <string name="recorder_open_sets">查看混音</string>
     <string name="recorder_settings_locked">录音或直播期间，采集设置已锁定。</string>
@@ -343,6 +353,8 @@
     <string name="multitrack_selected">已选择</string>
     <string name="multitrack_track_title">音轨 %1$d</string>
     <string name="multitrack_locked">录音期间音轨设置已锁定。</string>
+    <string name="multitrack_not_recording">未在录音</string>
+    <string name="multitrack_no_sound">尚无声音</string>
     <string name="multitrack_mixer_source">混音台来源</string>
     <string name="multitrack_gain">增益</string>
     <string name="multitrack_gain_description">音轨 %1$d 增益（分贝）</string>
@@ -390,6 +402,9 @@
     </plurals>
     <plurals name="recording_notice_tracks_failed">
         <item quantity="other">音轨 %1$s 因存储错误提前停止；主音轨和其他音轨均完整。</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="other">音轨 %1$s 未被录制。</item>
     </plurals>
     <string name="recording_notice_livestream_running">%1$s直播仍在进行。</string>
 

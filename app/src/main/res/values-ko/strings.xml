@@ -180,6 +180,10 @@
     <plurals name="recorder_extra_tracks">
         <item quantity="other">+%1$d개 트랙</item>
     </plurals>
+    <string name="recorder_time_left">%1$s 더 녹음 가능</string>
+    <plurals name="recorder_tracks_failed">
+        <item quantity="other">트랙 %1$s이(가) 녹음되지 않고 있어요. 세트 녹음은 계속돼요.</item>
+    </plurals>
     <string name="recorder_mark_track">트랙 마크</string>
     <string name="recorder_mark_track_count">트랙 마크 (%1$d)</string>
     <string name="recorder_saving">저장 중</string>
@@ -192,6 +196,12 @@
     <!-- %2$s: the folder holding the track files -->
     <plurals name="recorder_track_files">
         <item quantity="other">트랙 파일 %1$d개: %2$s</item>
+    </plurals>
+    <plurals name="recorder_silent_tracks">
+        <item quantity="other">트랙 %1$s에는 세트 내내 소리가 없었어요.</item>
+    </plurals>
+    <plurals name="recorder_delete_silent">
+        <item quantity="other">무음 트랙 %1$d개 삭제</item>
     </plurals>
     <string name="recorder_open_sets">세트 열기</string>
     <string name="recorder_settings_locked">녹음 또는 스트리밍 중에는 캡처 설정이 잠겨요.</string>
@@ -362,6 +372,8 @@
     <string name="multitrack_selected">선택됨</string>
     <string name="multitrack_track_title">트랙 %1$d</string>
     <string name="multitrack_locked">녹음 중에는 트랙 설정이 잠겨요.</string>
+    <string name="multitrack_not_recording">녹음 안 됨</string>
+    <string name="multitrack_no_sound">아직 소리 없음</string>
     <string name="multitrack_mixer_source">믹서 소스</string>
     <string name="multitrack_gain">게인</string>
     <string name="multitrack_gain_description">트랙 %1$d 게인(데시벨)</string>
@@ -418,6 +430,9 @@
     <!-- %1$s: track numbers, e.g. 2, 3 -->
     <plurals name="recording_notice_tracks_failed">
         <item quantity="other">트랙 %1$s이(가) 저장소 오류로 일찍 중지되었어요. 마스터와 다른 트랙은 온전해요.</item>
+    </plurals>
+    <plurals name="recording_notice_tracks_missing">
+        <item quantity="other">트랙 %1$s이(가) 녹음되지 않았어요.</item>
     </plurals>
     <!-- %1$s: why the recording stopped -->
     <string name="recording_notice_livestream_running">%1$s 라이브 스트림은 계속 진행 중이에요.</string>

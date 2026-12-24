@@ -45,8 +45,9 @@ import kotlinx.coroutines.delay
 
 private const val METER_FLOOR_DB = -60f
 private const val METER_CEILING_DB = 3f
-private const val CLIP_LATCH_MS = 1500L
-private const val PEAK_HOLD_MS = 2000L
+internal const val CLIP_LATCH_MS = 1500L
+internal const val PEAK_HOLD_MS = 2000L
+internal const val RMS_GLIDE_MS = 80
 
 private fun dbToFraction(db: Float): Float =
     ((db - METER_FLOOR_DB) / (METER_CEILING_DB - METER_FLOOR_DB)).coerceIn(0f, 1f)
@@ -102,7 +103,7 @@ private fun HorizontalChannelMeter(label: String, level: ChannelLevel) {
 
     val rmsFraction by animateFloatAsState(
         targetValue = dbToFraction(level.rmsDb),
-        animationSpec = tween(durationMillis = 80),
+        animationSpec = tween(durationMillis = RMS_GLIDE_MS),
         label = "rmsFraction"
     )
     val heldFraction = dbToFraction(heldPeak)
