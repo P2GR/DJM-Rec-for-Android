@@ -574,7 +574,6 @@
     <string name="live_msg_waiting_camera">已連線。正在等待相機。</string>
     <string name="live_msg_key_rejected">%1$s 拒絕了串流。請檢查串流金鑰。</string>
     <string name="live_msg_camera_failed">相機發生錯誤：%1$s</string>
-    <string name="live_msg_camera_disconnected">其他應用程式占用了相機，影片已停止。</string>
     <string name="live_msg_no_pcm">混音器的聲音沒有傳到直播。請檢查混音器和傳輸線，然後重新開播。</string>
     <string name="live_msg_no_aac">手機無法傳送聲音。請重新開播。</string>
     <string name="live_msg_no_h264">手機無法傳送畫面。請選擇較低的畫質，然後重新開播。</string>
@@ -625,6 +624,7 @@
     <string name="camera_hide_controls">隱藏控制項</string>
     <string name="camera_show_controls">顯示控制項</string>
     <string name="camera_overheating">過熱：降至 15 fps 並調低位元速率，直到手機降溫</string>
+    <string name="camera_taken">其他應用程式正在使用相機：聲音繼續，畫面靜止</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">錄音已暫停 · %1$s</string>
     <string name="camera_not_recording">未在錄製混音</string>

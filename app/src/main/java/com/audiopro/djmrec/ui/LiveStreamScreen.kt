@@ -377,6 +377,9 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                 liveState.videoMessage?.let { Text(translated(it), style = MaterialTheme.typography.bodySmall, color = AccentAmber) }
                 VideoJoinStatus(liveState)
                 liveState.extraMessages.forEach { Text(translated(it), style = MaterialTheme.typography.bodySmall, color = AccentAmber) }
+                if (liveState.cameraLost) {
+                    Text(stringResource(R.string.camera_taken), style = MaterialTheme.typography.bodySmall, color = AccentAmber)
+                }
                 if (liveState.overheated) {
                     Text(stringResource(R.string.live_overheating),
                         style = MaterialTheme.typography.bodySmall, color = AccentAmber)

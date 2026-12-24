@@ -1,6 +1,8 @@
 package com.audiopro.djmrec.streaming
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CaptureRequest
 import android.hardware.camera2.CaptureResult
 import android.media.MediaCodec
@@ -36,6 +38,7 @@ import java.io.FileDescriptor
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
@@ -52,8 +55,9 @@ class LiveStreamController(context: Context) : ConnectChecker {
         val REFUSALS = listOf("NetStream", "NetConnection", "SRT_REJ", "unknown handshake type")
         /** A server that has not answered by then counts as a failed try. */
         const val CONNECT_TIMEOUT_MS = 10_000L
-        /** Longer than any one frame takes to draw. */
-        const val LAST_FRAME_MS = 150L
+        /** Android reports a freed camera in a burst of calls; one try after it is enough. */
+        const val CAMERA_RETRY_MS = 2_000L
+        const val CAMERA_ANSWER_MS = 5_000L
         /** RootEncoder wants a path; SegmentedMp4RecordController takes files from its sink. */
         const val VIDEO_RECORD_LABEL = "djmrec-video-segments"
         const val STORAGE_CHECK_SECONDS = 10L
@@ -117,6 +121,25 @@ class LiveStreamController(context: Context) : ConnectChecker {
     /** Latest lens focus distance from the camera, used to freeze focus where it is. */
     @Volatile
     private var lastFocusDistance: Float? = null
+    /** What viewers see while the camera is lost. */
+    private var heldPicture: HeldPicture? = null
+    private var framesAtReturn = 0L
+    private var cameraRetry: ScheduledFuture<*>? = null
+    /** Whether Android gave [openCamera] the camera. */
+    @Volatile
+    private var cameraAnswer = CompletableFuture<Boolean>()
+    private val cameras = appContext.getSystemService(CameraManager::class.java)
+    private val cameraFree = object : CameraManager.AvailabilityCallback() {
+        override fun onCameraAvailable(cameraId: String) {
+            if (cameraId == currentCameraId()) retryCameraSoon()
+        }
+
+        override fun onCameraUnavailable(cameraId: String) {
+            if (cameraId == currentCameraId()) cameraRetry?.cancel(false)
+        }
+
+        private fun currentCameraId() = (stream?.videoSource as? Camera2Source)?.getCurrentCameraId()
+    }
 
     private val recordListener = object : RecordController.Listener {
         override fun onStatusChange(status: RecordController.Status) {
@@ -242,7 +265,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
         candidate.getGlInterface().autoHandleOrientation = false
         stream = candidate
         if (videoSource is Camera2Source) poseSensor = PhonePoseSensor(appContext) { pose ->
-            runCatching { executor.execute { keepUpright(pose) } }
+            // A held picture is upright already.
+            runCatching { executor.execute { if (!_state.value.cameraLost) keepUpright(pose) } }
         }.also { it.enable() }
         smallerNotice = null
         val preparation = runCatching {
@@ -600,6 +624,9 @@ class LiveStreamController(context: Context) : ConnectChecker {
         storageFuture = null
         poseSensor?.disable()
         poseSensor = null
+        cameraBack()
+        heldPicture?.stop()
+        heldPicture = null
         val active = stream
         stream = null
         extras = emptyList()
@@ -648,6 +675,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
             if (previewView !== surfaceView && active?.isOnPreview == true) runCatching { active.stopPreview() }
             previewView = surfaceView
             startPreviewIfReady(surfaceView)
+            reopenCamera() // the DJ is back and looking at the picture
         }
     }
 
@@ -655,6 +683,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
         executor.execute {
             val active = stream
             if (active?.isOnPreview == true) runCatching { active.stopPreview() }
+            else active?.getGlInterface()?.deAttachPreview() // attached while the camera was lost
             previewView = null
         }
     }
@@ -667,6 +696,11 @@ class LiveStreamController(context: Context) : ConnectChecker {
         if (!usesCamera || !surfaceView.holder.surface.isValid) return
         runCatching {
             if (active.isOnPreview) active.getGlInterface().setPreviewResolution(surfaceView.width, surfaceView.height)
+            // startPreview would start the lost camera, in the way of the held picture.
+            else if (_state.value.cameraLost) active.getGlInterface().apply {
+                attachPreview(surfaceView.holder.surface)
+                setPreviewResolution(surfaceView.width, surfaceView.height)
+            }
             // Not autoHandle: that stops following the view once it was hidden, and works from the main thread.
             else active.startPreview(surfaceView)
         }.onFailure { Log.e(TAG, "Camera preview failed", it) }
@@ -691,12 +725,93 @@ class LiveStreamController(context: Context) : ConnectChecker {
 
     fun switchCamera() {
         executor.execute {
-            (stream?.videoSource as? Camera2Source)?.let { runCatching { it.switchCamera() } }
-            poseSensor?.let { keepUpright(it.pose) }
-            // The other camera starts with automatic exposure, focus and white balance.
-            lastFocusDistance = null
-            _state.update { it.copy(cameraLocks = CameraLocks()) }
+            val camera = stream?.videoSource as? Camera2Source ?: return@execute
+            if (_state.value.cameraLost) {
+                camera.switchCamera() // only picks the other one: it is not running
+                reopenCamera()
+            } else openCamera(camera) { camera.switchCamera() }
         }
+    }
+
+    /**
+     * Another app took the camera, or it failed. The sound goes on with the last picture, because a stream
+     * without pictures ends. Android says when a camera is free again.
+     */
+    private fun cameraLost() {
+        val active = stream ?: return
+        runCatching { active.videoSource.stop() }
+        if (!_state.value.cameraLost) {
+            Log.w(TAG, "Camera lost: holding the last picture")
+            _state.update { it.copy(cameraLost = true) }
+            cameras.registerAvailabilityCallback(executor, cameraFree)
+            // Lost again before its first new picture: the held one is still the last.
+            if (cameraFramesCaptured.get() > framesAtReturn) heldPicture = null
+        }
+        heldPicture?.let { return hold(it) }
+        active.getGlInterface().apply {
+            takePhoto { photo ->
+                executor.execute {
+                    if (stream === active && _state.value.cameraLost && heldPicture == null)
+                        hold(HeldPicture(surfaceTexture, asSeen(photo), active.videoSource.fps, executor))
+                }
+            }
+            onFrameAvailable(null) // draws the last picture once more, for the photo
+        }
+    }
+
+    /** The library stretches its photo over the frame; viewers see the phone's own shape with bars. */
+    private fun asSeen(photo: Bitmap): Bitmap {
+        val sameShape = poseSensor?.pose?.portrait == photo.height > photo.width
+        return if (sameShape) photo else centredOnBlack(photo, photo.height, photo.width, photo.width, photo.height)
+    }
+
+    /** Not through the library's changeVideoSource: that paints the stream black first. */
+    private fun hold(held: HeldPicture) {
+        val active = stream ?: return
+        active.getGlInterface().apply {
+            setCameraOrientation(0)
+            setIsPortrait(held.portrait)
+            setPreviewRotation(0)
+            setIsStreamHorizontalFlip(false)
+        }
+        held.start()
+        heldPicture = held
+    }
+
+    private fun retryCameraSoon() {
+        cameraRetry?.cancel(false)
+        cameraRetry = executor.schedule({ reopenCamera() }, CAMERA_RETRY_MS, TimeUnit.MILLISECONDS)
+    }
+
+    /** Only for a free camera or when the DJ asks: Android would also let us take it from an app that is just opening. */
+    private fun reopenCamera() {
+        val active = stream ?: return
+        val camera = active.videoSource as? Camera2Source ?: return
+        if (_state.value.cameraLost) openCamera(camera) {
+            heldPicture?.stop()
+            poseSensor?.let { keepUpright(it.pose) }
+            camera.start(active.getGlInterface().surfaceTexture)
+        }
+    }
+
+    /** Waits for the answer, as a stop halfway leaves the camera open. After a lost camera the library forgets to. */
+    private fun openCamera(camera: Camera2Source, start: () -> Unit) {
+        val answer = CompletableFuture<Boolean>().also { cameraAnswer = it }
+        val opened = runCatching {
+            start()
+            answer.get(CAMERA_ANSWER_MS, TimeUnit.MILLISECONDS)
+        }.onFailure { Log.w(TAG, "Camera ${camera.getCameraFacing()} not opened", it) }.getOrDefault(false)
+        if (opened) cameraBack() else cameraLost()
+    }
+
+    private fun cameraBack() {
+        cameraRetry?.cancel(false)
+        cameras.unregisterAvailabilityCallback(cameraFree)
+        framesAtReturn = cameraFramesCaptured.get()
+        // It starts with automatic exposure, focus and white balance.
+        lastFocusDistance = null
+        _state.update { it.copy(cameraLost = false, cameraLocks = CameraLocks()) }
+        poseSensor?.let { keepUpright(it.pose) }
     }
 
     fun release() {
@@ -888,20 +1003,25 @@ class LiveStreamController(context: Context) : ConnectChecker {
     private fun createCameraSource(front: Boolean, onFailure: (String) -> Unit): Camera2Source =
         Camera2Source(appContext).apply {
             if (front) switchCamera()
+            fun lost() {
+                val attempt = cameraAnswer
+                attempt.complete(false)
+                // Android can report one refusal twice: the second must not end a later, successful try.
+                executor.execute { if (stream?.videoSource === this && cameraAnswer === attempt) cameraLost() }
+            }
             setCameraCallback(object : CameraCallbacks {
                 override fun onCameraChanged(facing: CameraHelper.Facing) = Unit
 
                 override fun onCameraError(error: String) {
-                    onFailure("Camera failed: $error")
+                    if (_state.value.cameraOpened) lost() else onFailure("Camera failed: $error")
                 }
 
                 override fun onCameraOpened() {
                     _state.update { it.copy(cameraOpened = true) }
+                    cameraAnswer.complete(true)
                 }
 
-                override fun onCameraDisconnected() {
-                    onFailure("Another app took over the camera, so the video stopped.")
-                }
+                override fun onCameraDisconnected() = lost()
             })
             enableFrameCaptureCallback(object : FrameCapturedCallback {
                 override fun onFrameCaptured(frameNumber: Long, timestamp: Long) {

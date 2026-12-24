@@ -590,7 +590,6 @@
     <string name="live_msg_waiting_camera">Ansluten. Väntar på kameran.</string>
     <string name="live_msg_key_rejected">%1$s nekade streamen. Kontrollera din streamnyckel.</string>
     <string name="live_msg_camera_failed">Kamerafel: %1$s</string>
-    <string name="live_msg_camera_disconnected">En annan app tog över kameran, så videon stoppades.</string>
     <string name="live_msg_no_pcm">Inget ljud från mixern når streamen. Kontrollera mixern och kabeln och gå sedan live igen.</string>
     <string name="live_msg_no_aac">Telefonen kunde inte skicka ljudet. Gå live igen.</string>
     <string name="live_msg_no_h264">Telefonen kunde inte skicka bilden. Välj en lägre kvalitet och gå sedan live igen.</string>
@@ -641,6 +640,7 @@
     <string name="camera_hide_controls">Dölj kontroller</string>
     <string name="camera_show_controls">Visa kontroller</string>
     <string name="camera_overheating">Överhettning: 15 fps och lägre bithastighet tills telefonen har svalnat</string>
+    <string name="camera_taken">En annan app använder kameran: ljudet fortsätter, bilden står still</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">Inspelningen pausad · %1$s</string>
     <string name="camera_not_recording">Setet spelas inte in</string>

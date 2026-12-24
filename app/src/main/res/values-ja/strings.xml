@@ -614,7 +614,6 @@
     <string name="live_msg_waiting_camera">接続しました。カメラを待っています。</string>
     <string name="live_msg_key_rejected">%1$s が配信を拒否しました。ストリームキーを確認してください。</string>
     <string name="live_msg_camera_failed">カメラのエラー：%1$s</string>
-    <string name="live_msg_camera_disconnected">他のアプリがカメラを使い始めたため、映像が停止しました。</string>
     <string name="live_msg_no_pcm">ミキサーの音声が配信に届いていません。ミキサーとケーブルを確認してから、もう一度配信を開始してください。</string>
     <string name="live_msg_no_aac">スマートフォンから音声を送信できませんでした。もう一度配信を開始してください。</string>
     <string name="live_msg_no_h264">スマートフォンから映像を送信できませんでした。画質を下げて、もう一度配信を開始してください。</string>
@@ -669,6 +668,7 @@
     <string name="camera_hide_controls">コントロールを非表示</string>
     <string name="camera_show_controls">コントロールを表示</string>
     <string name="camera_overheating">過熱：スマートフォンが冷えるまで15 fps・低ビットレートで配信します</string>
+    <string name="camera_taken">他のアプリがカメラを使用中：音声は続き、映像は止まっています</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">録音を一時停止中 · %1$s</string>
     <string name="camera_not_recording">セットは録音されていません</string>

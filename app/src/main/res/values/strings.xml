@@ -638,7 +638,6 @@
     <string name="live_msg_waiting_camera">Connected. Waiting for the camera.</string>
     <string name="live_msg_key_rejected">%1$s refused the stream. Check your stream key.</string>
     <string name="live_msg_camera_failed">Camera failed: %1$s</string>
-    <string name="live_msg_camera_disconnected">Another app took over the camera, so the video stopped.</string>
     <string name="live_msg_no_pcm">No sound from the mixer is reaching the stream. Check the mixer and its cable, then go live again.</string>
     <string name="live_msg_no_aac">The phone could not send the sound. Go live again.</string>
     <string name="live_msg_no_h264">The phone could not send the picture. Choose a lower quality, then go live again.</string>
@@ -693,6 +692,7 @@
     <string name="camera_hide_controls">Hide controls</string>
     <string name="camera_show_controls">Show controls</string>
     <string name="camera_overheating">Overheating: 15 fps and lower bitrate until the phone cools</string>
+    <string name="camera_taken">Camera in use by another app: sound goes on, picture stands still</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">Recording paused · %1$s</string>
     <string name="camera_not_recording">Not recording the set</string>

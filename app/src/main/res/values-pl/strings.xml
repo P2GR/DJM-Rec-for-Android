@@ -622,7 +622,6 @@
     <string name="live_msg_waiting_camera">Połączono. Oczekiwanie na kamerę.</string>
     <string name="live_msg_key_rejected">Transmisja odrzucona przez %1$s. Sprawdź klucz strumienia.</string>
     <string name="live_msg_camera_failed">Błąd kamery: %1$s</string>
-    <string name="live_msg_camera_disconnected">Inna aplikacja przejęła kamerę, więc wideo zostało zatrzymane.</string>
     <string name="live_msg_no_pcm">Dźwięk z miksera nie dociera do transmisji. Sprawdź mikser i kabel, a potem rozpocznij transmisję ponownie.</string>
     <string name="live_msg_no_aac">Telefon nie mógł wysłać dźwięku. Rozpocznij transmisję ponownie.</string>
     <string name="live_msg_no_h264">Telefon nie mógł wysłać obrazu. Wybierz niższą jakość, a potem rozpocznij transmisję ponownie.</string>
@@ -673,6 +672,7 @@
     <string name="camera_hide_controls">Ukryj sterowanie</string>
     <string name="camera_show_controls">Pokaż sterowanie</string>
     <string name="camera_overheating">Przegrzanie: 15 fps i niższy bitrate, dopóki telefon nie ostygnie</string>
+    <string name="camera_taken">Inna aplikacja używa kamery: dźwięk leci dalej, obraz stoi</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">Nagrywanie wstrzymane · %1$s</string>
     <string name="camera_not_recording">Set nie jest nagrywany</string>

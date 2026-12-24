@@ -590,7 +590,6 @@
     <string name="live_msg_waiting_camera">Verbonden. Wachten op de camera.</string>
     <string name="live_msg_key_rejected">%1$s weigerde de stream. Controleer je streamsleutel.</string>
     <string name="live_msg_camera_failed">Camerafout: %1$s</string>
-    <string name="live_msg_camera_disconnected">Een andere app nam de camera over, dus de video is gestopt.</string>
     <string name="live_msg_no_pcm">Er komt geen geluid van de mixer in de stream. Controleer de mixer en de kabel en ga dan opnieuw live.</string>
     <string name="live_msg_no_aac">De telefoon kon het geluid niet versturen. Ga opnieuw live.</string>
     <string name="live_msg_no_h264">De telefoon kon het beeld niet versturen. Kies een lagere kwaliteit en ga dan opnieuw live.</string>
@@ -641,6 +640,7 @@
     <string name="camera_hide_controls">Bediening verbergen</string>
     <string name="camera_show_controls">Bediening tonen</string>
     <string name="camera_overheating">Oververhit: 15 fps en lagere bitrate tot de telefoon is afgekoeld</string>
+    <string name="camera_taken">Andere app gebruikt de camera: geluid loopt door, beeld staat stil</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">Opname gepauzeerd · %1$s</string>
     <string name="camera_not_recording">Set wordt niet opgenomen</string>

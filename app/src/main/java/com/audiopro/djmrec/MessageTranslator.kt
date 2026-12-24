@@ -38,7 +38,7 @@ object MessageTranslator {
         R.string.live_msg_reconnecting, R.string.live_msg_connection_failed, R.string.live_msg_streaming, R.string.live_msg_ending,
         R.string.live_msg_waiting_pcm, R.string.live_msg_waiting_camera, R.string.live_msg_retrying, R.string.live_msg_unreachable,
         R.string.live_msg_key_rejected,
-        R.string.live_msg_camera_failed, R.string.live_msg_camera_disconnected, R.string.live_msg_no_pcm,
+        R.string.live_msg_camera_failed, R.string.live_msg_no_pcm,
         R.string.live_msg_no_aac, R.string.live_msg_no_h264, R.string.live_msg_validation_timeout,
         R.string.live_msg_artwork_render, R.string.live_msg_pcm_failed,
         R.string.live_msg_segment_create, R.string.live_msg_segment_muxer, R.string.live_msg_segment_start,
