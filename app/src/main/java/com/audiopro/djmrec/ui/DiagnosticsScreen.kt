@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.diagnostics.LogExporter
 import com.audiopro.djmrec.diagnostics.RemoteDiagnostics
+import com.audiopro.djmrec.ui.components.Unfolding
 import com.audiopro.djmrec.ui.theme.AccentGreen
 import com.audiopro.djmrec.ui.theme.AccentRed
 import com.audiopro.djmrec.ui.theme.TextSecondary
@@ -126,23 +127,25 @@ fun DiagnosticsScreen() {
                         Text(stringResource(R.string.diagnostics_send))
                     }
                 }
-                Text(
-                    when {
-                        sending -> stringResource(R.string.diagnostics_sending)
-                        sent -> stringResource(R.string.diagnostics_sent)
-                        else -> ""
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (sent) AccentGreen else TextSecondary,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                )
-                error?.let { message ->
+                Column {
                     Text(
-                        message,
+                        when {
+                            sending -> stringResource(R.string.diagnostics_sending)
+                            sent -> stringResource(R.string.diagnostics_sent)
+                            else -> ""
+                        },
                         style = MaterialTheme.typography.bodySmall,
-                        color = AccentRed,
+                        color = if (sent) AccentGreen else TextSecondary,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
+                    Unfolding(error) { message ->
+                        Text(
+                            message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AccentRed,
+                            modifier = Modifier.padding(top = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                    }
                 }
                 OutlinedButton(
                     enabled = !exporting && !sending,

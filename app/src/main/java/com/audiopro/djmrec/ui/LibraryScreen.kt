@@ -10,6 +10,9 @@ import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -140,13 +143,17 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
         }
         OutlinedTextField(query, { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
             placeholder = { Text(stringResource(R.string.library_search)) }, leadingIcon = { Icon(Icons.Default.Search, null) })
-        if (busy || loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        val visible = recordings.filter { it.displayName.contains(query, ignoreCase = true) }
-        if (visible.isEmpty() && !loading) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(stringResource(if (query.isBlank()) R.string.library_empty else R.string.library_no_match), color = TextSecondary)
+        val found = if (loading) null else recordings.filter { it.displayName.contains(query, ignoreCase = true) } to query.isBlank()
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        // Each side keeps its own sets and text while it fades out; within the list its items move by themselves.
+        AnimatedContent(found, Modifier.fillMaxSize(), contentKey = { it?.first?.isEmpty() },
+            transitionSpec = { DjmRecMotion.fadeTransform(reduced = reducedMotion) }, label = "sets") { shown ->
+        val visible = shown?.first.orEmpty()
+        if (visible.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                if (shown != null) Text(stringResource(if (shown.second) R.string.library_empty else R.string.library_no_match), color = TextSecondary)
             }
-        } else LazyColumn(Modifier.weight(1f), listState, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
+        } else LazyColumn(Modifier.fillMaxSize(), listState, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
             items(visible, key = { it.uri.toString() }) { recording ->
                 var menu by remember { mutableStateOf(false) }
                 val (mic, tracks) = recording.tracks.partition { PhoneMicTrack.isMicTrack(it.title) }
@@ -182,6 +189,12 @@ fun LibraryScreen(onBack: (() -> Unit)? = null) {
                     }
                 }
             }
+        }
+        }
+        // In the gap above the list, so the list stays where it is.
+        this@Column.AnimatedVisibility(busy || loading, Modifier.offset(y = (-7).dp), enter = fadeIn(), exit = fadeOut()) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
         }
         // Another set takes over in the same player; only opening and closing it moves.
         AnimatedContent(selected, contentKey = { it != null }, transitionSpec = { DjmRecMotion.pageTransform(targetState != null, vertical = true, reduced = reducedMotion) }, label = "player") { recording ->

@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.audiopro.djmrec.BuildConfig
 import com.audiopro.djmrec.R
+import com.audiopro.djmrec.ui.components.Unfolding
 import com.audiopro.djmrec.ui.theme.TextSecondary
 import com.audiopro.djmrec.update.AppUpdate
 import com.audiopro.djmrec.update.UpdateCheckResult
@@ -160,36 +162,43 @@ fun SettingsScreen(viewModel: MainViewModel) {
             Column(Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.brand_name), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(R.string.settings_installed_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
-                updateStatus?.let { status ->
+                // What unfolds holds its own gap, so the button under it does not jump.
+                Column {
                     Text(
-                        status,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (updateError) MaterialTheme.colorScheme.error else TextSecondary
-                    )
-                }
-                if (updateBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                OutlinedButton(
-                    onClick = ::checkForUpdates,
-                    enabled = !updateBusy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                ) { Text(stringResource(if (updateBusy) R.string.settings_please_wait else R.string.settings_check_updates)) }
-                availableUpdate?.let { update ->
-                    Button(
-                        onClick = { requestInstall(update) },
-                        enabled = !updateBusy,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    ) { Text(stringResource(R.string.settings_download_install, update.version)) }
-                    Text(
-                        stringResource(R.string.settings_download_verified_note),
-                        style = MaterialTheme.typography.bodySmall,
+                        stringResource(R.string.settings_installed_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
+                    Unfolding(updateStatus) { status ->
+                        Text(
+                            status,
+                            modifier = Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (updateError) MaterialTheme.colorScheme.error else TextSecondary
+                        )
+                    }
+                    AnimatedVisibility(updateBusy) { LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp)) }
+                }
+                Column {
+                    OutlinedButton(
+                        onClick = ::checkForUpdates,
+                        enabled = !updateBusy,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) { Text(stringResource(if (updateBusy) R.string.settings_please_wait else R.string.settings_check_updates)) }
+                    Unfolding(availableUpdate) { update ->
+                        Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Button(
+                                onClick = { requestInstall(update) },
+                                enabled = !updateBusy,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) { Text(stringResource(R.string.settings_download_install, update.version)) }
+                            Text(
+                                stringResource(R.string.settings_download_verified_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                    }
                 }
             }
         }
