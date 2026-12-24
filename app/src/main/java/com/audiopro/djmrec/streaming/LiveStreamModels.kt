@@ -165,6 +165,8 @@ data class LiveStreamState(
     val videoFramesSent: Long = 0,
     val cameraFramesCaptured: Long = 0,
     val cameraOpened: Boolean = false,
+    /** Another app has the camera: sound goes on, with the last picture. */
+    val cameraLost: Boolean = false,
     val audioPcmBytes: Long = 0,
     val audioPeakDb: Float = -60f,
     val startedAtMillis: Long = 0,

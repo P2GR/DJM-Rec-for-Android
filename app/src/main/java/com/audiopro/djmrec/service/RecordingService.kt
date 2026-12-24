@@ -1815,6 +1815,7 @@ class RecordingService : LifecycleService() {
         fun withRec(line: String) = listOfNotNull(line, rec).joinToString(" | ")
         val text = when {
             finishingVideo -> withRec(MessageTranslator.translate(this, live.videoJoinMessage.orEmpty()))
+            live.cameraLost -> withRec(getString(R.string.camera_taken))
             live.status == LiveStreamStatus.LIVE && live.localOnly -> withRec(getString(R.string.live_saving_video_joined))
             healthWarning != null -> withRec(healthWarning)
             live.status == LiveStreamStatus.LIVE ->

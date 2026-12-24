@@ -185,6 +185,7 @@ fun CameraLiveScreen(viewModel: MainViewModel) {
         CameraAudioMeter(viewModel)
         // Quiet while all is well: a line here means there is something to know.
         when {
+            live.cameraLost -> stringResource(R.string.camera_taken)
             live.overheated -> stringResource(R.string.camera_overheating)
             live.status != LiveStreamStatus.LIVE -> translated(live.message)
             live.localOnly -> live.videoMessage?.let { translated(it) }

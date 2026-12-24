@@ -599,7 +599,6 @@
     <string name="live_msg_waiting_camera">연결됐어요. 카메라를 기다리는 중이에요.</string>
     <string name="live_msg_key_rejected">%1$s에서 스트림을 거부했어요. 스트림 키를 확인하세요.</string>
     <string name="live_msg_camera_failed">카메라 오류: %1$s</string>
-    <string name="live_msg_camera_disconnected">다른 앱이 카메라를 사용해서 영상이 중지되었어요.</string>
     <string name="live_msg_no_pcm">믹서 소리가 방송에 전달되지 않아요. 믹서와 케이블을 확인한 다음 라이브를 다시 시작하세요.</string>
     <string name="live_msg_no_aac">휴대전화에서 소리를 보내지 못했어요. 라이브를 다시 시작하세요.</string>
     <string name="live_msg_no_h264">휴대전화에서 화면을 보내지 못했어요. 화질을 낮춘 다음 라이브를 다시 시작하세요.</string>
@@ -654,6 +653,7 @@
     <string name="camera_hide_controls">컨트롤 숨기기</string>
     <string name="camera_show_controls">컨트롤 표시</string>
     <string name="camera_overheating">과열: 휴대폰이 식을 때까지 15 fps와 낮은 비트레이트 사용</string>
+    <string name="camera_taken">다른 앱이 카메라를 사용 중: 소리는 계속되고 화면은 멈춰 있어요</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">녹음 일시정지 · %1$s</string>
     <string name="camera_not_recording">세트를 녹음하고 있지 않아요</string>

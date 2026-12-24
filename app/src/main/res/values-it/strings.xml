@@ -558,7 +558,6 @@
     <string name="live_msg_waiting_camera">Connesso. In attesa della fotocamera.</string>
     <string name="live_msg_key_rejected">%1$s ha rifiutato lo stream. Controlla la tua chiave stream.</string>
     <string name="live_msg_camera_failed">Errore della fotocamera: %1$s</string>
-    <string name="live_msg_camera_disconnected">Un\'altra app ha preso la fotocamera, quindi il video si è fermato.</string>
     <string name="live_msg_no_pcm">L\'audio del mixer non arriva allo stream. Controlla il mixer e il suo cavo, poi torna in diretta.</string>
     <string name="live_msg_no_aac">Il telefono non è riuscito a inviare l\'audio. Torna in diretta.</string>
     <string name="live_msg_no_h264">Il telefono non è riuscito a inviare l\'immagine. Scegli una qualità più bassa, poi torna in diretta.</string>
@@ -607,6 +606,7 @@
     <string name="camera_hide_controls">Nascondi controlli</string>
     <string name="camera_show_controls">Mostra controlli</string>
     <string name="camera_overheating">Surriscaldamento: 15 fps e bitrate ridotto finché il telefono non si raffredda</string>
+    <string name="camera_taken">Un\'altra app usa la fotocamera: l\'audio continua, l\'immagine resta ferma</string>
     <string name="camera_rec_time">REC %1$s</string>
     <string name="camera_paused_time">Registrazione in pausa · %1$s</string>
     <string name="camera_not_recording">Il set non viene registrato</string>

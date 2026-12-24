@@ -105,20 +105,24 @@ class ArtworkVideoSource(
             val targetLongestSide = maxOf(width, height) * 2
             decoder.setTargetSampleSize((longestSide / targetLongestSide).coerceAtLeast(1))
         }
-        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(output)
-        canvas.drawColor(Color.BLACK)
-        val scale = min(width.toFloat() / decoded.width, height.toFloat() / decoded.height)
-        val drawnWidth = decoded.width * scale
-        val drawnHeight = decoded.height * scale
-        val destination = RectF(
-            (width - drawnWidth) / 2f,
-            (height - drawnHeight) / 2f,
-            (width + drawnWidth) / 2f,
-            (height + drawnHeight) / 2f
-        )
-        canvas.drawBitmap(decoded, null, destination, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-        decoded.recycle()
-        return output
+        return centredOnBlack(decoded, decoded.width, decoded.height, width, height).also { decoded.recycle() }
     }
+}
+
+/** [picture], shown in its [ownWidth] x [ownHeight] shape, whole and centred on black in a [width] x [height] frame. */
+internal fun centredOnBlack(picture: Bitmap, ownWidth: Int, ownHeight: Int, width: Int, height: Int): Bitmap {
+    val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(output)
+    canvas.drawColor(Color.BLACK)
+    val scale = min(width.toFloat() / ownWidth, height.toFloat() / ownHeight)
+    val drawnWidth = ownWidth * scale
+    val drawnHeight = ownHeight * scale
+    val destination = RectF(
+        (width - drawnWidth) / 2f,
+        (height - drawnHeight) / 2f,
+        (width + drawnWidth) / 2f,
+        (height + drawnHeight) / 2f
+    )
+    canvas.drawBitmap(picture, null, destination, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+    return output
 }
