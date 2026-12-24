@@ -669,6 +669,7 @@
     <string name="editor_trim_hint">拖曳時間軸上方的綠色旗標，或播放到某處後將其設為開頭或結尾。</string>
     <string name="editor_discard_title">捨棄這次編輯？</string>
     <string name="editor_discard_text">修剪和淡入淡出設定將會遺失。麥克風片段已儲存。</string>
+    <string name="editor_discard_remix_text">修剪、淡入淡出和重新混音的音量將會遺失。麥克風片段已儲存。</string>
     <string name="editor_discard">捨棄</string>
     <string name="editor_keep_editing">繼續編輯</string>
     <string name="editor_start">開始</string>
@@ -685,6 +686,8 @@
     <string name="editor_loudness">響度</string>
     <string name="editor_selection">選取範圍：%1$.1f LUFS · 峰值 %2$.1f dBFS</string>
     <string name="editor_silent">選取範圍為靜音</string>
+    <string name="editor_remix_export">你正在匯出重新混音的版本，而不是原來的混音。選擇響度目標會更久，因為要先測量重新混音的響度。</string>
+    <string name="editor_remix_empty">重新混音中的所有音軌都已關閉。請先調高其中一條。</string>
     <string name="editor_level_change">電平變化：%1$+.1f dB</string>
     <string name="editor_sample_rate">取樣率</string>
     <string name="editor_original_rate">原始（%1$s）</string>
@@ -708,6 +711,7 @@
     <string name="error_write">寫入錯誤</string>
     <string name="editor_no_audio">檔案中沒有音訊</string>
     <string name="editor_track_failed">%1$s 已儲存，但音軌 %2$s 失敗：%3$s</string>
+    <string name="editor_track_unreadable">無法讀取音軌 %1$s：%2$s</string>
     <string name="editor_create_failed">無法在 %2$s 中建立 %1$s</string>
     <string name="editor_encoder_failed">無法開啟 %1$s 編碼器</string>
     <string name="editor_storage_failed">儲存空間寫入失敗</string>
@@ -829,4 +833,9 @@
     <string name="session_track_unreadable">無法讀取此音軌，因此不會顯示或播放。</string>
     <string name="session_tracks_hint">靜音和獨奏只會改變你在這裡聽到的聲音，不會影響匯出的檔案。</string>
     <string name="session_tracks_muted_hint">混音器各通道的音軌已經包含在混音中，所以預設為靜音。將其中一條設為獨奏即可單獨聆聽。靜音和獨奏只會改變你在這裡聽到的聲音，不會影響匯出的檔案。</string>
+    <string name="session_remix">用音軌重新混音</string>
+    <string name="session_remix_hint">播放和匯出各條音軌，而不是整段混音，每條音軌有自己的音量。交叉推桿的動作以及主輸出上的效果和等化不在音軌裡，沒有單獨音軌的聲音（例如混音器的麥克風）也不在其中。因此重新混音聽起來不會和原來的混音完全一樣。</string>
+    <string name="session_remix_tracks_hint">把音量拖到最左邊即可去掉該音軌。靜音和獨奏只會改變你在這裡聽到的聲音，不會影響匯出的檔案。</string>
+    <string name="session_track_stops">在 %1$s 結束，之後沒有聲音。</string>
+    <string name="session_track_volume_description">%1$s的音量</string>
 </resources>

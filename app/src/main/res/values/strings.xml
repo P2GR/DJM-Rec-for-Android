@@ -739,6 +739,7 @@
     <string name="editor_trim_hint">Drag the green flags above the timeline, or play to a moment and set the start or end there.</string>
     <string name="editor_discard_title">Discard this edit?</string>
     <string name="editor_discard_text">Your trim and fades will be lost. Mic sections are already saved.</string>
+    <string name="editor_discard_remix_text">Your trim, fades and remix volumes will be lost. Mic sections are already saved.</string>
     <string name="editor_discard">Discard</string>
     <string name="editor_keep_editing">Keep editing</string>
     <string name="editor_start">Start</string>
@@ -756,6 +757,8 @@
     <string name="editor_loudness">Loudness</string>
     <string name="editor_selection">Selection: %1$.1f LUFS · peak %2$.1f dBFS</string>
     <string name="editor_silent">Selection is silent</string>
+    <string name="editor_remix_export">You are exporting your remix, not the original set. A loudness target takes longer, because the remix is measured first.</string>
+    <string name="editor_remix_empty">Every track in your remix is off. Turn one up first.</string>
     <string name="editor_level_change">Level change: %1$+.1f dB</string>
     <string name="editor_sample_rate">Sample rate</string>
     <!-- %1$s: sample rate, such as 96 kHz -->
@@ -785,6 +788,8 @@
     <string name="editor_no_audio">the file holds no audio</string>
     <!-- %1$s: edited file name; %2$s: track name; %3$s: what went wrong -->
     <string name="editor_track_failed">%1$s was saved, but track %2$s failed: %3$s</string>
+    <!-- %1$s: track file name; %2$s: what went wrong -->
+    <string name="editor_track_unreadable">could not read track %1$s: %2$s</string>
     <!-- %1$s: file name; %2$s: folder -->
     <string name="editor_create_failed">could not create %1$s in %2$s</string>
     <string name="editor_encoder_failed">could not open the %1$s encoder</string>
@@ -944,6 +949,13 @@
     <string name="session_track_unreadable">Couldn\'t read this track, so it isn\'t shown or played.</string>
     <string name="session_tracks_hint">Mute and solo only change what you hear here, never the export.</string>
     <string name="session_tracks_muted_hint">The mixer channel tracks are already part of the set, so they start muted. Solo one to hear it on its own. Mute and solo only change what you hear here, never the export.</string>
+    <string name="session_remix">Remix from the tracks</string>
+    <string name="session_remix_hint">Plays and exports the tracks instead of the set, each at its own volume. Crossfader moves and effects or EQ on the master are not in the tracks, and neither is anything without its own track, such as the mixer\'s mic. So a remix never sounds exactly like your set.</string>
+    <string name="session_remix_tracks_hint">Drag a volume all the way to the left to leave that track out. Mute and solo only change what you hear here, never the export.</string>
+    <!-- %1$s: time in the set, such as 1:12:42 -->
+    <string name="session_track_stops">Stops at %1$s and is silent after that.</string>
+    <!-- %1$s: track name -->
+    <string name="session_track_volume_description">Volume of %1$s</string>
     <string name="session_mute" translatable="false">M</string>
     <string name="session_solo" translatable="false">S</string>
 </resources>

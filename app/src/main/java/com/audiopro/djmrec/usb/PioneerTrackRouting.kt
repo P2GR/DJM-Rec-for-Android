@@ -161,6 +161,14 @@ object PioneerTrackRouting {
         else -> null
     }
 
+    private val REMIX_START = Regex("Post-fader$|^(Mic|Aux|USB [\\d-]+)$")
+
+    /**
+     * Whether a track with this [label] is on when a remix starts. The other sources repeat those (the
+     * full mix, a crossfader side, a send) or hold what was only cued (pre-fader and the inputs).
+     */
+    fun startsInRemix(label: String): Boolean = REMIX_START.containsMatchIn(label)
+
     /** Options for USB output [output], or empty when it cannot be routed. */
     fun options(catalog: Catalog, output: Int): List<MixerSendSource> =
         catalog.outputs.getOrNull(output).orEmpty().map { source(it, catalog.channelOfOutput.getOrNull(output), catalog.labels) }

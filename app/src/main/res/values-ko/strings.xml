@@ -715,6 +715,7 @@
     <string name="editor_trim_hint">타임라인 위의 초록색 깃발을 끌거나, 원하는 곳까지 재생한 뒤 그곳을 시작이나 끝으로 정하세요.</string>
     <string name="editor_discard_title">이 편집을 버릴까요?</string>
     <string name="editor_discard_text">트림과 페이드 설정이 사라져요. 마이크 구간은 이미 저장됐어요.</string>
+    <string name="editor_discard_remix_text">트림, 페이드, 리믹스 볼륨이 사라져요. 마이크 구간은 이미 저장됐어요.</string>
     <string name="editor_discard">버리기</string>
     <string name="editor_keep_editing">계속 편집</string>
     <string name="editor_start">시작</string>
@@ -732,6 +733,8 @@
     <string name="editor_loudness">라우드니스</string>
     <string name="editor_selection">선택 구간: %1$.1f LUFS · 피크 %2$.1f dBFS</string>
     <string name="editor_silent">선택 구간이 무음이에요</string>
+    <string name="editor_remix_export">원래 세트가 아니라 리믹스를 내보내요. 라우드니스 목표를 고르면 리믹스를 먼저 측정하느라 더 오래 걸려요.</string>
+    <string name="editor_remix_empty">리믹스의 모든 트랙이 꺼져 있어요. 먼저 하나를 올려 주세요.</string>
     <string name="editor_level_change">레벨 변경: %1$+.1f dB</string>
     <string name="editor_sample_rate">샘플레이트</string>
     <!-- %1$s: sample rate, such as 96 kHz -->
@@ -760,6 +763,7 @@
     <string name="editor_no_audio">파일에 오디오가 없음</string>
     <!-- %1$s: edited file name; %2$s: track name; %3$s: what went wrong -->
     <string name="editor_track_failed">%1$s은(는) 저장했지만 트랙 %2$s에서 오류가 발생했어요: %3$s</string>
+    <string name="editor_track_unreadable">트랙 %1$s을(를) 읽을 수 없음: %2$s</string>
     <!-- %1$s: file name; %2$s: folder -->
     <string name="editor_create_failed">%2$s에 %1$s을(를) 만들 수 없음</string>
     <string name="editor_encoder_failed">%1$s 인코더를 열 수 없음</string>
@@ -887,4 +891,9 @@
     <string name="session_track_unreadable">이 트랙을 읽을 수 없어서 표시하거나 재생하지 않아요.</string>
     <string name="session_tracks_hint">음소거와 솔로는 여기서 듣는 소리만 바꾸고 내보내기에는 영향을 주지 않아요.</string>
     <string name="session_tracks_muted_hint">믹서 채널 트랙은 이미 세트에 들어 있어서 처음에는 음소거돼 있어요. 따로 들으려면 솔로로 켜세요. 음소거와 솔로는 여기서 듣는 소리만 바꾸고 내보내기에는 영향을 주지 않아요.</string>
+    <string name="session_remix">트랙으로 리믹스</string>
+    <string name="session_remix_hint">세트 대신 트랙을 각각의 볼륨으로 재생하고 내보내요. 크로스페이더 움직임과 마스터의 이펙트나 EQ는 트랙에 없고, 믹서의 마이크처럼 자기 트랙이 없는 소리도 빠져요. 그래서 리믹스는 원래 세트와 똑같이 들리지 않아요.</string>
+    <string name="session_remix_tracks_hint">볼륨을 왼쪽 끝까지 끌면 그 트랙이 빠져요. 음소거와 솔로는 여기서 듣는 소리만 바꾸고 내보내기에는 영향을 주지 않아요.</string>
+    <string name="session_track_stops">%1$s에서 끝나고 그 뒤로는 소리가 없어요.</string>
+    <string name="session_track_volume_description">%1$s 볼륨</string>
 </resources>

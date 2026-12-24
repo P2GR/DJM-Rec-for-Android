@@ -717,6 +717,7 @@
     <string name="editor_trim_hint">Przeciągnij zielone flagi nad osią czasu albo odtwórz do wybranego miejsca i ustaw tam początek lub koniec.</string>
     <string name="editor_discard_title">Odrzucić tę edycję?</string>
     <string name="editor_discard_text">Przycięcie i fade zostaną utracone. Fragmenty mikrofonu są już zapisane.</string>
+    <string name="editor_discard_remix_text">Przycięcie, fade i głośności remiksu zostaną utracone. Fragmenty mikrofonu są już zapisane.</string>
     <string name="editor_discard">Odrzuć</string>
     <string name="editor_keep_editing">Edytuj dalej</string>
     <string name="editor_start">Początek</string>
@@ -733,6 +734,8 @@
     <string name="editor_loudness">Głośność</string>
     <string name="editor_selection">Zaznaczenie: %1$.1f LUFS · szczyt %2$.1f dBFS</string>
     <string name="editor_silent">Zaznaczony fragment to cisza</string>
+    <string name="editor_remix_export">Eksportujesz remiks, a nie oryginalny set. Z docelową głośnością trwa to dłużej, bo remiks jest najpierw mierzony.</string>
+    <string name="editor_remix_empty">Wszystkie ścieżki w remiksie są wyłączone. Najpierw podgłośnij jedną z nich.</string>
     <string name="editor_level_change">Zmiana poziomu: %1$+.1f dB</string>
     <string name="editor_sample_rate">Częstotliwość próbkowania</string>
     <string name="editor_original_rate">Oryginalna (%1$s)</string>
@@ -759,6 +762,7 @@
     <string name="error_write">błąd zapisu</string>
     <string name="editor_no_audio">plik nie zawiera dźwięku</string>
     <string name="editor_track_failed">Zapisano %1$s, ale wystąpił błąd ścieżki %2$s: %3$s</string>
+    <string name="editor_track_unreadable">nie udało się odczytać ścieżki %1$s: %2$s</string>
     <string name="editor_create_failed">nie udało się utworzyć %1$s w %2$s</string>
     <string name="editor_encoder_failed">nie udało się otworzyć kodera %1$s</string>
     <string name="editor_storage_failed">błąd zapisu w pamięci</string>
@@ -883,4 +887,9 @@
     <string name="session_track_unreadable">Nie udało się odczytać tej ścieżki, więc nie jest wyświetlana ani odtwarzana.</string>
     <string name="session_tracks_hint">Wyciszenie i solo zmieniają tylko to, co tu słyszysz, nigdy eksport.</string>
     <string name="session_tracks_muted_hint">Ścieżki kanałów miksera są już częścią setu, więc na starcie są wyciszone. Włącz solo, aby usłyszeć jedną z nich osobno. Wyciszenie i solo zmieniają tylko to, co tu słyszysz, nigdy eksport.</string>
+    <string name="session_remix">Remiks ze ścieżek</string>
+    <string name="session_remix_hint">Odtwarza i eksportuje ścieżki zamiast setu, każdą z własną głośnością. Ruchów crossfadera oraz efektów i EQ na masterze nie ma w ścieżkach, podobnie jak wszystkiego, co nie ma własnej ścieżki, np. mikrofonu miksera. Remiks nigdy więc nie brzmi dokładnie jak twój set.</string>
+    <string name="session_remix_tracks_hint">Przeciągnij głośność do końca w lewo, aby pominąć ścieżkę. Wyciszenie i solo zmieniają tylko to, co tu słyszysz, nigdy eksport.</string>
+    <string name="session_track_stops">Kończy się w %1$s, potem jest cisza.</string>
+    <string name="session_track_volume_description">Głośność: %1$s</string>
 </resources>

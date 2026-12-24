@@ -124,6 +124,7 @@ import com.audiopro.djmrec.storage.LibraryTrack
 import com.audiopro.djmrec.storage.MicMix
 import com.audiopro.djmrec.storage.MicMixStore
 import com.audiopro.djmrec.storage.MicSection
+import com.audiopro.djmrec.storage.RecordingLibrary
 import com.audiopro.djmrec.storage.TrackMarker
 import com.audiopro.djmrec.storage.TrackMarkerStore
 import com.audiopro.djmrec.ui.components.rulerLabel
@@ -137,6 +138,7 @@ import com.audiopro.djmrec.ui.theme.TextPrimary
 import com.audiopro.djmrec.ui.theme.TextSecondary
 import com.audiopro.djmrec.ui.theme.TrackColors
 import com.audiopro.djmrec.ui.theme.rememberReducedMotion
+import com.audiopro.djmrec.usb.PioneerTrackRouting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -159,12 +161,15 @@ internal class Lane(
     /** The set's or a track's 3-band waveform (low, mid, high, 0-255, per [HopBands.HOP_MILLIS] hop). */
     val bands: ByteArray?,
     val track: LibraryTrack?,
-    muted: Boolean
+    muted: Boolean,
+    remixDb: Float? = null
 ) {
     enum class Kind { SET, TRACK, MIC }
 
     var muted by mutableStateOf(muted)
     var solo by mutableStateOf(false)
+    /** A track's volume in a remix; null leaves it out. */
+    var remixDb by mutableStateOf(remixDb)
 }
 
 /** The editor session's state. It lives as long as the editor's analysis, so the mic edits survive a recreated screen. */
@@ -193,18 +198,37 @@ internal class SessionModel(val analysis: EditorAnalysis, setName: String, setTa
         add(Lane(Lane.Kind.SET, setName, setTag, AccentGreen, null, analysis.hopBands, null, muted = false))
         analysis.tracks.filter { it.hopBands != null }.forEachIndexed { index, track ->
             add(Lane(Lane.Kind.TRACK, track.track.title, track.track.title, TrackColors[index % TrackColors.size],
-                null, track.hopBands, track.track, muted = true))
+                null, track.hopBands, track.track, muted = true,
+                remixDb = if (PioneerTrackRouting.startsInRemix(RecordingLibrary.setNameOf(track.track.title).substringAfter(' '))) 0f else null))
         }
         mic?.let { add(Lane(Lane.Kind.MIC, micName, micTag, AccentAmber, it.hopPeaks, null, it.track, muted = false)) }
     }
     val unreadable: List<LibraryTrack> = analysis.tracks.filter { it.hopBands == null }.map { it.track }
     private val soloing by derivedStateOf { lanes.any { it.solo } }
+    /** The tracks, each at its own volume, take the set's place. */
+    var remix by mutableStateOf(false)
+        private set
+    /** What a remix exports: the tracks that are not off, at their volume in dB; null exports the set. */
+    val remixTracks by derivedStateOf {
+        if (!remix) null else lanes.mapNotNull { lane -> lane.remixDb?.let { db -> lane.track?.to(db) } }
+    }
 
-    fun heard(lane: Lane): Boolean = if (soloing) lane.solo else !lane.muted
+    /** Switches between the set and its remix; what is heard follows. */
+    fun useRemix(on: Boolean) {
+        remix = on
+        lanes.forEach {
+            it.solo = false
+            if (it.kind != Lane.Kind.MIC) it.muted = on == (it.kind == Lane.Kind.SET)
+        }
+    }
+
+    private fun off(lane: Lane) = remix && lane.kind == Lane.Kind.TRACK && lane.remixDb == null
+
+    fun heard(lane: Lane): Boolean = !off(lane) && if (soloing) lane.solo else !lane.muted
 
     /** Listening gains in [SessionPlayer]'s order: the set, the tracks, then the mic (silent without one). */
     val gains by derivedStateOf {
-        val heard = lanes.map { if (heard(it)) 1.0 else 0.0 }
+        val heard = lanes.map { if (heard(it)) EditMath.dbToLinear((if (remix) it.remixDb ?: 0f else 0f).toDouble()) else 0.0 }
         (if (mic == null) heard + 0.0 else heard).toDoubleArray()
     }
 
@@ -620,7 +644,7 @@ private fun SectionControls(model: SessionModel, section: MicSection, onCommit: 
             Icon(Icons.Outlined.Delete, stringResource(R.string.mic_editor_delete))
         }
     }
-    VolumeRow(section.gainDb) { model.edit = model.edit.withGain(it) }
+    VolumeRow(section.gainDb, stringResource(R.string.mic_editor_volume_description)) { model.edit = model.edit.withGain(it) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(true to R.string.editor_set_start, false to R.string.editor_set_end).forEach { (start, label) ->
             // Only where the section keeps its least length, so a tap never moves an edge somewhere else.
@@ -664,9 +688,13 @@ private fun MicTiming(model: SessionModel) {
     }
 }
 
-/** Mute and solo per track, for listening only. */
+/** Mute and solo per track, for listening only, and the remix: a volume per track, which the export uses too. */
 @Composable
 private fun TracksPanel(model: SessionModel) {
+    val hasTracks = model.lanes.any { it.kind == Lane.Kind.TRACK }
+    if (hasTracks) EditorSection {
+        SwitchRow(stringResource(R.string.session_remix), stringResource(R.string.session_remix_hint), model.remix, model::useRemix)
+    }
     EditorSection {
         if (model.lanes.size > 1) model.lanes.forEach { lane ->
             val heard = model.heard(lane)
@@ -679,6 +707,11 @@ private fun TracksPanel(model: SessionModel) {
                 ToggleChip(stringResource(R.string.session_solo), stringResource(R.string.session_solo_description, lane.name),
                     lane.solo) { lane.solo = it }
             }
+            val endMillis = if (lane.kind == Lane.Kind.TRACK) lane.bands!!.size / 3L * HopBands.HOP_MILLIS else model.durationMillis
+            if (endMillis < model.durationMillis - 1_000) Text(stringResource(R.string.session_track_stops, clockText(endMillis)),
+                style = MaterialTheme.typography.bodySmall, color = AccentAmber)
+            if (model.remix && lane.kind == Lane.Kind.TRACK) VolumeRow(lane.remixDb, stringResource(R.string.session_track_volume_description, lane.name),
+                max = REMIX_MAX_DB, onOff = { lane.remixDb = null }) { lane.remixDb = it }
         }
         model.unreadable.forEach { track ->
             Column {
@@ -690,7 +723,11 @@ private fun TracksPanel(model: SessionModel) {
             Text(stringResource(R.string.mic_editor_unreadable), style = MaterialTheme.typography.bodySmall, color = AccentAmber)
         }
         if (model.lanes.size > 1) {
-            val hint = if (model.lanes.any { it.kind == Lane.Kind.TRACK }) R.string.session_tracks_muted_hint else R.string.session_tracks_hint
+            val hint = when {
+                model.remix -> R.string.session_remix_tracks_hint
+                hasTracks -> R.string.session_tracks_muted_hint
+                else -> R.string.session_tracks_hint
+            }
             Text(stringResource(hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
     }
@@ -762,20 +799,26 @@ private fun PlayButton(playing: Boolean, onPlay: () -> Unit, modifier: Modifier)
     }
 }
 
-/** Laid out like the editor's fade sliders; whole dB, read out as "-6 dB" by TalkBack. */
+/** The loudest a track gets in a remix. */
+private const val REMIX_MAX_DB = 12f
+
+/** Laid out like the editor's fade sliders; whole dB, read out as "-6 dB" by TalkBack. With [onOff] the lowest position is Off. */
 @Composable
-private fun VolumeRow(gainDb: Float, onChange: (Float) -> Unit) {
-    val value = stringResource(R.string.mic_editor_db, dbText(gainDb))
-    val description = stringResource(R.string.mic_editor_volume_description)
+private fun VolumeRow(gainDb: Float?, description: String, max: Float = MicEdit.MAX_GAIN_DB, onOff: (() -> Unit)? = null, onChange: (Float) -> Unit) {
+    val value = if (gainDb == null) stringResource(R.string.editor_off) else stringResource(R.string.mic_editor_db, dbText(gainDb))
+    val min = if (onOff == null) MicEdit.MIN_GAIN_DB else MicEdit.MIN_GAIN_DB - 1f
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(R.string.mic_editor_volume), style = MaterialTheme.typography.bodyMedium)
             Text(value, style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace)
         }
         Slider(
-            value = gainDb,
-            onValueChange = { onChange(it.roundToInt().toFloat()) },
-            valueRange = MicEdit.MIN_GAIN_DB..MicEdit.MAX_GAIN_DB,
+            value = gainDb ?: min,
+            onValueChange = { position ->
+                val db = position.roundToInt().toFloat()
+                if (onOff != null && db <= min) onOff() else onChange(db)
+            },
+            valueRange = min..max,
             modifier = Modifier.semantics {
                 contentDescription = description
                 stateDescription = value

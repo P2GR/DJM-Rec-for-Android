@@ -1,6 +1,7 @@
 package com.audiopro.djmrec.editor
 
 import com.audiopro.djmrec.audio.RecordingFormat
+import com.audiopro.djmrec.storage.LibraryTrack
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -27,7 +28,9 @@ data class EditSettings(
     /** Rate of the edit in Hz, or null for the recording's own; never above it. Tracks keep theirs. */
     val sampleRate: Int? = null,
     /** 16 writes WAV/FLAC at 16-bit with TPDF dither; 24 keeps the recording's depth. Tracks keep theirs. */
-    val bitDepth: Int = 24
+    val bitDepth: Int = 24,
+    /** Exports these recorded tracks, each at its volume in dB, instead of the set itself; null for the set. */
+    val remix: List<Pair<LibraryTrack, Float>>? = null
 )
 
 object EditMath {

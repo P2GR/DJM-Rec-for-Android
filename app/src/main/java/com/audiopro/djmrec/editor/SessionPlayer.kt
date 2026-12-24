@@ -8,14 +8,13 @@ import android.util.Log
 import com.audiopro.djmrec.storage.LibraryRecording
 import com.audiopro.djmrec.storage.LibraryTrack
 import com.audiopro.djmrec.storage.MicMix
-import java.io.Closeable
 import kotlin.concurrent.thread
 import kotlin.math.max
 
 /**
  * Plays the editor session from any position: the set, the recorded [tracks] that are heard,
- * and the phone mic through its sections (the export's own [MicFeed] and [MicEnvelope]), each
- * at its listening gain, through the export's limiter. No trim, fades or loudness change. Control
+ * and the phone mic through its sections (the export's own [SetMixer]), each at its listening
+ * gain, through the export's limiter. No trim, fades or loudness change. Control
  * it from the main thread; decoding and output run on one worker thread.
  */
 internal class SessionPlayer(
@@ -111,43 +110,21 @@ internal class SessionPlayer(
             .build()
         var position = from
         fun live() = !stopRequested && generation == run
-        val opened = mutableListOf<Closeable>()
+        var opened: SetMixer? = null
         try {
-            val heard = gains
-            val set = PcmDecoders.open(context, recording.uri, recording.extension, from).also(opened::add)
-            val stems = tracks.indices.filter { heard[it + 1] > 0.0 }.map { index ->
-                index to PcmDecoders.open(context, tracks[index].uri, tracks[index].extension, from).also(opened::add)
-            }
-            val mic = micTrack?.let { MicFeed.open(context, it, from, offset).also(opened::add) }
+            val mixer = SetMixer.open(context, recording, tracks, micTrack, from, offset, { gains }, { envelope }, live = true)
+            opened = mixer
             synchronized(lock) {
                 if (!live()) return
                 output = track
             }
             track.play()
-            val raw = DoubleArray(BLOCK_FRAMES * max(2, set.channels))
             val mix = DoubleArray(BLOCK_FRAMES * 2)
-            val stem = DoubleArray(BLOCK_FRAMES * 2)
-            val micBlock = DoubleArray(BLOCK_FRAMES)
             val floats = FloatArray(BLOCK_FRAMES * 2)
             val limiter = OfflineLimiter(sampleRate, 2)
             while (live()) {
-                val frames = set.read(raw, BLOCK_FRAMES)
+                val frames = mixer.read(mix, BLOCK_FRAMES)
                 if (frames <= 0) break
-                val gain = gains
-                SetEditor.toStereo(raw, set.channels, mix, frames)
-                for (i in 0 until frames * 2) mix[i] *= gain[0]
-                for ((index, decoder) in stems) {
-                    readStereo(decoder, raw, stem, frames)
-                    val stemGain = gain[index + 1]
-                    for (i in 0 until frames * 2) mix[i] += stem[i] * stemGain
-                }
-                if (mic != null) {
-                    // Always read the mic, so it stays lined up if a section is added further on.
-                    mic.read(micBlock, frames)
-                    val micGain = gain[gain.size - 1]
-                    for (i in 0 until frames) micBlock[i] *= micGain
-                    envelope.mixInto(mix, micBlock, frames, position)
-                }
                 limiter.process(mix, frames)
                 for (i in 0 until frames * 2) floats[i] = mix[i].toFloat()
                 var written = 0
@@ -170,7 +147,7 @@ internal class SessionPlayer(
                     output = null
                 }
             }
-            opened.forEach { runCatching { it.close() } }
+            opened?.close()
             track.release()
         }
     }

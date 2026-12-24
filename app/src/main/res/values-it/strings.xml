@@ -673,6 +673,7 @@
     <string name="editor_trim_hint">Trascina le bandierine verdi sopra la timeline, oppure riproduci fino a un punto e imposta lì l\'inizio o la fine.</string>
     <string name="editor_discard_title">Scartare questa modifica?</string>
     <string name="editor_discard_text">Taglio e dissolvenze andranno persi. Le sezioni del microfono sono già salvate.</string>
+    <string name="editor_discard_remix_text">Taglio, dissolvenze e volumi del remix andranno persi. Le sezioni del microfono sono già salvate.</string>
     <string name="editor_discard">Scarta</string>
     <string name="editor_keep_editing">Continua a modificare</string>
     <string name="editor_start">Inizio</string>
@@ -689,6 +690,8 @@
     <string name="editor_loudness">Loudness</string>
     <string name="editor_selection">Selezione: %1$.1f LUFS · picco %2$.1f dBFS</string>
     <string name="editor_silent">La selezione è silenziosa</string>
+    <string name="editor_remix_export">Stai esportando il tuo remix, non il set originale. Con un obiettivo di loudness ci vuole di più, perché prima si misura il remix.</string>
+    <string name="editor_remix_empty">Tutte le tracce del tuo remix sono su Off. Alzane prima una.</string>
     <string name="editor_level_change">Variazione di livello: %1$+.1f dB</string>
     <string name="editor_sample_rate">Frequenza di campionamento</string>
     <string name="editor_original_rate">Originale (%1$s)</string>
@@ -714,6 +717,7 @@
     <string name="error_write">errore di scrittura</string>
     <string name="editor_no_audio">il file non contiene audio</string>
     <string name="editor_track_failed">%1$s è stato salvato, ma la traccia %2$s non è riuscita: %3$s</string>
+    <string name="editor_track_unreadable">impossibile leggere la traccia %1$s: %2$s</string>
     <string name="editor_create_failed">impossibile creare %1$s in %2$s</string>
     <string name="editor_encoder_failed">impossibile aprire l\'encoder %1$s</string>
     <string name="editor_storage_failed">scrittura sulla memoria non riuscita</string>
@@ -834,4 +838,9 @@
     <string name="session_track_unreadable">Impossibile leggere questa traccia, quindi non viene mostrata né riprodotta.</string>
     <string name="session_tracks_hint">Silenzia e solo cambiano solo ciò che senti qui, mai l\'esportazione.</string>
     <string name="session_tracks_muted_hint">Le tracce dei canali del mixer fanno già parte del set, quindi partono silenziate. Metti una traccia in solo per sentirla da sola. Silenzia e solo cambiano solo ciò che senti qui, mai l\'esportazione.</string>
+    <string name="session_remix">Remix dalle tracce</string>
+    <string name="session_remix_hint">Riproduce ed esporta le tracce al posto del set, ognuna con il proprio volume. I movimenti del crossfader e gli effetti o l\'EQ sul master non sono nelle tracce, e nemmeno ciò che non ha una traccia propria, come il microfono del mixer. Un remix quindi non suona mai esattamente come il tuo set.</string>
+    <string name="session_remix_tracks_hint">Trascina un volume tutto a sinistra per escludere quella traccia. Silenzia e solo cambiano solo ciò che senti qui, mai l\'esportazione.</string>
+    <string name="session_track_stops">Si ferma a %1$s e poi resta in silenzio.</string>
+    <string name="session_track_volume_description">Volume di %1$s</string>
 </resources>

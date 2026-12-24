@@ -685,6 +685,7 @@
     <string name="editor_trim_hint">Dra de gröna flaggorna ovanför tidslinjen, eller spela fram till ett ställe och sätt början eller slutet där.</string>
     <string name="editor_discard_title">Slänga redigeringen?</string>
     <string name="editor_discard_text">Trimning och fades går förlorade. Mikrofonavsnitten är redan sparade.</string>
+    <string name="editor_discard_remix_text">Trimning, fades och remixvolymer går förlorade. Mikrofonavsnitten är redan sparade.</string>
     <string name="editor_discard">Släng</string>
     <string name="editor_keep_editing">Fortsätt redigera</string>
     <string name="editor_start">Början</string>
@@ -701,6 +702,8 @@
     <string name="editor_loudness">Ljudstyrka</string>
     <string name="editor_selection">Markering: %1$.1f LUFS · topp %2$.1f dBFS</string>
     <string name="editor_silent">Markeringen är tyst</string>
+    <string name="editor_remix_export">Du exporterar din remix, inte det ursprungliga setet. Med ett mål för ljudstyrkan tar det längre tid, eftersom remixen mäts först.</string>
+    <string name="editor_remix_empty">Alla spår i din remix är av. Höj ett först.</string>
     <string name="editor_level_change">Nivåändring: %1$+.1f dB</string>
     <string name="editor_sample_rate">Samplingsfrekvens</string>
     <string name="editor_original_rate">Original (%1$s)</string>
@@ -725,6 +728,7 @@
     <string name="error_write">skrivfel</string>
     <string name="editor_no_audio">filen innehåller inget ljud</string>
     <string name="editor_track_failed">%1$s sparades, men spår %2$s misslyckades: %3$s</string>
+    <string name="editor_track_unreadable">kunde inte läsa spåret %1$s: %2$s</string>
     <string name="editor_create_failed">det gick inte att skapa %1$s i %2$s</string>
     <string name="editor_encoder_failed">det gick inte att öppna %1$s-kodaren</string>
     <string name="editor_storage_failed">skrivning till lagringen misslyckades</string>
@@ -848,4 +852,9 @@
     <string name="session_track_unreadable">Spåret kunde inte läsas, så det visas inte och spelas inte upp.</string>
     <string name="session_tracks_hint">Tysta och solo ändrar bara det du hör här, aldrig exporten.</string>
     <string name="session_tracks_muted_hint">Mixerkanalernas spår finns redan i setet, så de börjar tystade. Sätt ett på solo för att höra det ensamt. Tysta och solo ändrar bara det du hör här, aldrig exporten.</string>
+    <string name="session_remix">Remix av spåren</string>
+    <string name="session_remix_hint">Spelar och exporterar spåren i stället för setet, vart och ett med egen volym. Crossfaderns rörelser och effekter eller EQ på mastern finns inte i spåren, och inte heller det som saknar eget spår, till exempel mixerns mikrofon. En remix låter därför aldrig exakt som ditt set.</string>
+    <string name="session_remix_tracks_hint">Dra en volym längst till vänster för att utelämna spåret. Tysta och solo ändrar bara det du hör här, aldrig exporten.</string>
+    <string name="session_track_stops">Slutar vid %1$s och är tyst efter det.</string>
+    <string name="session_track_volume_description">Volym för %1$s</string>
 </resources>

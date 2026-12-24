@@ -254,19 +254,32 @@ object SetEditor {
     private suspend fun render(context: Context, analysis: EditorAnalysis, settings: EditSettings): Pair<Uri, String> {
         val recording = analysis.recording
         val keptEnd = minOf(settings.trimEndMillis, analysis.durationMillis)
-        val gainDb = EditMath.normalizationGainDb(
-            analysis.loudnessLufs(settings.trimStartMillis, keptEnd), settings.targetLufs
-        )
         val name = editedName(recording.title, settings.format)
         val tracks = if (settings.includeTracks) recording.partTracks else emptyList()
-        val files = 1f + tracks.size
+        // Nobody measured the remix yet: a loudness target needs one read of it first.
+        val measure = settings.remix != null && settings.targetLufs != null
+        val firstFile = if (measure) 1 else 0
+        val steps = firstFile + 1f + tracks.size
         val bits = if (analysis.bitsPerSample >= 24) 24 else 16
         val rate = settings.sampleRate?.takeIf { it < analysis.sampleRate } ?: analysis.sampleRate
         // The mic sections go into the set before trim, level and limiter, so all of those apply to the mix.
         val mic = analysis.mic?.let { it.track to MicMixStore.read(context, recording.uri) }?.takeIf { it.second.sections.isNotEmpty() }
-        val uri = renderFile(context, recording.uri, recording.extension, analysis, settings, gainDb, limit = true,
-            name, settings.format, RecordingOutputManager.RELATIVE_PATH, rate, if (settings.bitDepth == 16) 16 else bits,
-            stereo = true, mic) { it / files }
+        val envelope = MicEnvelope(mic?.second?.sections.orEmpty(), analysis.sampleRate)
+        val remix = settings.remix.orEmpty()
+        val gains = doubleArrayOf(if (settings.remix == null) 1.0 else 0.0) + remix.map { EditMath.dbToLinear(it.second.toDouble()) } + 1.0
+        fun openMix(startFrame: Long) = SetMixer.open(context, recording, remix.map { it.first }, mic?.first, startFrame,
+            MicFeed.offsetFrames(mic?.second?.offsetMicros, analysis.sampleRate), { gains }, { envelope })
+        val lufs = if (!measure) analysis.loudnessLufs(settings.trimStartMillis, keptEnd) else {
+            val from = EditMath.millisToFrames(settings.trimStartMillis, analysis.sampleRate)
+            openMix(from).use { mix ->
+                loudness(mix, EditMath.millisToFrames(keptEnd, analysis.sampleRate) - from) { showProgress(analysis, it / steps) }
+            }
+        }
+        val gainDb = EditMath.normalizationGainDb(lufs, settings.targetLufs)
+        val uri = openMix(0).use { mix ->
+            renderFile(context, mix, analysis, settings, gainDb, limit = true, name, settings.format, RecordingOutputManager.RELATIVE_PATH,
+                rate, if (settings.bitDepth == 16 || mix.bitsPerSample < 24) 16 else 24) { (firstFile + it) / steps }
+        }
         // Markers follow the trim, so the edit keeps its tracklist.
         runCatching {
             TrackMarkerStore.replace(context, uri, TrackMarkerStore.read(context, recording.uri)
@@ -281,9 +294,11 @@ object SetEditor {
         tracks.forEachIndexed { index, track ->
             val format = if (track.extension == "flac") RecordingFormat.FLAC else RecordingFormat.WAV
             runCatching {
-                renderFile(context, track.uri, track.extension, analysis, settings, 0.0, limit = false,
-                    "${RecordingLibrary.setNameOf(track.title)}.${format.extension}", format, folder,
-                    analysis.sampleRate, bits, stereo = false) { (1 + index + it) / files }
+                PcmDecoders.open(context, track.uri, track.extension).use { source ->
+                    renderFile(context, source, analysis, settings, 0.0, limit = false,
+                        "${RecordingLibrary.setNameOf(track.title)}.${format.extension}", format, folder,
+                        analysis.sampleRate, bits) { (firstFile + 1 + index + it) / steps }
+                }
             }.onFailure { error ->
                 if (error is CancellationException) throw error
                 throw java.io.IOException("$savedName was saved, but track ${track.displayName} failed: ${error.message ?: "write error"}")
@@ -292,11 +307,32 @@ object SetEditor {
         return uri to savedName
     }
 
-    /** Renders one edited file; [progress] maps this file's 0..1 to the whole export's. */
+    /** Loudness of the next [frames] frames of [mix] in LUFS, or null when they are silent. */
+    private suspend fun loudness(mix: SetMixer, frames: Long, onProgress: (Float) -> Unit): Double? {
+        val meter = LoudnessMeter(mix.sampleRate, 2)
+        val block = DoubleArray(BLOCK_FRAMES * 2)
+        var done = 0L
+        while (done < frames) {
+            coroutineContext.ensureActive()
+            val read = mix.read(block, minOf(BLOCK_FRAMES.toLong(), frames - done).toInt())
+            if (read <= 0) break
+            meter.process(block, read)
+            done += read
+            onProgress(done.toFloat() / frames)
+        }
+        return meter.integratedLufs()
+    }
+
+    /** Shows how far the export is, in steps of a percent. */
+    private fun showProgress(analysis: EditorAnalysis, progress: Float) {
+        val shown = (_state.value as? EditorState.Exporting)?.progress ?: 0f
+        if (progress - shown >= 0.01f) _state.value = EditorState.Exporting(analysis, progress.coerceAtMost(0.99f))
+    }
+
+    /** Renders one edited file from [source]; [progress] maps this file's 0..1 to the whole export's. */
     private suspend fun renderFile(
         context: Context,
-        source: Uri,
-        extension: String,
+        source: PcmDecoder,
         analysis: EditorAnalysis,
         settings: EditSettings,
         gainDb: Double,
@@ -306,11 +342,9 @@ object SetEditor {
         relativePath: String,
         outputRate: Int,
         bits: Int,
-        stereo: Boolean,
-        mic: Pair<LibraryTrack, MicMix>? = null,
         progress: (Float) -> Float
-    ): Uri = PcmDecoders.open(context, source, extension).use { decoder ->
-        val channels = if (stereo) 2 else decoder.channels.coerceIn(1, 2)
+    ): Uri {
+        val channels = source.channels.coerceIn(1, 2)
         val output = RecordingOutputManager.createNamed(context, name, format, relativePath = relativePath)
             ?: throw java.io.IOException("could not create $name in $relativePath")
         val handle = NativeAudioFileWriter.open(output.descriptor.fd, format.nativeValue, outputRate, channels, bits)
@@ -327,7 +361,7 @@ object SetEditor {
                 StereoResampler(analysis.sampleRate, outputRate)
             }
             // Anything requantized to 16 bits gets TPDF dither; a 16-bit source at its own rate stays bit-exact.
-            val dither = if (format != RecordingFormat.MP3 && bits == 16 && (decoder.bitsPerSample > 16 || resampler != null)) {
+            val dither = if (format != RecordingFormat.MP3 && bits == 16 && (source.bitsPerSample > 16 || resampler != null)) {
                 Random(System.nanoTime())
             } else null
             val ints = IntArray(BLOCK_FRAMES * channels)
@@ -342,36 +376,20 @@ object SetEditor {
             }
             val emit: (DoubleArray, Int) -> Unit =
                 if (resampler == null) write else { buffer, count -> resampler.process(buffer, count, write) }
-            val raw = DoubleArray(BLOCK_FRAMES * max(1, decoder.channels))
+            val raw = DoubleArray(BLOCK_FRAMES * max(1, source.channels))
             val pcm = DoubleArray(BLOCK_FRAMES * channels)
             var position = 0L
-            var lastProgress = 0f
             val endFrame = processor.outputFrames + EditMath.millisToFrames(settings.trimStartMillis, analysis.sampleRate)
-            val envelope = mic?.let { MicEnvelope(it.second.sections, analysis.sampleRate) }
-            val micBlock = DoubleArray(if (mic != null) BLOCK_FRAMES else 0)
-            mic?.let { (track, mix) ->
-                runCatching { MicFeed.open(context, track, 0, MicFeed.offsetFrames(mix.offsetMicros, analysis.sampleRate)) }
-                    .getOrElse { throw java.io.IOException("could not read the phone mic file: ${it.message}") }
-            }.use { micFeed ->
-                while (position < endFrame) {
-                    coroutineContext.ensureActive()
-                    val frames = decoder.read(raw, BLOCK_FRAMES)
-                    if (frames <= 0) break
-                    if (channels == 2) toStereo(raw, decoder.channels, pcm, frames)
-                    else for (frame in 0 until frames) pcm[frame] = raw[frame * decoder.channels]
-                    if (micFeed != null && envelope != null && position < envelope.endFrame) {
-                        micFeed.read(micBlock, frames)
-                        envelope.mixInto(pcm, micBlock, frames, position)
-                    }
-                    processor.process(pcm, frames, emit)
-                    if (writeFailed) throw java.io.IOException("storage write failed")
-                    position += frames
-                    val fileProgress = (position.toFloat() / max(1L, endFrame)).coerceAtMost(0.99f)
-                    if (fileProgress - lastProgress >= 0.01f) {
-                        lastProgress = fileProgress
-                        _state.value = EditorState.Exporting(analysis, progress(fileProgress))
-                    }
-                }
+            while (position < endFrame) {
+                coroutineContext.ensureActive()
+                val frames = source.read(raw, BLOCK_FRAMES)
+                if (frames <= 0) break
+                if (channels == 2) toStereo(raw, source.channels, pcm, frames)
+                else for (frame in 0 until frames) pcm[frame] = raw[frame * source.channels]
+                processor.process(pcm, frames, emit)
+                if (writeFailed) throw java.io.IOException("storage write failed")
+                position += frames
+                showProgress(analysis, progress(position.toFloat() / endFrame))
             }
             processor.finish(emit)
             resampler?.finish(write)
@@ -382,7 +400,7 @@ object SetEditor {
             if (!RecordingOutputManager.finalize(context, output, durationMillis)) {
                 throw java.io.IOException("could not publish $name")
             }
-            output.uri
+            return output.uri
         } catch (error: Throwable) {
             if (handleOpen) runCatching { NativeAudioFileWriter.close(handle) }
             RecordingOutputManager.abandon(context, output)

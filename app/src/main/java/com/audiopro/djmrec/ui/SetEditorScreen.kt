@@ -9,11 +9,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -102,14 +107,14 @@ private enum class LoudnessTarget(val lufs: Double?, @StringRes val label: Int, 
 /** Keeps the editor session (playhead, zoom, mute, solo, undo) while the screen is recreated, such as after a rotation. */
 class SessionHolder : ViewModel() {
     internal var model: SessionModel? = null
-    /** The trim and fades (start, end, in, out) of the last export. */
-    internal var exported: List<Float>? = null
-    /** Whether there is a trim or fade that no export holds yet, so closing would lose it. */
+    /** The trim, fades (start, end, in, out) and remix of the last export. */
+    internal var exported: List<Any?>? = null
+    /** Whether there is a trim, fade or remix that no export holds yet, so closing would lose it. */
     internal var changed = false
 }
 
 /**
- * Post-set editor: trim, fades, mic sections, loudness normalization and export to MP3/WAV/FLAC.
+ * Post-set editor: trim, fades, mic sections, a remix of the tracks, loudness normalization and export to MP3/WAV/FLAC.
  * Writes a new "(edit)" file in Music/DJMRec; the original recording is never changed.
  */
 @Composable
@@ -127,7 +132,7 @@ fun SetEditorDialog(recording: LibraryRecording, onClose: () -> Unit) {
         session.changed = false
         onClose()
     }
-    // The trim and fades live only on this screen (mic sections save themselves), so ask before dropping them.
+    // The trim, fades and remix live only on this screen (mic sections save themselves), so ask before dropping them.
     val requestClose = { if (session.changed) confirmDiscard = true else close() }
     Dialog(onDismissRequest = { if (SetEditor.state.value !is EditorState.Exporting) requestClose() },
         properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -136,7 +141,7 @@ fun SetEditorDialog(recording: LibraryRecording, onClose: () -> Unit) {
             if (confirmDiscard) AlertDialog(
                 onDismissRequest = { confirmDiscard = false },
                 title = { Text(stringResource(R.string.editor_discard_title)) },
-                text = { Text(stringResource(R.string.editor_discard_text)) },
+                text = { Text(stringResource(if (session.model?.remix == true) R.string.editor_discard_remix_text else R.string.editor_discard_text)) },
                 confirmButton = {
                     TextButton(onClick = { confirmDiscard = false; close() }) { Text(stringResource(R.string.editor_discard)) }
                 },
@@ -234,10 +239,11 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
             ?: SessionModel(analysis, names[0], names[1], names[2], names[3]).also { session.model = it }
     }
     MicAutosave(model)
-    val edit = listOf(trimStart, trimEnd, fadeIn, fadeOut)
+    val remix = model.remixTracks
+    val edit = listOf(trimStart, trimEnd, fadeIn, fadeOut, remix)
     SideEffect {
         if (state is EditorState.Exported) session.exported = edit
-        session.changed = edit != listOf(0f, duration, 0f, 0f) && edit != session.exported
+        session.changed = edit != listOf(0f, duration, 0f, 0f, null) && edit != session.exported
     }
 
     /** Moves one trim edge, from the buttons or the timeline's flags. */
@@ -288,6 +294,10 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
         },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetGesturesEnabled = !exporting,
+        // Kept below the status bar: with its own top inset, a sheet that ends there resizes as it moves and can
+        // vanish when an export shrinks it, with the progress and the cancel button.
+        modifier = Modifier.statusBarsPadding(),
+        contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom) },
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = !exporting, shouldDismissOnClickOutside = !exporting)
     ) {
         Column(Modifier.fillMaxWidth().animateContentSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -318,27 +328,25 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
                     Choices(stringResource(R.string.editor_loudness), LoudnessTarget.entries, target,
                         { stringResource(it.label, it.lufs?.toInt() ?: 0) }) { target = it }
                     Hint(stringResource(target.hint))
-                    Text(
+                    // What was measured is the set, not its remix.
+                    if (remix != null) Hint(stringResource(R.string.editor_remix_export))
+                    else Text(
                         measured?.let { stringResource(R.string.editor_selection, it, peakDb(analysis.samplePeak)) }
                             ?: stringResource(R.string.editor_silent),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    if (target.lufs != null && measured != null) {
+                    if (remix == null && target.lufs != null && measured != null) {
                         Text(stringResource(R.string.editor_level_change, EditMath.normalizationGainDb(measured, target.lufs)),
                             style = MaterialTheme.typography.bodyMedium, color = AccentGreen)
                     }
-                    if (analysis.tracks.isNotEmpty()) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .toggleable(includeTracks, role = Role.Switch, onValueChange = { includeTracks = it }),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(pluralStringResource(R.plurals.editor_also_trim, trackCount, trackCount), style = MaterialTheme.typography.bodyMedium)
-                            Hint(stringResource(R.string.editor_tracks_hint))
-                        }
-                        Switch(includeTracks, null)
-                    }
+                    if (analysis.tracks.isNotEmpty()) SwitchRow(pluralStringResource(R.plurals.editor_also_trim, trackCount, trackCount),
+                        stringResource(R.string.editor_tracks_hint), includeTracks) { includeTracks = it }
                     Hint(stringResource(R.string.editor_saved_in, SetEditor.editedName(analysis.recording.title, format)))
                     if (state is EditorState.Failed) {
                         Text(translated(state.message), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (remix?.isEmpty() == true) {
+                        Text(stringResource(R.string.editor_remix_empty), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                     }
                     Button(
                         onClick = {
@@ -352,10 +360,11 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
                                 format = format,
                                 includeTracks = includeTracks,
                                 sampleRate = rate,
-                                bitDepth = if (canPickDepth && sixteenBit) 16 else 24
+                                bitDepth = if (canPickDepth && sixteenBit) 16 else 24,
+                                remix = remix
                             ))
                         },
-                        enabled = keptMillis >= 1000,
+                        enabled = keptMillis >= 1000 && remix?.isEmpty() != true,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                     ) { Text(stringResource(R.string.editor_export, format.name)) }
                 }
@@ -367,6 +376,19 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
 @Composable
 private fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+}
+
+/** A switch with what it does; the whole row toggles it. */
+@Composable
+internal fun SwitchRow(title: String, hint: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(on, role = Role.Switch, onValueChange = onChange),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium)
+            Hint(hint)
+        }
+        Switch(on, null)
+    }
 }
 
 /** A titled row of chips to pick one of [options]. */

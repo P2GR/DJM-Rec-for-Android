@@ -673,6 +673,7 @@
     <string name="editor_trim_hint">Faites glisser les drapeaux verts au-dessus de la chronologie, ou lisez jusqu’à un moment et placez-y le début ou la fin.</string>
     <string name="editor_discard_title">Abandonner cette édition ?</string>
     <string name="editor_discard_text">La coupe et les fondus seront perdus. Les sections micro sont déjà enregistrées.</string>
+    <string name="editor_discard_remix_text">La coupe, les fondus et les volumes du remix seront perdus. Les sections micro sont déjà enregistrées.</string>
     <string name="editor_discard">Abandonner</string>
     <string name="editor_keep_editing">Continuer</string>
     <string name="editor_start">Début</string>
@@ -689,6 +690,8 @@
     <string name="editor_loudness">Loudness</string>
     <string name="editor_selection">Sélection : %1$.1f LUFS · crête %2$.1f dBFS</string>
     <string name="editor_silent">La sélection est silencieuse</string>
+    <string name="editor_remix_export">Vous exportez votre remix, pas le set d\'origine. Avec une cible de loudness, c\'est plus long, car le remix est d\'abord mesuré.</string>
+    <string name="editor_remix_empty">Toutes les pistes de votre remix sont désactivées. Montez-en d\'abord une.</string>
     <string name="editor_level_change">Changement de niveau : %1$+.1f dB</string>
     <string name="editor_sample_rate">Fréquence d\'échantillonnage</string>
     <string name="editor_original_rate">Originale (%1$s)</string>
@@ -714,6 +717,7 @@
     <string name="error_write">erreur d\'écriture</string>
     <string name="editor_no_audio">le fichier ne contient pas d\'audio</string>
     <string name="editor_track_failed">%1$s a été sauvegardé, mais la piste %2$s a échoué : %3$s</string>
+    <string name="editor_track_unreadable">impossible de lire la piste %1$s : %2$s</string>
     <string name="editor_create_failed">impossible de créer %1$s dans %2$s</string>
     <string name="editor_encoder_failed">impossible d\'ouvrir l\'encodeur %1$s</string>
     <string name="editor_storage_failed">échec de l\'écriture sur le stockage</string>
@@ -834,4 +838,9 @@
     <string name="session_track_unreadable">Impossible de lire cette piste : elle n\'est ni affichée ni lue.</string>
     <string name="session_tracks_hint">Couper et solo ne changent que ce que vous entendez ici, jamais l\'export.</string>
     <string name="session_tracks_muted_hint">Les pistes des voies de la table de mixage font déjà partie du set : elles démarrent donc coupées. Passez-en une en solo pour l\'entendre seule. Couper et solo ne changent que ce que vous entendez ici, jamais l\'export.</string>
+    <string name="session_remix">Remix à partir des pistes</string>
+    <string name="session_remix_hint">Lit et exporte les pistes à la place du set, chacune à son propre volume. Les mouvements du crossfader et les effets ou l\'EQ du master ne sont pas dans les pistes, ni ce qui n\'a pas sa propre piste, comme le micro de la table de mixage. Un remix ne sonne donc jamais exactement comme votre set.</string>
+    <string name="session_remix_tracks_hint">Faites glisser un volume tout à gauche pour exclure cette piste. Couper et solo ne changent que ce que vous entendez ici, jamais l\'export.</string>
+    <string name="session_track_stops">S\'arrête à %1$s, puis reste silencieuse.</string>
+    <string name="session_track_volume_description">Volume de %1$s</string>
 </resources>

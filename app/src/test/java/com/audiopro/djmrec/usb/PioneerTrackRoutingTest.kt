@@ -154,4 +154,12 @@ class PioneerTrackRoutingTest {
         assertEquals("Source 0x42", PioneerTrackRouting.source(0x42, null).label)
         assertTrue(PioneerTrackRouting.options(a9, 9).isEmpty())
     }
+
+    @Test
+    fun `a remix starts with what makes up the mix and nothing twice`() {
+        val labels = (0..0x34).flatMap { code -> listOf(null, 1).map { PioneerTrackRouting.source(code, it).label } } +
+            listOf("USB 3-4", "USB 5", "Master (raw)")
+        assertEquals(setOf("Post-fader", "CH1 Post-fader", "CH2 Post-fader", "CH3 Post-fader", "CH4 Post-fader", "Mic", "Aux", "USB 3-4", "USB 5"),
+            labels.filter(PioneerTrackRouting::startsInRemix).toSet())
+    }
 }
