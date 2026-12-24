@@ -665,6 +665,7 @@
     <string name="editor_trim_hint">Ziehe die grünen Fähnchen über der Zeitleiste, oder spiele bis zu einer Stelle und setze dort Anfang oder Ende.</string>
     <string name="editor_discard_title">Bearbeitung verwerfen?</string>
     <string name="editor_discard_text">Zuschnitt und Fades gehen verloren. Mikro-Abschnitte sind bereits gespeichert.</string>
+    <string name="editor_discard_remix_text">Zuschnitt, Fades und Remix-Lautstärken gehen verloren. Mikro-Abschnitte sind bereits gespeichert.</string>
     <string name="editor_discard">Verwerfen</string>
     <string name="editor_keep_editing">Weiter bearbeiten</string>
     <string name="editor_start">Anfang</string>
@@ -681,6 +682,8 @@
     <string name="editor_loudness">Lautheit</string>
     <string name="editor_selection">Auswahl: %1$.1f LUFS · Spitze %2$.1f dBFS</string>
     <string name="editor_silent">Auswahl ist still</string>
+    <string name="editor_remix_export">Du exportierst deinen Remix, nicht das ursprüngliche Set. Mit einem Lautheitsziel dauert es länger, weil der Remix erst gemessen wird.</string>
+    <string name="editor_remix_empty">Alle Tracks in deinem Remix sind aus. Dreh erst einen auf.</string>
     <string name="editor_level_change">Pegeländerung: %1$+.1f dB</string>
     <string name="editor_sample_rate">Samplerate</string>
     <string name="editor_original_rate">Original (%1$s)</string>
@@ -705,6 +708,7 @@
     <string name="error_write">Schreibfehler</string>
     <string name="editor_no_audio">die Datei enthält kein Audio</string>
     <string name="editor_track_failed">%1$s wurde gespeichert, aber Track %2$s ist fehlgeschlagen: %3$s</string>
+    <string name="editor_track_unreadable">Track %1$s konnte nicht gelesen werden: %2$s</string>
     <string name="editor_create_failed">%1$s konnte in %2$s nicht erstellt werden</string>
     <string name="editor_encoder_failed">der %1$s-Encoder konnte nicht geöffnet werden</string>
     <string name="editor_storage_failed">Schreiben in den Speicher fehlgeschlagen</string>
@@ -828,4 +832,9 @@
     <string name="session_track_unreadable">Dieser Track konnte nicht gelesen werden und wird daher nicht angezeigt oder abgespielt.</string>
     <string name="session_tracks_hint">Stumm und Solo ändern nur, was du hier hörst, nie den Export.</string>
     <string name="session_tracks_muted_hint">Die Tracks der Mixerkanäle sind schon im Set enthalten und starten deshalb stumm. Schalte einen auf Solo, um ihn einzeln zu hören. Stumm und Solo ändern nur, was du hier hörst, nie den Export.</string>
+    <string name="session_remix">Remix aus den Tracks</string>
+    <string name="session_remix_hint">Spielt und exportiert die Tracks statt des Sets, jeden mit eigener Lautstärke. Crossfader-Bewegungen und Effekte oder EQ auf dem Master sind nicht in den Tracks, und alles ohne eigenen Track auch nicht, etwa das Mikro des Mixers. Ein Remix klingt also nie genau wie dein Set.</string>
+    <string name="session_remix_tracks_hint">Zieh eine Lautstärke ganz nach links, um den Track wegzulassen. Stumm und Solo ändern nur, was du hier hörst, nie den Export.</string>
+    <string name="session_track_stops">Endet bei %1$s und ist danach still.</string>
+    <string name="session_track_volume_description">Lautstärke von %1$s</string>
 </resources>

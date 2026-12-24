@@ -653,6 +653,7 @@
     <string name="editor_trim_hint">拖动时间线上方的绿色旗标，或播放到某处后将其设为开头或结尾。</string>
     <string name="editor_discard_title">放弃此次编辑？</string>
     <string name="editor_discard_text">裁剪和淡入淡出设置将会丢失。麦克风片段已保存。</string>
+    <string name="editor_discard_remix_text">裁剪、淡入淡出和重新混音的音量将会丢失。麦克风片段已保存。</string>
     <string name="editor_discard">放弃</string>
     <string name="editor_keep_editing">继续编辑</string>
     <string name="editor_start">开始</string>
@@ -669,6 +670,8 @@
     <string name="editor_loudness">响度</string>
     <string name="editor_selection">选区：%1$.1f LUFS · 峰值 %2$.1f dBFS</string>
     <string name="editor_silent">选区为静音</string>
+    <string name="editor_remix_export">你正在导出重新混音的版本，而不是原来的混音。选择响度目标会更久，因为要先测量重新混音的响度。</string>
+    <string name="editor_remix_empty">重新混音中的所有音轨都已关闭。请先调高其中一条。</string>
     <string name="editor_level_change">电平变化：%1$+.1f dB</string>
     <string name="editor_sample_rate">采样率</string>
     <string name="editor_original_rate">原始（%1$s）</string>
@@ -692,6 +695,7 @@
     <string name="error_write">写入错误</string>
     <string name="editor_no_audio">文件中没有音频</string>
     <string name="editor_track_failed">%1$s 已保存，但音轨 %2$s 失败：%3$s</string>
+    <string name="editor_track_unreadable">无法读取音轨 %1$s：%2$s</string>
     <string name="editor_create_failed">无法在 %2$s 中创建 %1$s</string>
     <string name="editor_encoder_failed">无法打开 %1$s 编码器</string>
     <string name="editor_storage_failed">存储写入失败</string>
@@ -813,4 +817,9 @@
     <string name="session_track_unreadable">无法读取此音轨，因此不会显示或播放。</string>
     <string name="session_tracks_hint">静音和独奏只改变你在这里听到的声音，不会影响导出的文件。</string>
     <string name="session_tracks_muted_hint">调音台各通道的音轨已经包含在混音中，所以默认静音。将其中一条设为独奏即可单独收听。静音和独奏只改变你在这里听到的声音，不会影响导出的文件。</string>
+    <string name="session_remix">用音轨重新混音</string>
+    <string name="session_remix_hint">播放和导出各条音轨，而不是整段混音，每条音轨有自己的音量。交叉推子的动作以及主输出上的效果和均衡不在音轨里，没有单独音轨的声音（例如调音台的麦克风）也不在其中。因此重新混音听起来不会和原来的混音完全一样。</string>
+    <string name="session_remix_tracks_hint">把音量拖到最左边即可去掉该音轨。静音和独奏只改变你在这里听到的声音，不会影响导出的文件。</string>
+    <string name="session_track_stops">在 %1$s 结束，之后没有声音。</string>
+    <string name="session_track_volume_description">%1$s的音量</string>
 </resources>

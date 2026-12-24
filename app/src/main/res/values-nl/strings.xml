@@ -665,6 +665,7 @@
     <string name="editor_trim_hint">Sleep de groene vlaggetjes boven de tijdlijn, of speel tot een moment en zet daar het begin of einde.</string>
     <string name="editor_discard_title">Bewerking weggooien?</string>
     <string name="editor_discard_text">Inkorten en fades gaan verloren. Micfragmenten zijn al opgeslagen.</string>
+    <string name="editor_discard_remix_text">Inkorten, fades en remixvolumes gaan verloren. Micfragmenten zijn al opgeslagen.</string>
     <string name="editor_discard">Weggooien</string>
     <string name="editor_keep_editing">Verder bewerken</string>
     <string name="editor_start">Begin</string>
@@ -681,6 +682,8 @@
     <string name="editor_loudness">Luidheid</string>
     <string name="editor_selection">Selectie: %1$.1f LUFS · piek %2$.1f dBFS</string>
     <string name="editor_silent">Selectie is stil</string>
+    <string name="editor_remix_export">Je exporteert je remix, niet de originele set. Met een luidheidsdoel duurt het langer, omdat de remix eerst wordt gemeten.</string>
+    <string name="editor_remix_empty">Alle tracks in je remix staan uit. Zet er eerst een aan.</string>
     <string name="editor_level_change">Niveauwijziging: %1$+.1f dB</string>
     <string name="editor_sample_rate">Samplefrequentie</string>
     <string name="editor_original_rate">Origineel (%1$s)</string>
@@ -705,6 +708,7 @@
     <string name="error_write">schrijffout</string>
     <string name="editor_no_audio">het bestand bevat geen audio</string>
     <string name="editor_track_failed">%1$s is opgeslagen, maar track %2$s is mislukt: %3$s</string>
+    <string name="editor_track_unreadable">kon track %1$s niet lezen: %2$s</string>
     <string name="editor_create_failed">kan %1$s niet maken in %2$s</string>
     <string name="editor_encoder_failed">kan de %1$s-encoder niet openen</string>
     <string name="editor_storage_failed">schrijven naar opslag mislukt</string>
@@ -828,4 +832,9 @@
     <string name="session_track_unreadable">Deze track kon niet worden gelezen, dus hij wordt niet getoond of afgespeeld.</string>
     <string name="session_tracks_hint">Dempen en solo veranderen alleen wat je hier hoort, nooit de export.</string>
     <string name="session_tracks_muted_hint">De tracks van de mixerkanalen zitten al in de set, dus ze beginnen gedempt. Zet er een op solo om hem los te horen. Dempen en solo veranderen alleen wat je hier hoort, nooit de export.</string>
+    <string name="session_remix">Remix van de tracks</string>
+    <string name="session_remix_hint">Speelt en exporteert de tracks in plaats van de set, elk op een eigen volume. Bewegingen van de crossfader en effecten of EQ op de master zitten niet in de tracks, en alles zonder eigen track ook niet, zoals de mic van de mixer. Een remix klinkt dus nooit precies als je set.</string>
+    <string name="session_remix_tracks_hint">Sleep een volume helemaal naar links om die track weg te laten. Dempen en solo veranderen alleen wat je hier hoort, nooit de export.</string>
+    <string name="session_track_stops">Stopt op %1$s en is daarna stil.</string>
+    <string name="session_track_volume_description">Volume van %1$s</string>
 </resources>
