@@ -10,6 +10,7 @@ import com.audiopro.djmrec.streaming.LiveStreamState
 import com.audiopro.djmrec.streaming.LiveVideoMode
 import com.audiopro.djmrec.streaming.MediaProgressWatchdog
 import com.audiopro.djmrec.streaming.mediaValidationFailure
+import com.audiopro.djmrec.streaming.smallerVideo
 import java.io.File
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
@@ -135,7 +136,7 @@ class TranslationsTest {
         val messages = settings.map { runCatching { it.endpoint(); it.extraEndpoints() }.exceptionOrNull()!!.message!! } +
             stages.map(::mediaValidationFailure) + listOf(stall(0, 0, 0), stall(1, 0, 1), stall(1, 1, 0)) +
             badNames.map { (name, extension) -> runCatching { RecordingNamePolicy.displayName(name, extension) }.exceptionOrNull()!!.message!! } +
-            LiveStreamState().message + LivePlatform.entries.map { it.label }.filter { it !in setOf("YouTube", "Twitch", "Mixcloud") }
+            smallerVideo(1440, 1080) + LiveStreamState().message + LivePlatform.entries.map { it.label }.filter { it !in setOf("YouTube", "Twitch", "Mixcloud") }
         messages.forEach { assertTrue(translate(it).startsWith("<"), "no template in MessageTranslator.ids for: $it") }
     }
 

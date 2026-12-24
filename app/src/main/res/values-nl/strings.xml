@@ -475,7 +475,7 @@
     <string name="live_what_viewers_see">Wat zien kijkers?</string>
     <string name="live_artwork_power">Stilstaand artwork verbruikt minder stroom dan de camera.</string>
     <string name="live_orientation">Streamoriëntatie: %1$s</string>
-    <string name="live_orientation_hint">Volgt hoe je je telefoon vasthoudt als je live gaat. De stream houdt deze vorm; de bediening op het scherm draait mee met je telefoon.</string>
+    <string name="live_orientation_hint">Volgt hoe je je telefoon vasthoudt als je live gaat. De stream houdt deze vorm: draai je de telefoon later, dan blijft het beeld rechtop, met zwarte balken.</string>
     <string name="live_mixcloud_pillarbox">De speler van Mixcloud is alleen 16:9, dus je staande camerabeeld gaat gecentreerd uit met zwarte balken aan de zijkanten. Draai de telefoon een kwartslag om het beeld te vullen.</string>
     <string name="live_video_quality">Videokwaliteit</string>
     <string name="live_stream_quality">Streamkwaliteit</string>
@@ -556,6 +556,7 @@
     <string name="live_msg_recording_video">Video opnemen naar Movies/DJMRec</string>
     <string name="live_msg_connecting">Verbinding maken met %1$s</string>
     <string name="live_msg_no_video_storage">Niet genoeg vrije opslag om video op te slaan</string>
+    <string name="live_msg_smaller_video">Deze telefoon kan %1$dp niet aan, dus het beeld is %2$dp.</string>
     <string name="live_msg_video_not_started">Kan video-opname niet starten</string>
     <string name="live_msg_storage_full">Opslag bijna vol: video gestopt zodat de audio-opname kan worden afgerond.</string>
     <string name="live_msg_storage_left">Opslag: nog ongeveer %1$d min video</string>

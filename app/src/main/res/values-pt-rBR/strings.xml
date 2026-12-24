@@ -487,7 +487,7 @@
     <string name="live_what_viewers_see">O que os espectadores vão ver?</string>
     <string name="live_artwork_power">Uma arte estática consome menos energia que a câmera.</string>
     <string name="live_orientation">Orientação da transmissão: %1$s</string>
-    <string name="live_orientation_hint">Segue a forma como você segura o celular ao entrar ao vivo. A transmissão mantém esse formato; os controles na tela giram com o celular.</string>
+    <string name="live_orientation_hint">Segue a forma como você segura o celular ao entrar ao vivo. A transmissão mantém esse formato: se você girar o celular depois, a imagem continua em pé, com faixas pretas.</string>
     <string name="live_mixcloud_pillarbox">O player do Mixcloud é só 16:9, então sua câmera na vertical sai centralizada com barras pretas nas laterais. Gire o celular de lado para preencher o quadro.</string>
     <string name="live_video_quality">Qualidade do vídeo</string>
     <string name="live_stream_quality">Qualidade da transmissão</string>
@@ -568,6 +568,7 @@
     <string name="live_msg_recording_video">Gravando vídeo em Movies/DJMRec</string>
     <string name="live_msg_connecting">Conectando a %1$s</string>
     <string name="live_msg_no_video_storage">Armazenamento livre insuficiente para salvar vídeo</string>
+    <string name="live_msg_smaller_video">Este celular não suporta %1$dp, então a imagem está em %2$dp.</string>
     <string name="live_msg_video_not_started">Não foi possível iniciar a gravação de vídeo</string>
     <string name="live_msg_storage_full">Armazenamento quase cheio: o vídeo parou para que a gravação de áudio possa terminar.</string>
     <string name="live_msg_storage_left">Armazenamento: cerca de %1$d min de vídeo restantes</string>

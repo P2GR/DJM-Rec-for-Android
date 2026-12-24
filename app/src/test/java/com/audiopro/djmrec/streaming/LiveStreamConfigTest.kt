@@ -163,6 +163,9 @@ class LiveStreamConfigTest {
             listOf(1920 to 1080, 1280 to 720, 640 to 480),
             profiles.map { it.sourceWidth to it.sourceHeight }
         )
+        // One step down at a time: a front camera that stops at 1080p keeps 1080p.
+        assertEquals(listOf(1440, 1080, 720, 480),
+            liveVideoProfiles(LiveVideoMode.FRONT_CAMERA, portrait = true, quality = LiveStreamQuality.P1440).map { it.sourceHeight })
     }
 
     private fun config(

@@ -463,7 +463,7 @@
     <string name="live_what_viewers_see">观众会看到什么？</string>
     <string name="live_artwork_power">静态图片比摄像头更省电。</string>
     <string name="live_orientation">直播方向：%1$s</string>
-    <string name="live_orientation_hint">与你开播时手持手机的方向一致。直播会保持这一画幅；屏幕上的控件会随手机旋转。</string>
+    <string name="live_orientation_hint">与你开播时手持手机的方向一致。直播会保持这一画幅：之后转动手机，画面仍会保持端正，并出现黑边。</string>
     <string name="live_mixcloud_pillarbox">Mixcloud 的播放器仅支持 16:9，因此竖持拍摄的画面会居中显示，两侧带黑边。将手机横过来即可铺满画面。</string>
     <string name="live_video_quality">视频质量</string>
     <string name="live_stream_quality">直播质量</string>
@@ -544,6 +544,7 @@
     <string name="live_msg_recording_video">正在将视频录制到 Movies/DJMRec</string>
     <string name="live_msg_connecting">正在连接到 %1$s</string>
     <string name="live_msg_no_video_storage">可用存储空间不足，无法保存视频</string>
+    <string name="live_msg_smaller_video">这部手机不支持 %1$dp，画面已改为 %2$dp。</string>
     <string name="live_msg_video_not_started">无法开始录制视频</string>
     <string name="live_msg_storage_full">存储空间即将用尽：已停止视频，以便音频录音能够完成。</string>
     <string name="live_msg_storage_left">存储空间：约剩 %1$d 分钟视频</string>

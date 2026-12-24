@@ -475,7 +475,7 @@
     <string name="live_what_viewers_see">Was sehen die Zuschauer?</string>
     <string name="live_artwork_power">Ein statisches Artwork braucht weniger Strom als die Kamera.</string>
     <string name="live_orientation">Stream-Ausrichtung: %1$s</string>
-    <string name="live_orientation_hint">Richtet sich danach, wie du dein Handy beim Livegehen hältst. Der Stream behält dieses Format; die Bedienelemente drehen sich mit deinem Handy.</string>
+    <string name="live_orientation_hint">Richtet sich danach, wie du dein Handy beim Livegehen hältst. Der Stream behält dieses Format: Drehst du das Handy später, bleibt das Bild aufrecht, mit schwarzen Balken.</string>
     <string name="live_mixcloud_pillarbox">Der Player von Mixcloud kann nur 16:9, daher wird dein hochkantes Kamerabild zentriert mit schwarzen Balken an den Seiten gesendet. Dreh das Handy quer, um das Bild zu füllen.</string>
     <string name="live_video_quality">Videoqualität</string>
     <string name="live_stream_quality">Streamqualität</string>
@@ -556,6 +556,7 @@
     <string name="live_msg_recording_video">Video wird in Movies/DJMRec aufgenommen</string>
     <string name="live_msg_connecting">Verbindung zu %1$s wird aufgebaut</string>
     <string name="live_msg_no_video_storage">Nicht genug freier Speicher zum Speichern von Video</string>
+    <string name="live_msg_smaller_video">Dieses Handy schafft kein %1$dp, deshalb ist das Bild %2$dp.</string>
     <string name="live_msg_video_not_started">Videoaufnahme konnte nicht gestartet werden</string>
     <string name="live_msg_storage_full">Speicher fast voll: Video gestoppt, damit die Audioaufnahme abgeschlossen werden kann.</string>
     <string name="live_msg_storage_left">Speicher: noch etwa %1$d Min. Video</string>

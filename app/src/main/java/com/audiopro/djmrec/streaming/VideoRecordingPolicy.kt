@@ -22,9 +22,9 @@ object VideoRecordingPolicy {
 
     fun gigabytesPerHour(videoBitrate: Int): Double = bytesPerSecond(videoBitrate) * 3600 / 1e9
 
-    /** Minutes of video that fit before [MIN_FREE_BYTES] is reached. */
-    fun minutesRemaining(freeBytes: Long, videoBitrate: Int): Long =
-        (freeBytes - MIN_FREE_BYTES).coerceAtLeast(0) / bytesPerSecond(videoBitrate) / 60
+    /** Minutes of video that fit before [MIN_FREE_BYTES] is reached, next to [otherBytesPerSecond] of audio recording. */
+    fun minutesRemaining(freeBytes: Long, videoBitrate: Int, otherBytesPerSecond: Long = 0): Long =
+        (freeBytes - MIN_FREE_BYTES).coerceAtLeast(0) / (bytesPerSecond(videoBitrate) + otherBytesPerSecond) / 60
 
     /**
      * Android 10's MediaMuxer leaves AOSP MPEG4Writer on 32-bit chunk offsets with an implicit 4 GiB

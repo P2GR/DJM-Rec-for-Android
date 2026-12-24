@@ -25,6 +25,8 @@ class VideoRecordingPolicyTest {
         assertEquals(0, VideoRecordingPolicy.minutesRemaining(VideoRecordingPolicy.MIN_FREE_BYTES, bitrate))
         val oneHourPlusReserve = VideoRecordingPolicy.MIN_FREE_BYTES + VideoRecordingPolicy.bytesPerSecond(bitrate) * 3600
         assertEquals(60, VideoRecordingPolicy.minutesRemaining(oneHourPlusReserve, bitrate))
+        // The lossless recording next to it takes its share.
+        assertEquals(30, VideoRecordingPolicy.minutesRemaining(oneHourPlusReserve, bitrate, VideoRecordingPolicy.bytesPerSecond(bitrate)))
     }
 
     @Test

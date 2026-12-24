@@ -463,7 +463,7 @@
     <string name="live_what_viewers_see">Que verront les spectateurs ?</string>
     <string name="live_artwork_power">Un visuel fixe consomme moins d\'énergie que la caméra.</string>
     <string name="live_orientation">Orientation du stream : %1$s</string>
-    <string name="live_orientation_hint">Correspond à la façon dont vous tenez votre téléphone au moment de passer en direct. Le stream garde ce format ; les commandes à l\'écran pivotent avec votre téléphone.</string>
+    <string name="live_orientation_hint">Correspond à la façon dont vous tenez votre téléphone au moment de passer en direct. Le stream garde ce format : si vous tournez le téléphone ensuite, l\'image reste droite, avec des bandes noires.</string>
     <string name="live_mixcloud_pillarbox">Le lecteur de Mixcloud est uniquement en 16:9 : votre caméra verticale est donc centrée avec des bandes noires sur les côtés. Tournez le téléphone à l\'horizontale pour remplir l\'image.</string>
     <string name="live_video_quality">Qualité vidéo</string>
     <string name="live_stream_quality">Qualité du stream</string>
@@ -543,6 +543,7 @@
     <string name="live_msg_recording_video">Enregistrement vidéo dans Movies/DJMRec</string>
     <string name="live_msg_connecting">Connexion à %1$s</string>
     <string name="live_msg_no_video_storage">Pas assez d\'espace de stockage pour sauvegarder la vidéo</string>
+    <string name="live_msg_smaller_video">Ce téléphone ne gère pas le %1$dp, l\'image est donc en %2$dp.</string>
     <string name="live_msg_video_not_started">Impossible de démarrer l\'enregistrement vidéo</string>
     <string name="live_msg_storage_full">Stockage presque plein : vidéo arrêtée pour que l\'enregistrement audio puisse se terminer.</string>
     <string name="live_msg_storage_left">Stockage : environ %1$d min de vidéo restantes</string>
