@@ -559,7 +559,7 @@
     <string name="live_msg_waiting_camera">已连接。正在等待摄像头。</string>
     <string name="live_msg_key_rejected">%1$s 拒绝了推流。请检查推流码。</string>
     <string name="live_msg_camera_failed">摄像头出错：%1$s</string>
-    <string name="live_msg_camera_disconnected">摄像头已断开</string>
+    <string name="live_msg_camera_disconnected">其他应用占用了摄像头，视频已停止。</string>
     <string name="live_msg_no_pcm">混音台的声音没有传到直播。请检查混音台和数据线，然后重新开播。</string>
     <string name="live_msg_no_aac">手机无法发送声音。请重新开播。</string>
     <string name="live_msg_no_h264">手机无法发送画面。请选择较低的画质，然后重新开播。</string>

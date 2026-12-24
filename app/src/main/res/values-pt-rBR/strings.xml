@@ -583,7 +583,7 @@
     <string name="live_msg_waiting_camera">Conectado. Aguardando a câmera.</string>
     <string name="live_msg_key_rejected">%1$s recusou a transmissão. Verifique sua chave de transmissão.</string>
     <string name="live_msg_camera_failed">Falha na câmera: %1$s</string>
-    <string name="live_msg_camera_disconnected">Câmera desconectada</string>
+    <string name="live_msg_camera_disconnected">Outro app assumiu a câmera, então o vídeo parou.</string>
     <string name="live_msg_no_pcm">O som do mixer não está chegando à transmissão. Verifique o mixer e o cabo e entre ao vivo de novo.</string>
     <string name="live_msg_no_aac">O celular não conseguiu enviar o som. Entre ao vivo de novo.</string>
     <string name="live_msg_no_h264">O celular não conseguiu enviar a imagem. Escolha uma qualidade menor e entre ao vivo de novo.</string>

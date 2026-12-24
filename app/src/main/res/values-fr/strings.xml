@@ -558,7 +558,7 @@
     <string name="live_msg_waiting_camera">Connecté. En attente de la caméra.</string>
     <string name="live_msg_key_rejected">%1$s a refusé le stream. Vérifiez votre clé de stream.</string>
     <string name="live_msg_camera_failed">Échec de la caméra : %1$s</string>
-    <string name="live_msg_camera_disconnected">Caméra déconnectée</string>
+    <string name="live_msg_camera_disconnected">Une autre appli a pris la caméra, la vidéo s\'est donc arrêtée.</string>
     <string name="live_msg_no_pcm">Le son de la table de mixage n\'arrive pas dans le stream. Vérifiez la table de mixage et son câble, puis relancez le direct.</string>
     <string name="live_msg_no_aac">Le téléphone n\'a pas pu envoyer le son. Relancez le direct.</string>
     <string name="live_msg_no_h264">Le téléphone n\'a pas pu envoyer l\'image. Choisissez une qualité inférieure, puis relancez le direct.</string>

@@ -33,7 +33,12 @@ internal class PcmFrameClock(private val sampleRate: Int) {
         }
         // The first sound of a stream often waited while the phone was busy starting, so what follows comes early.
         // Cut the difference at once: trimmed one frame at a time, sound lags behind the picture for minutes.
+        // The same goes for sound that still turns up after its gap was preserved.
         val early = time - start
+        if (early > GAP_US) {
+            origin = time
+            frames = 0
+        }
         val cut = if (frames < 2L * sampleRate && early > DRIFT_LIMIT_US) (early * sampleRate / 1_000_000).toInt() * 4 + 4 else 0
         if (cut >= pcm.size) return null
         drift += (early - drift) * SMOOTHING

@@ -558,7 +558,7 @@
     <string name="live_msg_waiting_camera">Conectado. Esperando la cámara.</string>
     <string name="live_msg_key_rejected">%1$s ha rechazado la transmisión. Comprueba tu clave de transmisión.</string>
     <string name="live_msg_camera_failed">Error de la cámara: %1$s</string>
-    <string name="live_msg_camera_disconnected">Cámara desconectada</string>
+    <string name="live_msg_camera_disconnected">Otra app ha tomado el control de la cámara, así que el vídeo se ha detenido.</string>
     <string name="live_msg_no_pcm">El sonido del mezclador no llega a la transmisión. Comprueba el mezclador y su cable y vuelve a emitir en directo.</string>
     <string name="live_msg_no_aac">El teléfono no pudo enviar el sonido. Vuelve a emitir en directo.</string>
     <string name="live_msg_no_h264">El teléfono no pudo enviar la imagen. Elige una calidad más baja y vuelve a emitir en directo.</string>

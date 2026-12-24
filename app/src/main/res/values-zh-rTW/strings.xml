@@ -559,7 +559,7 @@
     <string name="live_msg_waiting_camera">已連線。正在等待相機。</string>
     <string name="live_msg_key_rejected">%1$s 拒絕了串流。請檢查串流金鑰。</string>
     <string name="live_msg_camera_failed">相機發生錯誤：%1$s</string>
-    <string name="live_msg_camera_disconnected">相機已中斷連線</string>
+    <string name="live_msg_camera_disconnected">其他應用程式占用了相機，影片已停止。</string>
     <string name="live_msg_no_pcm">混音器的聲音沒有傳到直播。請檢查混音器和傳輸線，然後重新開播。</string>
     <string name="live_msg_no_aac">手機無法傳送聲音。請重新開播。</string>
     <string name="live_msg_no_h264">手機無法傳送畫面。請選擇較低的畫質，然後重新開播。</string>

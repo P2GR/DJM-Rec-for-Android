@@ -571,7 +571,7 @@
     <string name="live_msg_waiting_camera">Verbunden. Warte auf die Kamera.</string>
     <string name="live_msg_key_rejected">%1$s hat den Stream abgelehnt. Prüfe deinen Streamschlüssel.</string>
     <string name="live_msg_camera_failed">Kamerafehler: %1$s</string>
-    <string name="live_msg_camera_disconnected">Kamera getrennt</string>
+    <string name="live_msg_camera_disconnected">Eine andere App hat die Kamera übernommen, deshalb wurde das Video beendet.</string>
     <string name="live_msg_no_pcm">Vom Mixer kommt kein Ton im Stream an. Prüfe den Mixer und sein Kabel und geh dann noch einmal live.</string>
     <string name="live_msg_no_aac">Das Telefon konnte den Ton nicht senden. Geh noch einmal live.</string>
     <string name="live_msg_no_h264">Das Telefon konnte das Bild nicht senden. Wähle eine niedrigere Qualität und geh dann noch einmal live.</string>

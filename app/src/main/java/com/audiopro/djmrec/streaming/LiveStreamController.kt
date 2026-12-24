@@ -900,7 +900,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
                 }
 
                 override fun onCameraDisconnected() {
-                    onFailure("Camera disconnected")
+                    onFailure("Another app took over the camera, so the video stopped.")
                 }
             })
             enableFrameCaptureCallback(object : FrameCapturedCallback {
