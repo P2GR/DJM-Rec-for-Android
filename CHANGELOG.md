@@ -2,7 +2,34 @@
 
 ## Unreleased
 
+### New
+- **Multitrack tells you when a track goes wrong.** A lane says *Not recording* when its file
+  could not be made or stopped on the way, and *No sound yet* when nothing has come in. The set
+  itself always continues.
+- **Delete silent tracks after the set.** When tracks held no sound at all, the saved-set message
+  names them and removes their files with one tap.
+- **See how long you can still record.** The recorder shows the time that fits on your phone,
+  counting your format, tracks, phone mic and MP3 copy.
+
+### Improved
+- **The camera picture stays upright however you hold your phone**, in streams and in saved videos,
+  also with rotation lock on. A stream keeps the shape it started in, so after turning the phone
+  there are black bars.
+- **Viewers can read what you hold up to the front camera.** They no longer see it mirrored. Your
+  own preview still works as a mirror.
+- **The app says when your phone cannot do the video size you chose**, and tries 1080p before 720p.
+- **Storage estimates for video count the audio recording too**, and storage warnings also show
+  while you stream.
+- **Back goes one step back.** From Go Live, Recordings, Settings or Support it returns to the
+  recorder instead of closing the app, and in the Go Live setup it returns to the previous step.
+- **Calmer screens.** Multitrack lanes, messages, setup options, Go Live fields, camera controls
+  and the recordings list fade or unfold instead of jumping.
+- **Smoother multitrack meters**, with a peak mark that stays for a moment and a clip light.
+- **The limiter warning stays readable** instead of flickering on every beat.
+
 ### Fixed
+- **Sound no longer runs ahead of the picture** in streams and videos after the phone was busy.
+- **Power saving closes cleanly.** The mixer name no longer slides under the top bar.
 - **The recorder no longer says "no signal" between the kicks.** Before you pressed Record, the
   label above the waveform kept jumping between *INPUT LIVE* and *ARMED / NO SIGNAL* when a track
   was silent between its kicks, and the notification could say *Waiting for mixer signal* while
