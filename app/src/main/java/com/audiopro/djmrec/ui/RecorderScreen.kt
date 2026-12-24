@@ -261,7 +261,8 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
     // also stops the native waveform analyzer) while capture keeps running untouched.
     AnimatedContent(
         targetState = powerSave,
-        transitionSpec = { DjmRecMotion.fadeTransform(reduced = reducedMotion) },
+        // No size animation: while the bars slide back it is taller than the space left, which pushes the page under the top bar.
+        transitionSpec = { DjmRecMotion.fadeTransform(reduced = reducedMotion) using null },
         label = "powerSave"
     ) { powerSaveOn ->
     if (powerSaveOn) {
