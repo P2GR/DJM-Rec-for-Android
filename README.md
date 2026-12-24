@@ -65,7 +65,8 @@ track next to the master, for example each deck post-fader, ready to mix again i
   Other mixers and USB interfaces record their pairs as they are routed on the device.
 - Tap **MASTER** to also save the master as it arrives, without gain or limiter.
 - In **Sets**, a set's tracks are shared, exported, renamed and deleted with it, and the set
-  editor trims them with the set.
+  editor trims them with the set. Turn on **Remix from the tracks** there to play and export the
+  tracks instead of the set, each at its own volume.
 - Needs an input with more than 2 channels. A stereo-only input has nothing extra to record.
 
 ## Phone mic
@@ -90,7 +91,7 @@ the phone's built-in mic, on its own track next to the set.
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Safe capture</h3><p>-1 dBFS safety limiter, 15-second pre-record buffer, leading-silence trim and auto-stop.</p></td>
-    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Every track in its own lane with mute and solo; trim, fades and loudness normalization (BS.1770 LUFS); bring in parts of the phone mic; export to MP3, WAV or FLAC at the original rate or 48/44.1 kHz, 24- or 16-bit. Track markers become a cue sheet or YouTube chapters.</p></td>
+    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Every track in its own lane with mute and solo; remix a set with a volume per track; trim, fades and loudness normalization (BS.1770 LUFS); bring in parts of the phone mic; export to MP3, WAV or FLAC at the original rate or 48/44.1 kHz, 24- or 16-bit. Track markers become a cue sheet or YouTube chapters.</p></td>
     <td width="33%" valign="top"><h3>🔴 Livestream &amp; video</h3><p>YouTube, Twitch, Mixcloud, RTMP and SRT streaming, several destinations at once, with local recording and one MP4 video per set.</p></td>
   </tr>
   <tr>

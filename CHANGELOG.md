@@ -1,8 +1,18 @@
 # Changelog
 
-## Unreleased
+## v0.50.0 (2026-12-24)
+
+Remix a multitrack set with a volume per track, see at once when a track goes wrong, and film or
+stream with the picture upright however you hold your phone.
 
 ### New
+- **Remix a set from its tracks.** Turn on *Remix from the tracks* in the set editor and give
+  every track its own volume, from Off to +12 dB. You hear it while playing, and the export is
+  always a new file. Crossfader moves, effects and EQ on the master are not in the tracks, so a
+  remix never sounds exactly like your set. On the DJM-V10, 750, 850, 900NXS and 900SRT, channel 1
+  has no track of its own and is missing from a remix.
+- **Your stream goes on when another app takes the camera.** The sound continues and viewers see
+  the last picture until the camera is free again. Videos you save go on the same way.
 - **Multitrack tells you when a track goes wrong.** A lane says *Not recording* when its file
   could not be made or stopped on the way, and *No sound yet* when nothing has come in. The set
   itself always continues.
@@ -22,6 +32,7 @@
   while you stream.
 - **Back goes one step back.** From Go Live, Recordings, Settings or Support it returns to the
   recorder instead of closing the app, and in the Go Live setup it returns to the previous step.
+- **The set editor shows when a track stopped** before the end of the set.
 - **Calmer screens.** Multitrack lanes, messages, setup options, Go Live fields, camera controls
   and the recordings list fade or unfold instead of jumping.
 - **Smoother multitrack meters**, with a peak mark that stays for a moment and a clip light.
@@ -29,6 +40,10 @@
 
 ### Fixed
 - **Sound no longer runs ahead of the picture** in streams and videos after the phone was busy.
+- **Sets with many FLAC tracks play better in the editor**, with far fewer gaps and a faster start
+  after a jump.
+- **The Export screen stays in view.** It could disappear when an export started, with its
+  progress and cancel button.
 - **Power saving closes cleanly.** The mixer name no longer slides under the top bar.
 - **The recorder no longer says "no signal" between the kicks.** Before you pressed Record, the
   label above the waveform kept jumping between *INPUT LIVE* and *ARMED / NO SIGNAL* when a track
