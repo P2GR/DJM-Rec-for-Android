@@ -9,11 +9,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -289,6 +294,10 @@ private fun SessionScreen(analysis: EditorAnalysis, state: EditorState, session:
         },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetGesturesEnabled = !exporting,
+        // Kept below the status bar: with its own top inset, a sheet that ends there resizes as it moves and can
+        // vanish when an export shrinks it, with the progress and the cancel button.
+        modifier = Modifier.statusBarsPadding(),
+        contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom) },
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = !exporting, shouldDismissOnClickOutside = !exporting)
     ) {
         Column(Modifier.fillMaxWidth().animateContentSize().verticalScroll(rememberScrollState()).padding(20.dp),
