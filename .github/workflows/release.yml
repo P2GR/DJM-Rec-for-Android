@@ -120,14 +120,3 @@ jobs:
           gh release create "$GITHUB_REF_NAME"
           "$APK_RELEASE" "$APK_RELEASE.sha256"
           --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md" --title "$GITHUB_REF_NAME"
-
-      # One time, for v0.50.1: remove this step afterwards.
-      - name: Remove debug APKs from older releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          gh release list --limit 100 --exclude-drafts --json tagName --jq '.[].tagName' | while read -r TAG; do
-            gh release view "$TAG" --json assets --jq '.assets[].name' < /dev/null | { grep -E -- '-debug\.apk(\.sha256)?$' || true; } |
-              while read -r ASSET; do gh release delete-asset "$TAG" "$ASSET" --yes < /dev/null; sleep 1; done
-          done
