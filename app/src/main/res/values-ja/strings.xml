@@ -733,6 +733,7 @@
     <!-- %1$s: edited file name; %2$s: track name; %3$s: what went wrong -->
     <string name="editor_track_failed">%1$s は保存されましたが、トラック%2$sでエラーが発生しました：%3$s</string>
     <string name="editor_track_unreadable">トラック%1$sを読み込めませんでした: %2$s</string>
+    <string name="editor_music_failed">スマートフォンのマイクから音楽を取り除けませんでした</string>
     <!-- %1$s: file name; %2$s: folder -->
     <string name="editor_create_failed">%2$s に %1$s を作成できませんでした</string>
     <string name="editor_encoder_failed">%1$s エンコーダーを開けませんでした</string>
@@ -822,6 +823,10 @@
     </plurals>
     <string name="mic_editor_overview">セット全体とマイク区間。タップするとその位置に移動します。</string>
     <string name="mic_editor_show_timeline">タイムラインを表示</string>
+    <string name="mic_editor_remove_music">音楽を取り除く</string>
+    <string name="mic_editor_remove_music_hint">マイクからセットの音を取り除き、声や観客の音を残します。音楽がわずかに残ることがあります。</string>
+    <string name="mic_editor_remove_music_unavailable">このセットでは使えません。マイクを自動で位置合わせできませんでした。</string>
+    <string name="mic_editor_removing_music">音楽を取り除いています: %1$d%%。まだ終わっていない部分では、マイクは無音です。</string>
     <string name="mic_editor_align_hint">マイクはセットに自動で位置合わせされます。マイク区間の音が二重に聞こえる場合は微調整してください。</string>
     <string name="mic_editor_align_failed">マイクを自動で位置合わせできませんでした。マイク区間の音が二重に聞こえなくなるまで微調整してください。</string>
     <string name="mic_editor_mic_earlier">マイクを1 ms早める</string>

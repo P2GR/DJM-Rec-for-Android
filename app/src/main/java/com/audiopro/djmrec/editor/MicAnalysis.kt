@@ -44,6 +44,9 @@ class MicAnalysis internal constructor(
     @Volatile var mix: MicMix = MicMix()
         internal set
 
+    /** The mic without the set's music; null when the two would not line up. */
+    internal var clean: CleanMic? = null
+
     /** Level a new section starts at. */
     val sectionGainDb: Float by lazy { sectionGainDb(hopPeaks) }
 }

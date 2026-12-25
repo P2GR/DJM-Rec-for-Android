@@ -681,6 +681,7 @@
     <string name="editor_no_audio">檔案中沒有音訊</string>
     <string name="editor_track_failed">%1$s 已儲存，但音軌 %2$s 失敗：%3$s</string>
     <string name="editor_track_unreadable">無法讀取音軌 %1$s：%2$s</string>
+    <string name="editor_music_failed">無法從手機麥克風中去除音樂</string>
     <string name="editor_create_failed">無法在 %2$s 中建立 %1$s</string>
     <string name="editor_encoder_failed">無法開啟 %1$s 編碼器</string>
     <string name="editor_storage_failed">儲存空間寫入失敗</string>
@@ -764,6 +765,10 @@
     </plurals>
     <string name="mic_editor_overview">整段混音及其麥克風片段。輕觸即可跳到該時間點。</string>
     <string name="mic_editor_show_timeline">顯示時間軸</string>
+    <string name="mic_editor_remove_music">去除音樂</string>
+    <string name="mic_editor_remove_music_hint">從麥克風裡去掉你的混音，留下人聲和現場觀眾的聲音。可能會殘留一點音樂。</string>
+    <string name="mic_editor_remove_music_unavailable">這段混音無法使用：麥克風未能自動對齊。</string>
+    <string name="mic_editor_removing_music">正在去除音樂：%1$d%%。尚未完成的部分，麥克風保持靜音。</string>
     <string name="mic_editor_align_hint">麥克風會自動與混音對齊。如果麥克風片段聽起來像有回音，請微調。</string>
     <string name="mic_editor_align_failed">無法自動對齊麥克風。請微調，直到麥克風片段聽起來不再有回音。</string>
     <string name="mic_editor_mic_earlier">麥克風提前 1 ms</string>

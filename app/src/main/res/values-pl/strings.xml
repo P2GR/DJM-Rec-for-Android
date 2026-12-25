@@ -732,6 +732,7 @@
     <string name="editor_no_audio">plik nie zawiera dźwięku</string>
     <string name="editor_track_failed">Zapisano %1$s, ale wystąpił błąd ścieżki %2$s: %3$s</string>
     <string name="editor_track_unreadable">nie udało się odczytać ścieżki %1$s: %2$s</string>
+    <string name="editor_music_failed">nie udało się usunąć muzyki z mikrofonu telefonu</string>
     <string name="editor_create_failed">nie udało się utworzyć %1$s w %2$s</string>
     <string name="editor_encoder_failed">nie udało się otworzyć kodera %1$s</string>
     <string name="editor_storage_failed">błąd zapisu w pamięci</string>
@@ -818,6 +819,10 @@
     </plurals>
     <string name="mic_editor_overview">Cały set z fragmentami mikrofonu. Dotknij, aby przejść do wybranego momentu.</string>
     <string name="mic_editor_show_timeline">Pokaż oś czasu</string>
+    <string name="mic_editor_remove_music">Usuń muzykę</string>
+    <string name="mic_editor_remove_music_hint">Usuwa twój set z mikrofonu i zostawia głosy oraz publiczność. Mogą pozostać ciche ślady muzyki.</string>
+    <string name="mic_editor_remove_music_unavailable">Niemożliwe dla tego setu: nie udało się automatycznie wyrównać mikrofonu.</string>
+    <string name="mic_editor_removing_music">Usuwanie muzyki: %1$d%%. Tam, gdzie jeszcze trwa, mikrofon jest wyciszony.</string>
     <string name="mic_editor_align_hint">Mikrofon jest automatycznie wyrównywany do setu. Przesuń go lekko, jeśli fragmenty mikrofonu brzmią podwójnie.</string>
     <string name="mic_editor_align_failed">Nie udało się automatycznie wyrównać mikrofonu. Przesuwaj go, aż fragmenty mikrofonu przestaną brzmieć podwójnie.</string>
     <string name="mic_editor_mic_earlier">Mikrofon 1 ms wcześniej</string>

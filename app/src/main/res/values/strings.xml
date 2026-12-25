@@ -759,6 +759,7 @@
     <string name="editor_track_failed">%1$s was saved, but track %2$s failed: %3$s</string>
     <!-- %1$s: track file name; %2$s: what went wrong -->
     <string name="editor_track_unreadable">could not read track %1$s: %2$s</string>
+    <string name="editor_music_failed">could not take the music out of the phone mic</string>
     <!-- %1$s: file name; %2$s: folder -->
     <string name="editor_create_failed">could not create %1$s in %2$s</string>
     <string name="editor_encoder_failed">could not open the %1$s encoder</string>
@@ -861,6 +862,12 @@
     </plurals>
     <string name="mic_editor_overview">Whole set with its mic sections. Tap to jump to a moment.</string>
     <string name="mic_editor_show_timeline">Show the timeline</string>
+
+    <!-- Taking the music out -->
+    <string name="mic_editor_remove_music">Remove the music</string>
+    <string name="mic_editor_remove_music_hint">Takes your set out of the mic and leaves the voices and the crowd. Faint traces of the music can stay.</string>
+    <string name="mic_editor_remove_music_unavailable">Not possible for this set: the mic could not be lined up automatically.</string>
+    <string name="mic_editor_removing_music">Removing the music: %1$d%%. The mic is silent where this is not done yet.</string>
 
     <!-- Alignment -->
     <string name="mic_editor_offset" translatable="false">%1$s ms</string>

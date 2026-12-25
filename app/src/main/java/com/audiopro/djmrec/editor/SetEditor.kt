@@ -23,9 +23,11 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlin.coroutines.coroutineContext
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToLong
 import kotlin.random.Random
 
@@ -63,12 +65,15 @@ class EditorAnalysis internal constructor(
 class TrackAnalysis internal constructor(val track: LibraryTrack, val hopBands: ByteArray?)
 
 sealed interface EditorState {
+    /** The read set, in every state that has one. */
+    val analysis: EditorAnalysis? get() = null
+
     data object Idle : EditorState
     data class Analyzing(val recording: LibraryRecording, val progress: Float) : EditorState
-    data class Ready(val analysis: EditorAnalysis) : EditorState
-    data class Exporting(val analysis: EditorAnalysis, val progress: Float) : EditorState
-    data class Exported(val analysis: EditorAnalysis, val uri: Uri, val displayName: String) : EditorState
-    data class Failed(val message: String, val analysis: EditorAnalysis?) : EditorState
+    data class Ready(override val analysis: EditorAnalysis) : EditorState
+    data class Exporting(override val analysis: EditorAnalysis, val progress: Float) : EditorState
+    data class Exported(override val analysis: EditorAnalysis, val uri: Uri, val displayName: String) : EditorState
+    data class Failed(val message: String, override val analysis: EditorAnalysis?) : EditorState
 }
 
 /**
@@ -92,7 +97,7 @@ object SetEditor {
 
     fun open(context: Context, recording: LibraryRecording) {
         val appContext = context.applicationContext
-        job?.cancel()
+        close()
         this.recording = recording
         _state.value = EditorState.Analyzing(recording, 0f)
         job = scope.launch {
@@ -140,6 +145,7 @@ object SetEditor {
     fun close() {
         job?.cancel()
         job = null
+        _state.value.analysis?.mic?.clean?.hear(emptyList())
         recording = null
         _state.value = EditorState.Idle
     }
@@ -147,7 +153,10 @@ object SetEditor {
     private suspend fun analyze(context: Context, recording: LibraryRecording): EditorAnalysis {
         val analysis = AnalysisCache.read(context, recording)
             ?: readSet(context, recording).also { AnalysisCache.write(context, recording, it) }
-        analysis.mic?.let { it.mix = lineUp(context, recording, it.autoOffsetMicros) }
+        analysis.mic?.let { mic ->
+            mic.mix = lineUp(context, recording, mic.autoOffsetMicros)
+            mic.clean = mic.autoOffsetMicros?.let { CleanMic.of(context, recording, mic.track, analysis.sampleRate, it) }
+        }
         return analysis
     }
 
@@ -262,11 +271,19 @@ object SetEditor {
         val rate = settings.sampleRate?.takeIf { it < analysis.sampleRate } ?: analysis.sampleRate
         // The mic sections go into the set before trim, level and limiter, so all of those apply to the mix.
         val mic = analysis.mic?.let { it.track to MicMixStore.read(context, recording.uri) }?.takeIf { it.second.sections.isNotEmpty() }
-        val envelope = MicEnvelope(mic?.second?.sections.orEmpty(), analysis.sampleRate)
+        val sections = mic?.second?.sections.orEmpty()
+        val envelope = MicEnvelope(sections, analysis.sampleRate)
         val remix = settings.remix.orEmpty()
         val gains = doubleArrayOf(if (settings.remix == null) 1.0 else 0.0) + remix.map { EditMath.dbToLinear(it.second.toDouble()) } + 1.0
-        fun openMix(startFrame: Long) = SetMixer.open(context, recording, remix.map { it.first }, mic?.first, startFrame,
-            MicFeed.offsetFrames(mic?.second?.offsetMicros, analysis.sampleRate), { gains }, { envelope })
+        val micOffset = MicFeed.offsetFrames(mic?.second?.offsetMicros, analysis.sampleRate)
+        val clean = analysis.mic?.clean?.takeIf { mic?.second?.withoutMusic == true }
+        // Taking the music out is slow: only for what the trim keeps.
+        clean?.hear(sections.map {
+            it.copy(startMillis = max(it.startMillis, settings.trimStartMillis), endMillis = min(it.endMillis, keptEnd))
+        }.filter { it.endMillis > it.startMillis }, micOffset, settings.trimStartMillis)
+        val job = coroutineContext.job
+        fun openMix(startFrame: Long) = SetMixer.open(context, recording, remix.map { it.first }, startFrame, { gains }, { envelope },
+            openMic = mic?.let { { MicFeed.open(context, it.first, startFrame, micOffset, clean, job::isActive) } })
         val lufs = if (!measure) analysis.loudnessLufs(settings.trimStartMillis, keptEnd) else {
             val from = EditMath.millisToFrames(settings.trimStartMillis, analysis.sampleRate)
             openMix(from).use { mix ->

@@ -698,6 +698,7 @@
     <string name="editor_no_audio">het bestand bevat geen audio</string>
     <string name="editor_track_failed">%1$s is opgeslagen, maar track %2$s is mislukt: %3$s</string>
     <string name="editor_track_unreadable">kon track %1$s niet lezen: %2$s</string>
+    <string name="editor_music_failed">kon de muziek niet uit de telefoonmicrofoon halen</string>
     <string name="editor_create_failed">kan %1$s niet maken in %2$s</string>
     <string name="editor_encoder_failed">kan de %1$s-encoder niet openen</string>
     <string name="editor_storage_failed">schrijven naar opslag mislukt</string>
@@ -783,6 +784,10 @@
     </plurals>
     <string name="mic_editor_overview">Hele set met zijn micfragmenten. Tik om naar een moment te springen.</string>
     <string name="mic_editor_show_timeline">Tijdlijn tonen</string>
+    <string name="mic_editor_remove_music">Muziek verwijderen</string>
+    <string name="mic_editor_remove_music_hint">Haalt je set uit de mic en laat stemmen en publiek over. Er kunnen zachte restjes van de muziek achterblijven.</string>
+    <string name="mic_editor_remove_music_unavailable">Kan niet bij deze set: de mic kon niet automatisch worden uitgelijnd.</string>
+    <string name="mic_editor_removing_music">Muziek verwijderen: %1$d%%. Waar dat nog niet klaar is, blijft de mic stil.</string>
     <string name="mic_editor_align_hint">De mic wordt automatisch uitgelijnd met de set. Stel hem bij als micfragmenten dubbel klinken.</string>
     <string name="mic_editor_align_failed">De mic kon niet automatisch worden uitgelijnd. Stel hem bij tot micfragmenten niet meer dubbel klinken.</string>
     <string name="mic_editor_mic_earlier">Mic 1 ms eerder</string>

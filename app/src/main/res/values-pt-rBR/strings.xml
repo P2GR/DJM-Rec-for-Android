@@ -715,6 +715,7 @@
     <string name="editor_no_audio">o arquivo não contém áudio</string>
     <string name="editor_track_failed">%1$s foi salvo, mas a faixa %2$s falhou: %3$s</string>
     <string name="editor_track_unreadable">não foi possível ler a faixa %1$s: %2$s</string>
+    <string name="editor_music_failed">não foi possível tirar a música do microfone do celular</string>
     <string name="editor_create_failed">não foi possível criar %1$s em %2$s</string>
     <string name="editor_encoder_failed">não foi possível abrir o codificador %1$s</string>
     <string name="editor_storage_failed">falha ao escrever no armazenamento</string>
@@ -800,6 +801,10 @@
     </plurals>
     <string name="mic_editor_overview">Set inteiro com os trechos do microfone. Toque para ir até um momento.</string>
     <string name="mic_editor_show_timeline">Mostrar a linha do tempo</string>
+    <string name="mic_editor_remove_music">Remover a música</string>
+    <string name="mic_editor_remove_music_hint">Tira o seu set do microfone e deixa as vozes e o público. Podem sobrar leves vestígios da música.</string>
+    <string name="mic_editor_remove_music_unavailable">Não é possível neste set: o microfone não pôde ser alinhado automaticamente.</string>
+    <string name="mic_editor_removing_music">Removendo a música: %1$d%%. O microfone fica em silêncio onde ainda não terminou.</string>
     <string name="mic_editor_align_hint">O microfone é alinhado com o set automaticamente. Faça um ajuste fino se os trechos do microfone soarem duplicados.</string>
     <string name="mic_editor_align_failed">Não foi possível alinhar o microfone automaticamente. Ajuste até os trechos do microfone não soarem mais duplicados.</string>
     <string name="mic_editor_mic_earlier">Microfone 1 ms antes</string>

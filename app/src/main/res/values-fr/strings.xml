@@ -687,6 +687,7 @@
     <string name="editor_no_audio">le fichier ne contient pas d\'audio</string>
     <string name="editor_track_failed">%1$s a été sauvegardé, mais la piste %2$s a échoué : %3$s</string>
     <string name="editor_track_unreadable">impossible de lire la piste %1$s : %2$s</string>
+    <string name="editor_music_failed">impossible de retirer la musique du micro du téléphone</string>
     <string name="editor_create_failed">impossible de créer %1$s dans %2$s</string>
     <string name="editor_encoder_failed">impossible d\'ouvrir l\'encodeur %1$s</string>
     <string name="editor_storage_failed">échec de l\'écriture sur le stockage</string>
@@ -769,6 +770,10 @@
     </plurals>
     <string name="mic_editor_overview">Tout le set avec ses sections micro. Appuyez pour aller à un moment.</string>
     <string name="mic_editor_show_timeline">Afficher la chronologie</string>
+    <string name="mic_editor_remove_music">Supprimer la musique</string>
+    <string name="mic_editor_remove_music_hint">Retire votre set du micro et garde les voix et le public. De légères traces de musique peuvent rester.</string>
+    <string name="mic_editor_remove_music_unavailable">Impossible pour ce set : le micro n\'a pas pu être aligné automatiquement.</string>
+    <string name="mic_editor_removing_music">Suppression de la musique : %1$d %%. Le micro reste muet là où ce n\'est pas encore terminé.</string>
     <string name="mic_editor_align_hint">Le micro est aligné automatiquement sur le set. Décalez-le si les sections micro sonnent en double.</string>
     <string name="mic_editor_align_failed">Le micro n\'a pas pu être aligné automatiquement. Décalez-le jusqu\'à ce que les sections micro ne sonnent plus en double.</string>
     <string name="mic_editor_mic_earlier">Micro 1 ms plus tôt</string>

@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.51.0 (2026-12-25)
+
+Take the booth music out of your phone mic and keep the crowd.
+
+### New
+- **Take the music out of the phone mic.** Turn on *Remove the music* under *Phone mic* in the set
+  editor, and the mic parts you add keep the voices and the crowd without the loud booth sound. The
+  app knows your set, so it subtracts it from what the mic heard. It happens on your phone, only for
+  the parts you use, and it works on sets you recorded before. Faint traces of the music can stay.
+
+### Improved
+- **The screen stays on while an export runs**, so your phone does not fall asleep halfway.
+
 ## v0.50.1 (2026-12-25)
 
 Film with both cameras at once, find your videos and older sets in Recordings, control a set from

@@ -68,6 +68,13 @@ c++ -std=c++17 -Iapp/src/main/cpp app/src/test/cpp/ChannelActivityTest.cpp -o ch
 ./channel-test
 ```
 
+Taking the set's music out of the phone mic, in a pretend booth:
+
+```sh
+c++ -std=c++17 -O3 -ffast-math -Iapp/src/main/cpp app/src/test/cpp/MusicRemoverTest.cpp -o music-test
+./music-test
+```
+
 Production builds require an untracked `app/google-services.json`. For GitHub releases, store its
 base64-encoded contents in the `GOOGLE_SERVICES_JSON_BASE64` repository secret. The release workflow
 reconstructs the file only on the runner and uploads native symbols to Firebase Crashlytics.

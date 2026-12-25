@@ -20,7 +20,9 @@ data class MicSection(
 data class MicMix(
     val sections: List<MicSection> = emptyList(),
     /** How late the mic hears the set, in microseconds; null until the editor has lined it up. */
-    val offsetMicros: Long? = null
+    val offsetMicros: Long? = null,
+    /** The set's music is taken out of the mic. */
+    val withoutMusic: Boolean = false
 )
 
 /**
@@ -57,6 +59,7 @@ object MicMixStore {
 
     internal fun encode(mix: MicMix): JSONObject = JSONObject().apply {
         mix.offsetMicros?.let { put("offsetMicros", it) }
+        put("withoutMusic", mix.withoutMusic)
         put("sections", JSONArray().apply {
             mix.sections.forEach { section ->
                 put(JSONObject().put("startMillis", section.startMillis).put("endMillis", section.endMillis)
@@ -74,7 +77,8 @@ object MicMixStore {
                     item.optDouble("gainDb", DEFAULT_GAIN_DB.toDouble()).toFloat(),
                     item.optLong("fadeMillis", DEFAULT_FADE_MILLIS))
             }.filter { it.endMillis > it.startMillis }.sortedBy { it.startMillis },
-            offsetMicros = if (json.has("offsetMicros")) json.getLong("offsetMicros") else null
+            offsetMicros = if (json.has("offsetMicros")) json.getLong("offsetMicros") else null,
+            withoutMusic = json.optBoolean("withoutMusic")
         )
     }
 }

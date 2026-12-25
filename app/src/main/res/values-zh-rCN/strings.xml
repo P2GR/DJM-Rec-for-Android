@@ -681,6 +681,7 @@
     <string name="editor_no_audio">文件中没有音频</string>
     <string name="editor_track_failed">%1$s 已保存，但音轨 %2$s 失败：%3$s</string>
     <string name="editor_track_unreadable">无法读取音轨 %1$s：%2$s</string>
+    <string name="editor_music_failed">无法从手机麦克风中去除音乐</string>
     <string name="editor_create_failed">无法在 %2$s 中创建 %1$s</string>
     <string name="editor_encoder_failed">无法打开 %1$s 编码器</string>
     <string name="editor_storage_failed">存储写入失败</string>
@@ -764,6 +765,10 @@
     </plurals>
     <string name="mic_editor_overview">整段混音及其麦克风片段。点按可跳转到相应时刻。</string>
     <string name="mic_editor_show_timeline">显示时间线</string>
+    <string name="mic_editor_remove_music">去除音乐</string>
+    <string name="mic_editor_remove_music_hint">从麦克风里去掉你的混音，留下人声和现场观众的声音。可能会残留一点音乐。</string>
+    <string name="mic_editor_remove_music_unavailable">这段混音无法使用：麦克风未能自动对齐。</string>
+    <string name="mic_editor_removing_music">正在去除音乐：%1$d%%。尚未完成的部分，麦克风保持静音。</string>
     <string name="mic_editor_align_hint">麦克风会自动与混音对齐。如果麦克风片段听起来像有回声，请微调。</string>
     <string name="mic_editor_align_failed">无法自动对齐麦克风。请微调，直到麦克风片段听起来不再有回声。</string>
     <string name="mic_editor_mic_earlier">麦克风提前 1 ms</string>

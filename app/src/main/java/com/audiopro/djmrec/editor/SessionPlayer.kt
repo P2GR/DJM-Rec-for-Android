@@ -21,13 +21,13 @@ internal class SessionPlayer(
     private val context: Context,
     private val recording: LibraryRecording,
     private val tracks: List<LibraryTrack>,
-    private val micTrack: LibraryTrack?,
+    private val mic: MicAnalysis?,
     private val sampleRate: Int
 ) {
     @Volatile private var envelope = MicEnvelope(emptyList(), sampleRate)
     /** Linear listening gain per source: the set, then [tracks], then the mic. */
     @Volatile private var gains = DoubleArray(tracks.size + 2) { 1.0 }
-    private var offsetFrames = 0L
+    private var mix = MicMix()
     private var worker: Thread? = null
     @Volatile private var stopRequested = false
     private val lock = Any()
@@ -40,13 +40,22 @@ internal class SessionPlayer(
     @Volatile var playing = false
         private set
 
-    /** Section edits apply to the next block; an offset change restarts playback where it is. */
-    fun update(mix: MicMix) {
-        envelope = MicEnvelope(mix.sections, sampleRate)
-        val offset = MicFeed.offsetFrames(mix.offsetMicros, sampleRate)
-        if (offset == offsetFrames) return
-        offsetFrames = offset
-        if (playing) play(positionMillis())
+    /**
+     * Section edits apply to the next block; another offset, or the music in or out of the mic, restarts
+     * playback where it is. [atMillis] is where the user is looking, so the clean mic is made there first.
+     */
+    fun update(next: MicMix, atMillis: Long) {
+        val reopen = next.copy(sections = mix.sections) != mix
+        mix = next
+        envelope = MicEnvelope(next.sections, sampleRate)
+        if (reopen && playing) play(positionMillis()) else hearClean(atMillis)
+    }
+
+    /** Has the clean mic made for the mix, from [millis] first; null while the music stays in. */
+    private fun hearClean(millis: Long): CleanMic? {
+        val sections = if (mix.withoutMusic) mix.sections else emptyList()
+        mic?.clean?.hear(sections, MicFeed.offsetFrames(mix.offsetMicros, sampleRate), millis)
+        return mic?.clean?.takeIf { mix.withoutMusic }
     }
 
     /**
@@ -69,10 +78,11 @@ internal class SessionPlayer(
         }
         stopRequested = false
         playing = true
-        val offset = offsetFrames
+        val offset = MicFeed.offsetFrames(mix.offsetMicros, sampleRate)
+        val clean = hearClean(fromMillis)
         val run = ++generation
         worker = thread(name = "SessionPlayer") {
-            runCatching { render(from, offset, run) }.onFailure { Log.w(TAG, "Session playback failed", it) }
+            runCatching { render(from, offset, clean, run) }.onFailure { Log.w(TAG, "Session playback failed", it) }
             if (generation == run) playing = false
         }
     }
@@ -98,7 +108,7 @@ internal class SessionPlayer(
         playing = false
     }
 
-    private fun render(from: Long, offset: Long, run: Int) {
+    private fun render(from: Long, offset: Long, clean: CleanMic?, run: Int) {
         val track = AudioTrack.Builder()
             .setAudioAttributes(PlaybackFocus.MUSIC)
             .setAudioFormat(AudioFormat.Builder().setSampleRate(sampleRate).setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
@@ -111,7 +121,8 @@ internal class SessionPlayer(
         fun live() = !stopRequested && generation == run
         var opened: SetMixer? = null
         try {
-            val mixer = SetMixer.open(context, recording, tracks, micTrack, from, offset, { gains }, { envelope }, live = true)
+            val mixer = SetMixer.open(context, recording, tracks, from, { gains }, { envelope }, live = true,
+                openMic = mic?.let { { MicFeed.open(context, it.track, from, offset, clean) } })
             opened = mixer
             synchronized(lock) {
                 if (!live()) return

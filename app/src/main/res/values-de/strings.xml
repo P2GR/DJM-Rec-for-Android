@@ -698,6 +698,7 @@
     <string name="editor_no_audio">die Datei enthält kein Audio</string>
     <string name="editor_track_failed">%1$s wurde gespeichert, aber Track %2$s ist fehlgeschlagen: %3$s</string>
     <string name="editor_track_unreadable">Track %1$s konnte nicht gelesen werden: %2$s</string>
+    <string name="editor_music_failed">die Musik konnte nicht aus dem Handy-Mikro entfernt werden</string>
     <string name="editor_create_failed">%1$s konnte in %2$s nicht erstellt werden</string>
     <string name="editor_encoder_failed">der %1$s-Encoder konnte nicht geöffnet werden</string>
     <string name="editor_storage_failed">Schreiben in den Speicher fehlgeschlagen</string>
@@ -783,6 +784,10 @@
     </plurals>
     <string name="mic_editor_overview">Ganzes Set mit seinen Mikro-Abschnitten. Tippe, um zu einem Moment zu springen.</string>
     <string name="mic_editor_show_timeline">Zeitleiste anzeigen</string>
+    <string name="mic_editor_remove_music">Musik entfernen</string>
+    <string name="mic_editor_remove_music_hint">Nimmt dein Set aus dem Mikro und lässt Stimmen und Publikum übrig. Leise Reste der Musik können bleiben.</string>
+    <string name="mic_editor_remove_music_unavailable">Bei diesem Set nicht möglich: Das Mikro konnte nicht automatisch ausgerichtet werden.</string>
+    <string name="mic_editor_removing_music">Musik wird entfernt: %1$d %%. Wo das noch nicht fertig ist, bleibt das Mikro stumm.</string>
     <string name="mic_editor_align_hint">Das Mikro wird automatisch am Set ausgerichtet. Verschiebe es ein wenig, wenn Mikro-Abschnitte doppelt klingen.</string>
     <string name="mic_editor_align_failed">Das Mikro konnte nicht automatisch ausgerichtet werden. Verschiebe es, bis Mikro-Abschnitte nicht mehr doppelt klingen.</string>
     <string name="mic_editor_mic_earlier">Mikro 1 ms früher</string>

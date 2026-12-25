@@ -58,6 +58,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -181,16 +182,6 @@ fun SetEditorDialog(recording: LibraryRecording, onClose: () -> Unit) {
         }
     }
 }
-
-/** The read set, in every state that has one. */
-private val EditorState.analysis: EditorAnalysis?
-    get() = when (this) {
-        is EditorState.Ready -> analysis
-        is EditorState.Exporting -> analysis
-        is EditorState.Exported -> analysis
-        is EditorState.Failed -> analysis
-        else -> null
-    }
 
 @Composable
 private fun AnalyzingPane(progress: Float) {
@@ -405,7 +396,8 @@ internal fun <T> Choices(title: String, options: List<T>, selected: T, label: @C
 @Composable
 private fun ExportProgress(state: EditorState.Exporting) {
     Text(stringResource(R.string.editor_exporting, (state.progress * 100).toInt()), style = MaterialTheme.typography.labelLarge)
-    LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
+    // With the screen off the phone sleeps, and the export with it.
+    LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().keepScreenOn())
     OutlinedButton(onClick = SetEditor::cancel, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Text(stringResource(R.string.editor_cancel_export))
     }

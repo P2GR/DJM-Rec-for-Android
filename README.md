@@ -14,6 +14,24 @@ Requires Android 10+, a 64-bit ARM phone with USB host support, and a USB data c
 
 </div>
 
+## Hear the crowd in your set
+
+<img src="docs/images/phone-mic.png" alt="Lose the booth, keep the crowd. Left: what the phone mic heard during a test set, a solid wall of booth music. Right: the same half minute with the music removed, where the shouts and cheers stand out. In between: DJM Rec's set editor with Remove the music turned on." width="100%">
+
+**The cable records your set. The mic records the night.** While you play, your phone's mic captures
+the room on its own track. Afterwards one switch takes the booth monitors back out, so the shouts and
+the cheers come through without a second, echoing copy of your set.
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><h3>🎤 Capture the room</h3><p>The mic runs next to your set on its own track and is lined up for you. The set itself stays clean.</p></td>
+    <td width="33%" valign="top"><h3>🙌 Pick the moments</h3><p>Let the crowd in where the place goes off: at the drop, at the last track. Every part has its own volume.</p></td>
+    <td width="33%" valign="top"><h3>🪄 Remove the music</h3><p>One switch takes the booth sound out and leaves the people. It runs on your phone, without an upload, and works on earlier sets too.</p></td>
+  </tr>
+</table>
+
+[See how it works](#phone-mic) or [get the latest version](https://github.com/P2GR/DJM-Rec-for-Android/releases/latest).
+
 ## Supported devices
 
 | Device | Support |
@@ -77,6 +95,9 @@ the phone's built-in mic, on its own track next to the set.
 - In the set editor, go to a moment and tap **Add mic here** to let the mic sound through the
   set. Each section has its own volume and can be moved, split or deleted. The mic is lined up
   with the set automatically.
+- Turn on **Remove the music** there to take the loud booth sound out of the mic and keep the voices
+  and the crowd. The app knows your set, so it subtracts it from what the mic heard, on the phone
+  itself. It works on sets you recorded before too; faint traces of the music can stay.
 - The mic is saved as `99 Phone mic` in the set's tracks folder, kept in time with the mixer for
   the whole set. If Android does not let the app use the mic, the set records without it.
 
@@ -90,7 +111,7 @@ the phone's built-in mic, on its own track next to the set.
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Safe capture</h3><p>-1 dBFS safety limiter, 15-second pre-record buffer, leading-silence trim and auto-stop.</p></td>
-    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Every track in its own lane with mute and solo; remix a set with a volume per track; trim, fades and loudness normalization (BS.1770 LUFS); bring in parts of the phone mic; export to MP3, WAV or FLAC at the original rate or 48/44.1 kHz, 24- or 16-bit.</p></td>
+    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Every track in its own lane with mute and solo; remix a set with a volume per track; trim, fades and loudness normalization (BS.1770 LUFS); bring in parts of the phone mic, with the booth music taken out if you like; export to MP3, WAV or FLAC at the original rate or 48/44.1 kHz, 24- or 16-bit.</p></td>
     <td width="33%" valign="top"><h3>🔴 Livestream &amp; video</h3><p>YouTube, Twitch, Mixcloud, RTMP and SRT streaming, several destinations at once. Film with the rear camera, the front one or both together, with local recording and one MP4 video per set.</p></td>
   </tr>
   <tr>

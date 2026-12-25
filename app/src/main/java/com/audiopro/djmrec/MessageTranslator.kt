@@ -57,7 +57,7 @@ object MessageTranslator {
         R.string.youtube_broadcast_gone, R.string.youtube_feed_rejected, R.string.youtube_feed_rejected_details,
         R.string.editor_read_failed, R.string.editor_unsupported_file, R.string.editor_export_failed,
         R.string.error_write, R.string.editor_no_audio, R.string.editor_track_failed, R.string.editor_create_failed,
-        R.string.editor_track_unreadable,
+        R.string.editor_track_unreadable, R.string.editor_music_failed,
         R.string.editor_encoder_failed, R.string.editor_storage_failed, R.string.editor_finalize_failed,
         R.string.editor_publish_failed,
         R.string.recording_error_service_blocked, R.string.recording_error_start_blocked,

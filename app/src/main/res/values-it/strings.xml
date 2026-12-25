@@ -687,6 +687,7 @@
     <string name="editor_no_audio">il file non contiene audio</string>
     <string name="editor_track_failed">%1$s è stato salvato, ma la traccia %2$s non è riuscita: %3$s</string>
     <string name="editor_track_unreadable">impossibile leggere la traccia %1$s: %2$s</string>
+    <string name="editor_music_failed">impossibile togliere la musica dal microfono del telefono</string>
     <string name="editor_create_failed">impossibile creare %1$s in %2$s</string>
     <string name="editor_encoder_failed">impossibile aprire l\'encoder %1$s</string>
     <string name="editor_storage_failed">scrittura sulla memoria non riuscita</string>
@@ -769,6 +770,10 @@
     </plurals>
     <string name="mic_editor_overview">L\'intero set con le sue sezioni del microfono. Tocca per saltare a un momento.</string>
     <string name="mic_editor_show_timeline">Mostra la timeline</string>
+    <string name="mic_editor_remove_music">Rimuovi la musica</string>
+    <string name="mic_editor_remove_music_hint">Toglie il tuo set dal microfono e lascia le voci e il pubblico. Possono restare lievi tracce della musica.</string>
+    <string name="mic_editor_remove_music_unavailable">Non è possibile per questo set: il microfono non è stato allineato automaticamente.</string>
+    <string name="mic_editor_removing_music">Rimozione della musica: %1$d%%. Il microfono resta muto dove non è ancora finita.</string>
     <string name="mic_editor_align_hint">Il microfono viene allineato al set automaticamente. Spostalo leggermente se le sezioni del microfono suonano doppie.</string>
     <string name="mic_editor_align_failed">Impossibile allineare il microfono automaticamente. Spostalo finché le sezioni del microfono non suonano più doppie.</string>
     <string name="mic_editor_mic_earlier">Microfono 1 ms prima</string>

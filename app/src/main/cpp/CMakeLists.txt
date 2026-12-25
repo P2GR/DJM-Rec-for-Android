@@ -184,7 +184,10 @@ add_library(
     jni/AudioEngineJNI.cpp
     jni/AudioFileWriterJNI.cpp
     jni/WaveformJNI.cpp
+    jni/MusicRemoverJNI.cpp
 )
+# Minutes of FFT work for a long set: optimized in debug builds too.
+set_source_files_properties(jni/MusicRemoverJNI.cpp PROPERTIES COMPILE_OPTIONS "-O3;-ffast-math")
 
 target_include_directories(
     djmrec_audio PRIVATE

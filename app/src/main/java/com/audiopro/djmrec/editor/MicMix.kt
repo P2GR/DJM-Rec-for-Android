@@ -95,10 +95,15 @@ internal class MicFeed(private val decoder: PcmDecoder, private var leadingSilen
         fun offsetFrames(offsetMicros: Long?, sampleRate: Int): Long =
             ((offsetMicros ?: 0L) * sampleRate / 1_000_000.0).roundToLong()
 
-        /** The mic of [track] from set frame [setFrame] on; the mic hears the set [offsetFrames] late. */
-        fun open(context: Context, track: LibraryTrack, setFrame: Long, offsetFrames: Long): MicFeed {
+        /**
+         * The mic of [track] from set frame [setFrame] on; the mic hears the set [offsetFrames] late. With [clean]
+         * without the music, which is silent where it is not made yet unless [waiting] says to wait for it.
+         */
+        fun open(context: Context, track: LibraryTrack, setFrame: Long, offsetFrames: Long, clean: CleanMic?,
+                 waiting: () -> Boolean = { false }): MicFeed {
             val micFrame = setFrame + offsetFrames
-            return MicFeed(PcmDecoders.open(context, track.uri, track.extension, max(0L, micFrame)), max(0L, -micFrame))
+            val start = max(0L, micFrame)
+            return MicFeed(clean?.open(start, waiting) ?: PcmDecoders.open(context, track.uri, track.extension, start), max(0L, -micFrame))
         }
     }
 }
@@ -174,8 +179,8 @@ internal class SetMixer(
     companion object {
         /** Everything from set frame [startFrame] on; a track whose gain is 0 now is not opened. */
         fun open(
-            context: Context, recording: LibraryRecording, tracks: List<LibraryTrack>, mic: LibraryTrack?, startFrame: Long,
-            micOffsetFrames: Long, gains: () -> DoubleArray, envelope: () -> MicEnvelope, live: Boolean = false
+            context: Context, recording: LibraryRecording, tracks: List<LibraryTrack>, startFrame: Long,
+            gains: () -> DoubleArray, envelope: () -> MicEnvelope, live: Boolean = false, openMic: (() -> MicFeed)?
         ): SetMixer {
             val heard = gains()
             val opened = mutableListOf<Closeable>()
@@ -186,9 +191,8 @@ internal class SetMixer(
                     index + 1 to runCatching { PcmDecoders.open(context, track.uri, track.extension, startFrame) }
                         .getOrElse { throw IOException("could not read track ${track.displayName}: ${it.message}") }.also(opened::add)
                 }
-                val feed = mic?.let {
-                    runCatching { MicFeed.open(context, it, startFrame, micOffsetFrames) }
-                        .getOrElse { error -> throw IOException("could not read the phone mic file: ${error.message}") }
+                val feed = openMic?.let { open ->
+                    runCatching(open).getOrElse { error -> throw IOException("could not read the phone mic file: ${error.message}") }
                 }
                 return SetMixer(set, stems, feed, startFrame, gains, envelope, live)
             } catch (error: Throwable) {

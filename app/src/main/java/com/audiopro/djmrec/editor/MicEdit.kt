@@ -86,10 +86,12 @@ internal data class MicEdit(
         return replace(index, sections[index].copy(gainDb = gainDb.coerceIn(MIN_GAIN_DB, MAX_GAIN_DB)))
     }
 
-    /** The offset is not part of the undo: it stays as it is now. */
+    /** Only sections are part of the undo: this and [withoutMusic] stay as they are now. */
     fun withOffset(offsetMicros: Long?) = copy(mix = mix.copy(offsetMicros = offsetMicros))
 
-    fun undone(): MicEdit = undo?.let { it.copy(mix = it.mix.copy(offsetMicros = mix.offsetMicros)) } ?: this
+    fun withoutMusic(on: Boolean) = copy(mix = mix.copy(withoutMusic = on))
+
+    fun undone(): MicEdit = undo?.let { it.copy(mix = mix.copy(sections = it.sections)) } ?: this
 
     /** The last section starting at least half a second before [atMillis] (so "previous" leaves the current one). */
     fun previousIndex(atMillis: Long): Int? = sections.indexOfLast { it.startMillis < atMillis - SPLIT_MARGIN_MILLIS }.takeIf { it >= 0 }

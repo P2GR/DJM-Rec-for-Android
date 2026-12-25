@@ -51,6 +51,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
@@ -69,6 +70,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -303,9 +305,9 @@ internal fun SessionEditor(
     val snackbar = remember { SnackbarHostState() }
     val player = remember(model) {
         SessionPlayer(context, model.analysis.recording, model.lanes.filter { it.kind == Lane.Kind.TRACK }.mapNotNull { it.track },
-            model.mic?.track, model.analysis.sampleRate)
+            model.mic, model.analysis.sampleRate)
     }
-    LaunchedEffect(player) { snapshotFlow { model.heardMix }.collect { player.update(it) } }
+    LaunchedEffect(player) { snapshotFlow { model.heardMix }.collect { player.update(it, model.playhead.longValue) } }
     LaunchedEffect(player) { snapshotFlow { model.gains }.collect { player.setGains(it) } }
     var playing by remember { mutableStateOf(false) }
     fun stopSound() {
@@ -620,6 +622,7 @@ private fun MicPanel(model: SessionModel, onAdded: () -> Unit, onJump: (Int) -> 
         }
     }
     if (section != null) AddMic(model, onAdded)
+    RemoveMusic(model)
     MicTiming(model)
 }
 
@@ -681,6 +684,26 @@ private fun SectionControls(model: SessionModel, section: MicSection, onCommit: 
             FilledTonalButton(onClick = { model.edit = model.edit.moveEdge(start, model.playhead.longValue, model.durationMillis) },
                 enabled = fits, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Text(stringResource(label), textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/** Takes the set's music out of the mic, and shows how far that is for the parts that are heard. */
+@Composable
+private fun RemoveMusic(model: SessionModel) {
+    val clean = model.mic?.clean
+    val on = clean != null && model.edit.mix.withoutMusic
+    EditorSection {
+        SwitchRow(stringResource(R.string.mic_editor_remove_music),
+            stringResource(if (clean == null) R.string.mic_editor_remove_music_unavailable else R.string.mic_editor_remove_music_hint),
+            on, enabled = clean != null) { model.edit = model.edit.withoutMusic(it) }
+        val progress = clean?.progress?.collectAsState()?.value ?: 1f
+        AnimatedVisibility(on && progress < 1f) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LinearProgressIndicator({ progress }, Modifier.fillMaxWidth())
+                Text(stringResource(R.string.mic_editor_removing_music, (progress * 100).toInt()),
+                    style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
         }
     }

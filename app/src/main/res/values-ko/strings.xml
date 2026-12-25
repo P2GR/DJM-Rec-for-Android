@@ -733,6 +733,7 @@
     <!-- %1$s: edited file name; %2$s: track name; %3$s: what went wrong -->
     <string name="editor_track_failed">%1$s은(는) 저장했지만 트랙 %2$s에서 오류가 발생했어요: %3$s</string>
     <string name="editor_track_unreadable">트랙 %1$s을(를) 읽을 수 없음: %2$s</string>
+    <string name="editor_music_failed">휴대폰 마이크에서 음악을 제거할 수 없음</string>
     <!-- %1$s: file name; %2$s: folder -->
     <string name="editor_create_failed">%2$s에 %1$s을(를) 만들 수 없음</string>
     <string name="editor_encoder_failed">%1$s 인코더를 열 수 없음</string>
@@ -822,6 +823,10 @@
     </plurals>
     <string name="mic_editor_overview">마이크 구간이 표시된 세트 전체예요. 탭하면 그 지점으로 이동해요.</string>
     <string name="mic_editor_show_timeline">타임라인 표시</string>
+    <string name="mic_editor_remove_music">음악 제거</string>
+    <string name="mic_editor_remove_music_hint">마이크에서 내 세트 소리를 빼고 목소리와 관객 소리를 남겨요. 음악이 희미하게 남을 수 있어요.</string>
+    <string name="mic_editor_remove_music_unavailable">이 세트에서는 쓸 수 없어요. 마이크를 자동으로 정렬하지 못했어요.</string>
+    <string name="mic_editor_removing_music">음악 제거 중: %1$d%%. 아직 끝나지 않은 부분에서는 마이크 소리가 나지 않아요.</string>
     <string name="mic_editor_align_hint">마이크는 세트에 자동으로 정렬돼요. 마이크 구간이 겹쳐 들리면 조금씩 옮겨 맞추세요.</string>
     <string name="mic_editor_align_failed">마이크를 자동으로 정렬할 수 없었어요. 마이크 구간이 더 이상 겹쳐 들리지 않을 때까지 조금씩 옮겨 맞추세요.</string>
     <string name="mic_editor_mic_earlier">마이크 1 ms 앞으로</string>

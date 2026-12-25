@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MicEditTest {
     private val duration = 600_000L
@@ -75,12 +76,13 @@ class MicEditTest {
     }
 
     @Test
-    fun `other edits drop the undo step, and undo keeps the current offset`() {
+    fun `other edits drop the undo step, and undo keeps the current offset and music removal`() {
         val deleted = edit(MicSection(1_000, 5_000), MicSection(10_000, 15_000), selected = 0).delete()!!
         assertNull(deleted.withGain(-3f).undo)
-        val nudged = deleted.withOffset(39_000)
-        assertEquals(39_000L, nudged.undone().mix.offsetMicros)
-        assertEquals(2, nudged.undone().sections.size)
+        val undone = deleted.withOffset(39_000).withoutMusic(true).undone()
+        assertEquals(39_000L, undone.mix.offsetMicros)
+        assertTrue(undone.mix.withoutMusic)
+        assertEquals(2, undone.sections.size)
     }
 
     @Test

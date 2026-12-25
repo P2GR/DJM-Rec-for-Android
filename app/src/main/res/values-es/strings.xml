@@ -687,6 +687,7 @@
     <string name="editor_no_audio">el archivo no contiene audio</string>
     <string name="editor_track_failed">%1$s se guardó, pero la pista %2$s falló: %3$s</string>
     <string name="editor_track_unreadable">no se pudo leer la pista %1$s: %2$s</string>
+    <string name="editor_music_failed">no se pudo quitar la música del micrófono del teléfono</string>
     <string name="editor_create_failed">no se pudo crear %1$s en %2$s</string>
     <string name="editor_encoder_failed">no se pudo abrir el codificador %1$s</string>
     <string name="editor_storage_failed">error al escribir en el almacenamiento</string>
@@ -769,6 +770,10 @@
     </plurals>
     <string name="mic_editor_overview">Todo el set con sus secciones de micrófono. Toca para saltar a un momento.</string>
     <string name="mic_editor_show_timeline">Mostrar la línea de tiempo</string>
+    <string name="mic_editor_remove_music">Quitar la música</string>
+    <string name="mic_editor_remove_music_hint">Saca tu set del micrófono y deja las voces y el público. Puede quedar un leve rastro de la música.</string>
+    <string name="mic_editor_remove_music_unavailable">No es posible con este set: no se pudo alinear el micrófono automáticamente.</string>
+    <string name="mic_editor_removing_music">Quitando la música: %1$d%%. El micrófono está en silencio donde aún no ha terminado.</string>
     <string name="mic_editor_align_hint">El micrófono se alinea con el set automáticamente. Desplázalo un poco si las secciones de micrófono suenan duplicadas.</string>
     <string name="mic_editor_align_failed">No se pudo alinear el micrófono automáticamente. Desplázalo hasta que las secciones de micrófono dejen de sonar duplicadas.</string>
     <string name="mic_editor_mic_earlier">Micrófono 1 ms antes</string>

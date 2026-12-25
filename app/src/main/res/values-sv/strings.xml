@@ -698,6 +698,7 @@
     <string name="editor_no_audio">filen innehåller inget ljud</string>
     <string name="editor_track_failed">%1$s sparades, men spår %2$s misslyckades: %3$s</string>
     <string name="editor_track_unreadable">kunde inte läsa spåret %1$s: %2$s</string>
+    <string name="editor_music_failed">kunde inte ta bort musiken ur telefonens mikrofon</string>
     <string name="editor_create_failed">det gick inte att skapa %1$s i %2$s</string>
     <string name="editor_encoder_failed">det gick inte att öppna %1$s-kodaren</string>
     <string name="editor_storage_failed">skrivning till lagringen misslyckades</string>
@@ -783,6 +784,10 @@
     </plurals>
     <string name="mic_editor_overview">Hela setet med dess mikrofonavsnitt. Tryck för att hoppa till ett ögonblick.</string>
     <string name="mic_editor_show_timeline">Visa tidslinjen</string>
+    <string name="mic_editor_remove_music">Ta bort musiken</string>
+    <string name="mic_editor_remove_music_hint">Tar bort ditt set ur mikrofonen och lämnar kvar röster och publik. Svaga rester av musiken kan höras.</string>
+    <string name="mic_editor_remove_music_unavailable">Går inte för det här setet: mikrofonen kunde inte synkas automatiskt.</string>
+    <string name="mic_editor_removing_music">Tar bort musiken: %1$d %%. Mikrofonen är tyst där det inte är klart än.</string>
     <string name="mic_editor_align_hint">Mikrofonen synkas automatiskt med setet. Finjustera den om mikrofonavsnitt låter dubbla.</string>
     <string name="mic_editor_align_failed">Mikrofonen kunde inte synkas automatiskt. Finjustera den tills mikrofonavsnitten inte längre låter dubbla.</string>
     <string name="mic_editor_mic_earlier">Mikrofon 1 ms tidigare</string>
