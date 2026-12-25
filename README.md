@@ -11,7 +11,6 @@
 ![MIT](https://img.shields.io/badge/License-MIT-blue)
 
 Requires Android 10+, a 64-bit ARM phone with USB host support, and a USB data cable.
-Install the **release APK**; the debug APK is for testing.
 
 </div>
 
@@ -44,7 +43,7 @@ protocol research lives on the separate
    *DJM Rec for iPhone* does **not** work with this app.
 2. Open DJM Rec and allow USB access.
 3. Play audio and check both meters; automatic arming starts monitoring, not recording.
-4. Press **Record**, then **Save set** when finished. Files appear in **Sets** and `Music/DJMRec`.
+4. Press **Record**, then **Save set** when finished. Files appear in **Recordings** and `Music/DJMRec`.
 
 Format, gain, USB channel pair and **Advanced mode** are in **Recording setup** (0 dB gain keeps
 the input level). Keep USB connected during a set: force-stop, reboot or cable loss ends capture.
@@ -64,7 +63,7 @@ track next to the master, for example each deck post-fader, ready to mix again i
   routing back; the others, which cannot report it, get the routing the mixer starts with.
   Other mixers and USB interfaces record their pairs as they are routed on the device.
 - Tap **MASTER** to also save the master as it arrives, without gain or limiter.
-- In **Sets**, a set's tracks are shared, exported, renamed and deleted with it, and the set
+- In **Recordings**, a set's tracks are shared, exported, renamed and deleted with it, and the set
   editor trims them with the set. Turn on **Remix from the tracks** there to play and export the
   tracks instead of the set, each at its own volume.
 - Needs an input with more than 2 channels. A stereo-only input has nothing extra to record.
@@ -91,11 +90,11 @@ the phone's built-in mic, on its own track next to the set.
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Safe capture</h3><p>-1 dBFS safety limiter, 15-second pre-record buffer, leading-silence trim and auto-stop.</p></td>
-    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Every track in its own lane with mute and solo; remix a set with a volume per track; trim, fades and loudness normalization (BS.1770 LUFS); bring in parts of the phone mic; export to MP3, WAV or FLAC at the original rate or 48/44.1 kHz, 24- or 16-bit. Track markers become a cue sheet or YouTube chapters.</p></td>
-    <td width="33%" valign="top"><h3>🔴 Livestream &amp; video</h3><p>YouTube, Twitch, Mixcloud, RTMP and SRT streaming, several destinations at once, with local recording and one MP4 video per set.</p></td>
+    <td width="33%" valign="top"><h3>✂️ Set editor</h3><p>Every track in its own lane with mute and solo; remix a set with a volume per track; trim, fades and loudness normalization (BS.1770 LUFS); bring in parts of the phone mic; export to MP3, WAV or FLAC at the original rate or 48/44.1 kHz, 24- or 16-bit.</p></td>
+    <td width="33%" valign="top"><h3>🔴 Livestream &amp; video</h3><p>YouTube, Twitch, Mixcloud, RTMP and SRT streaming, several destinations at once. Film with the rear camera, the front one or both together, with local recording and one MP4 video per set.</p></td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><h3>📱 Long-set ready</h3><p>Background recording, persistent notification, set library, battery and heat warnings. In 13 languages, or the phone's own.</p></td>
+    <td width="33%" valign="top"><h3>📱 Long-set ready</h3><p>Background recording, persistent notification, battery and heat warnings. Sets and videos in one list, with lock-screen controls. In 13 languages, or the phone's own.</p></td>
     <td width="33%" valign="top"><h3>🔌 Plug and record</h3><p>Plug in an AlphaTheta/Pioneer mixer and DJM Rec offers to open with monitoring armed.</p></td>
     <td width="33%" valign="top"><h3>🔓 Open source</h3><p>MIT licensed, no ads, no account. Recordings never leave your phone unless you share them.</p></td>
   </tr>
@@ -105,7 +104,7 @@ the phone's built-in mic, on its own track next to the set.
 
 Optional Firebase diagnostics (crash reports and bounded mixer-connection events) help improve
 mixer compatibility. No recorded audio, filenames or personal data is collected. Turn it off in
-**Settings > Diagnostics & privacy**.
+**Settings > App**.
 
 ## ☕ Buy me a coffee
 

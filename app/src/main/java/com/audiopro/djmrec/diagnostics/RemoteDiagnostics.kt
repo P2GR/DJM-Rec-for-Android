@@ -28,8 +28,8 @@ object RemoteDiagnostics {
     private lateinit var analytics: FirebaseAnalytics
     private val _enabled = MutableStateFlow(true)
     val enabled = _enabled.asStateFlow()
-    /** String resource for the Settings status line. */
-    private val _status = MutableStateFlow(R.string.diagnostics_status_starting)
+    /** String resource of what is wrong, shown in the settings; null when all is well or it is off. */
+    private val _status = MutableStateFlow<Int?>(null)
     val status = _status.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val queue = Channel<() -> Unit>(64)
@@ -82,7 +82,7 @@ object RemoteDiagnostics {
                 Log.w("RemoteDiagnostics", "Firebase telemetry operation failed: ${it.javaClass.simpleName}")
             }
         }
-        if (_enabled.value) safelyInitialize() else _status.value = R.string.diagnostics_status_off
+        if (_enabled.value) safelyInitialize()
         PreviousExitReporter.check(app, _enabled.value)
     }
 
@@ -103,7 +103,7 @@ object RemoteDiagnostics {
             if (initialized) {
                 crashlytics.setCrashlyticsCollectionEnabled(true)
                 analytics.setAnalyticsCollectionEnabled(true)
-                _status.value = R.string.diagnostics_status_on
+                _status.value = null
             }
             val current = (app as? com.audiopro.djmrec.DjmRecApplication)?.usbAudioManager?.deviceState?.value
             device(current)
@@ -114,7 +114,7 @@ object RemoteDiagnostics {
                 crashlytics.setCrashlyticsCollectionEnabled(false)
                 analytics.setAnalyticsCollectionEnabled(false)
             }
-            _status.value = R.string.diagnostics_status_off
+            _status.value = null
         }
     }
 
@@ -186,7 +186,7 @@ object RemoteDiagnostics {
         crashlytics.setCustomKey("mixer.connected", false)
         initialized = true
         if (!_enabled.value) return
-        _status.value = R.string.diagnostics_status_on
+        _status.value = null
         event("App", "Diagnostics initialized; build=${BuildConfig.BUILD_TYPE} version=${BuildConfig.VERSION_NAME}")
     }
 

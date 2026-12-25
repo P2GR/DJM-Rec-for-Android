@@ -53,62 +53,50 @@
     <string name="settings_update_download_failed">Update download failed</string>
     <string name="settings_update_checking">Checking GitHub for updates...</string>
     <string name="settings_update_available">DJM REC %1$s is available.</string>
+    <string name="settings_update_wait">You can install this after the recording or stream.</string>
     <string name="settings_update_current">DJM REC is up to date.</string>
     <string name="settings_update_allow_install">Allow DJM REC to install updates, then return here.</string>
-    <string name="settings_capture">Capture</string>
-    <string name="settings_capture_detail">Monitoring arms automatically after USB connection and permission. Recording starts only when you press Record.</string>
+    <string name="settings_sound">Sound &amp; file</string>
+    <string name="settings_recording">Recording</string>
+    <string name="settings_app">App</string>
     <string name="settings_limiter">Safety limiter</string>
-    <string name="settings_limiter_detail">Catches loud peaks at -1 dBFS instead of clipping them, so a hot mix or +12 dB gain stays clean in the recording and the livestream.</string>
+    <string name="settings_limiter_detail">Keeps loud peaks from clipping.</string>
     <string name="settings_pre_record">Pre-record buffer</string>
-    <string name="settings_pre_record_detail">Keeps the last 15 seconds while the mixer is connected, so pressing Record late still captures the start of the mix.</string>
+    <string name="settings_pre_record_detail">Adds the 15 seconds before you press Record.</string>
     <string name="settings_trim_silence">Trim leading silence</string>
-    <string name="settings_trim_silence_detail">Start the file at the first sound, keeping half a second of lead-in. Removes the few silent seconds before the mixer\'s audio arrives. Applies to the next recording.</string>
     <string name="settings_confirm_stop">Confirm stop</string>
-    <string name="settings_confirm_stop_detail">Ask before stopping from the recorder. Notification Stop &amp; save always acts immediately.</string>
-    <string name="settings_diagnostics">Diagnostics &amp; privacy</string>
     <string name="settings_auto_diagnostics">Automatic diagnostics</string>
-    <string name="settings_auto_diagnostics_detail">Send bounded mixer connection and recording-health events to Firebase Analytics, plus non-fatal errors and crashes to Crashlytics. No recorded audio or filenames. Enabled by default in production builds.</string>
+    <string name="settings_auto_diagnostics_detail">Sends crash reports, mixer connections and app usage to Google Firebase. Never audio or file names.</string>
     <string name="settings_display">Display</string>
     <string name="settings_live_waveform">Live waveform</string>
-    <string name="settings_live_waveform_detail">CDJ-style layered bands: blue = low, amber = mid, white = high.</string>
     <string name="settings_smooth_waveform">Smooth waveform</string>
-    <string name="settings_smooth_waveform_detail">Scroll at the display frame rate. Turn off to reduce graphics work.</string>
     <string name="settings_keep_awake">Keep recorder screen awake</string>
-    <string name="settings_keep_awake_detail">Recording always keeps the device awake; this also keeps the screen on while monitoring. Capture continues if the screen locks.</string>
     <string name="settings_background">Background recording</string>
-    <string name="settings_background_detail">Keep the persistent notification enabled. Allow background battery use in Android settings for long sets. Force-stop, reboot or disconnecting USB still ends capture.</string>
+    <string name="settings_background_detail">Allow battery use in the background for long sets.</string>
     <string name="settings_android_app_settings">Android app settings</string>
-    <string name="settings_updates">App updates</string>
     <string name="settings_installed_version">Installed version %1$s (%2$d)</string>
-    <string name="settings_please_wait">Please wait</string>
     <string name="settings_check_updates">Check for updates</string>
-    <string name="settings_download_install">Download &amp; install %1$s</string>
-    <string name="settings_download_verified_note">Download is verified before Android asks you to confirm installation.</string>
-    <string name="settings_support">Support DJM REC</string>
-    <string name="settings_support_detail">DJM REC is free and made for DJs. If it saved your set, you can buy me a coffee.</string>
     <string name="settings_auto_stop">Auto-stop after silence</string>
-    <string name="settings_auto_stop_detail">Saves and stops a recording left running after the music ends, for example at the end of the night. A livestream keeps running.</string>
     <string name="settings_auto_stop_off">Off</string>
     <string name="settings_auto_stop_minutes">%1$d min</string>
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Welcome to DJM REC</string>
-    <string name="onboarding_welcome_detail">Record studio-quality sets straight from your DJ mixer over USB. A few quick steps grant the permissions DJM REC needs. You can change all of them later in Android settings.</string>
+    <string name="onboarding_welcome_detail">Record your sets straight from your DJ mixer over USB. A few quick steps and you\'re ready.</string>
     <string name="onboarding_microphone_title">Microphone &amp; audio access</string>
-    <string name="onboarding_microphone_detail">Android requires microphone access to capture audio from USB audio interfaces and to show live levels. Nothing is recorded until you press Record, and your takes never leave the device.</string>
+    <string name="onboarding_microphone_detail">Android asks for this for all sound that comes in, also from your mixer. Nothing is recorded until you press Record, and your recordings stay on this phone.</string>
     <string name="onboarding_microphone_action">Allow microphone</string>
     <string name="onboarding_notifications_title">Recording notification</string>
-    <string name="onboarding_notifications_detail">A persistent notification keeps capture alive while your screen is off and shows recording status with Stop &amp; save. Without it Android 13+ can silently stop recording during a long set.</string>
+    <string name="onboarding_notifications_detail">Shows that the recording goes on while the screen is off, with a button to stop and save.</string>
     <string name="onboarding_notifications_action">Allow notifications</string>
-    <string name="onboarding_notifications_not_needed">Notifications don\'t need a runtime permission on this Android version.</string>
     <string name="onboarding_camera_title">Camera for live video</string>
-    <string name="onboarding_camera_detail">Optional. Only used if you stream a camera angle while going live. Recording is unaffected if you skip this.</string>
+    <string name="onboarding_camera_detail">Optional: only used when you film or go live with the camera.</string>
     <string name="onboarding_camera_action">Allow camera</string>
     <string name="onboarding_background_title">Uninterrupted background capture</string>
-    <string name="onboarding_background_detail">Long sets record with the screen off. Allow background usage (battery optimisation exclusion) so Android can\'t sleep the capture mid-recording.</string>
+    <string name="onboarding_background_detail">Keeps Android from stopping a long recording while the screen is off.</string>
     <string name="onboarding_background_action">Allow background usage</string>
     <string name="onboarding_usb_title">USB mixer access</string>
-    <string name="onboarding_usb_detail">DJM REC reads audio from your mixer\'s USB interface (local USB audio devices). When a mixer is connected, Android shows a USB access prompt — choose Allow, and tick \"always use\" to skip future prompts.</string>
+    <string name="onboarding_usb_detail">When you plug in your mixer, Android asks for access. Choose Allow and tick \"always use\".</string>
     <string name="onboarding_usb_action">Allow USB access</string>
     <string name="onboarding_back">Back</string>
     <string name="onboarding_skip">Skip for now</string>
@@ -117,13 +105,12 @@
     <string name="onboarding_setup_header">DJM REC SETUP</string>
     <string name="onboarding_step_of">Step %1$d of %2$d</string>
     <string name="onboarding_granted">Granted</string>
-    <string name="onboarding_not_required">Not required</string>
     <string name="onboarding_required">Required — grant or skip to continue</string>
     <string name="onboarding_recommended">Recommended</string>
     <string name="onboarding_usb_diagram">Pioneer DJM-A9 top panel diagram: the USB-B port is at the top left. The MULTI I/O ports at the top right are crossed out and cannot be used for recording.</string>
-    <string name="onboarding_usb_connect">Connect the USB cable to the USB-B port at the TOP LEFT of your mixer (or the USB port on the rear of the mixer).</string>
-    <string name="onboarding_usb_multi_io">Do NOT use the MULTI I/O port in the top right — those S/PDIF optical and coaxial ports do not carry the USB audio mix.</string>
-    <string name="onboarding_usb_none">No USB device is connected right now. Plug in your mixer with a data (not charge-only) cable — Android will ask for USB access when it appears.</string>
+    <string name="onboarding_usb_connect">Use the USB-B port at the top left of your mixer, or the USB port on the back.</string>
+    <string name="onboarding_usb_multi_io">Not the MULTI I/O port at the top right: it does not carry the mix.</string>
+    <string name="onboarding_usb_none">No mixer connected. Plug it in with a data cable, not a charge-only one.</string>
     <string name="onboarding_usb_allowed">USB access allowed</string>
     <string name="onboarding_usb_waiting">Waiting for USB access</string>
     <string name="onboarding_usb_no_input">Connected, but exposes no audio input</string>
@@ -133,14 +120,11 @@
     <string name="onboarding_pending_notifications">Notifications</string>
     <string name="onboarding_pending_background">Background usage</string>
     <!-- %1$s: the items above joined with " · " -->
-    <string name="onboarding_pending_detail">%1$s. Grant these later in Android settings for full functionality.</string>
+    <string name="onboarding_pending_detail">%1$s. You can still allow this in Android settings.</string>
 
     <!-- Diagnostics status line in Settings -->
-    <string name="diagnostics_status_starting">Starting diagnostics</string>
     <string name="diagnostics_status_unavailable">Diagnostics unavailable; recording is unaffected</string>
-    <string name="diagnostics_status_off">Automatic diagnostics off</string>
     <string name="diagnostics_status_save_failed">Could not save diagnostics preference; try again</string>
-    <string name="diagnostics_status_on">Firebase telemetry on · delivery requires internet</string>
     <string name="diagnostics_status_build_disabled">Firebase telemetry disabled for this build</string>
 
     <!-- Main navigation -->
@@ -151,8 +135,7 @@
     <string name="main_nav_support">Support &amp; diagnostics</string>
     <string name="main_more_options">More options</string>
     <string name="main_update_title">DJM REC %1$s available</string>
-    <string name="main_update_detail">A newer release is ready on GitHub. Recording will never be interrupted for an update.</string>
-    <string name="main_update_view">View update</string>
+    <string name="main_update_install">Install</string>
     <string name="main_update_later">Later</string>
 
     <!-- Recorder -->
@@ -195,8 +178,6 @@
         <item quantity="one">Track %1$s is not being recorded. The set itself continues.</item>
         <item quantity="other">Tracks %1$s are not being recorded. The set itself continues.</item>
     </plurals>
-    <string name="recorder_mark_track">Mark track</string>
-    <string name="recorder_mark_track_count">Mark track (%1$d)</string>
     <string name="recorder_saving">Saving</string>
     <string name="recorder_save_set">Save set</string>
     <string name="recorder_arming">Arming input</string>
@@ -218,20 +199,15 @@
         <item quantity="one">Delete %1$d silent track</item>
         <item quantity="other">Delete %1$d silent tracks</item>
     </plurals>
-    <string name="recorder_open_sets">Open sets</string>
     <string name="recorder_settings_locked">Capture settings locked while recording or streaming.</string>
     <string name="recorder_file_format">File format</string>
     <string name="recorder_mp3_copy_title">Also save an MP3 copy</string>
-    <string name="recorder_mp3_copy_detail">320 kbps, ready to share while the %1$s master stays lossless.</string>
     <!-- %1$s: signed gain such as +12 -->
     <string name="recorder_gain">Gain: %1$s dB</string>
     <string name="recorder_gain_description">Recording gain in decibels</string>
-    <string name="recorder_gain_hint">0 dB preserves input level. Keep peaks below 0 dBFS.</string>
     <string name="recorder_advanced">Advanced mode</string>
     <string name="recorder_advanced_single_pair">This input has a single stereo pair, so there are no extra tracks to record.</string>
-    <string name="recorder_advanced_detail">Record every input pair as its own track next to the master, with per-track gain and waveform.</string>
-    <string name="recorder_advanced_description">Advanced mode: multitrack recording</string>
-    <string name="recorder_track_files_note">Track files are saved lossless (an MP3 set records its tracks as FLAC) in a folder next to the set, starting and stopping on the same sample as the master.</string>
+    <string name="recorder_advanced_detail">Records every channel pair as its own track.</string>
     <string name="recorder_master_pair">Master pair</string>
     <string name="recorder_stereo_pair">Stereo input pair</string>
     <string name="recorder_pair_auto_advanced">Auto puts the master on the mixer\'s master slot (USB 1/2 on other devices). The other pairs become tracks.</string>
@@ -287,8 +263,6 @@
     <!-- Library -->
     <string name="library_exported">Exported \"%1$s\"</string>
     <string name="library_export_failed">Could not export a copy. Check free storage and choose a different location.</string>
-    <string name="library_cue_saved">Saved the cue sheet. Keep it next to \"%1$s\".</string>
-    <string name="library_cue_failed">Could not save the cue sheet. Choose a different location.</string>
     <!-- %2$s: the new folder's name -->
     <plurals name="library_tracks_exported">
         <item quantity="one">Exported %1$d track to \"%2$s\"</item>
@@ -297,16 +271,19 @@
     <string name="library_tracks_export_failed">Could not export the tracks. Check free storage and choose a different folder.</string>
     <string name="library_share_set">Share set</string>
     <string name="library_no_share_app">No sharing app is available</string>
-    <string name="library_load_failed">Could not load recordings. Check storage permission and refresh.</string>
-    <string name="library_title">Your recordings</string>
+    <string name="library_load_failed">Could not load your recordings.</string>
     <plurals name="library_count">
         <item quantity="one">%1$d recording</item>
         <item quantity="other">%1$d recordings</item>
     </plurals>
-    <string name="library_refresh">Refresh sets</string>
     <string name="library_search">Search recordings</string>
-    <string name="library_empty">Your saved recordings will appear here.\nRecordings in progress stay hidden.</string>
+    <string name="library_search_clear">Clear search</string>
+    <string name="library_empty">Your saved recordings will appear here.</string>
     <string name="library_no_match">No matching recordings</string>
+    <string name="library_find_older">Find older recordings</string>
+    <string name="library_find_older_detail">Android hides recordings from before you reinstalled the app. Allow access to your audio files to see them here.</string>
+    <string name="library_part">(part %1$s)</string>
+    <string name="library_recovered">(recovered)</string>
     <plurals name="library_tracks">
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
@@ -314,12 +291,10 @@
     <string name="library_actions_for">Actions for %1$s</string>
     <string name="library_play">Play</string>
     <string name="library_share">Share</string>
-    <string name="library_tracklist">Tracklist and chapters</string>
     <string name="library_export_copy">Export a copy</string>
     <string name="library_export_tracks">Export tracks to a folder</string>
     <string name="library_rename">Rename</string>
     <string name="library_delete">Delete</string>
-    <string name="library_rename_title">Rename set</string>
     <string name="library_name_label">Recording name</string>
     <string name="library_renamed">Renamed to \"%1$s\"</string>
     <string name="library_rename_failed">Could not rename this recording. Try a different name.</string>
@@ -329,7 +304,8 @@
         <item quantity="one">Its %1$d multitrack file is deleted with it.</item>
         <item quantity="other">Its %1$d multitrack files are deleted with it.</item>
     </plurals>
-    <string name="library_delete_undo">You can undo this right after deleting. Older file-based recordings are removed permanently.</string>
+    <string name="library_delete_undo">You can undo this right after deleting.</string>
+    <string name="library_delete_permanent">This cannot be undone.</string>
     <string name="library_moved_to_trash">Moved to Trash</string>
     <string name="library_undo">Undo</string>
     <string name="library_deleted">Recording deleted</string>
@@ -337,11 +313,6 @@
     <string name="library_delete_failed">Could not delete \"%1$s\": %2$s. Close other apps using it and try again.</string>
     <string name="library_file_busy">the file is busy</string>
     <string name="library_keep">Keep</string>
-    <string name="library_tracklist_title">Tracklist</string>
-    <string name="library_no_markers">No track markers. Tap Mark track while recording.</string>
-    <string name="library_share_chapters_chooser">Share YouTube chapters</string>
-    <string name="library_share_chapters">Share chapters</string>
-    <string name="library_save_cue">Save cue sheet</string>
     <string name="library_error_title">Could not complete action</string>
     <string name="library_play_failed">This recording could not be played</string>
     <string name="library_open_failed">Could not open recording</string>
@@ -350,7 +321,6 @@
     <string name="library_close_player">Close player</string>
 
     <string name="library_error_name_taken">A set with that name already exists</string>
-    <string name="library_error_set_name_taken">Another set already uses that name</string>
     <string name="library_error_rename">Could not rename this set</string>
     <!-- %1$s: the tracks folder's name -->
     <string name="library_error_tracks_not_moved">Renamed the set, but could not move its tracks. They are still in \"%1$s\".</string>
@@ -414,12 +384,12 @@
     <string name="channel_pair_auto">AUTO</string>
 
     <!-- Support & diagnostics screen -->
-    <string name="diagnostics_intro">Found a bug or a mixer that misbehaves? Send us a report and we will use it to fix support for more devices.</string>
+    <string name="diagnostics_intro">Something wrong with the app or your mixer? Send a report, so we can fix it.</string>
     <string name="diagnostics_bug_report">Bug report</string>
     <string name="diagnostics_what_went_wrong">What went wrong?</string>
-    <string name="diagnostics_required">Required - a sentence or two helps us reproduce it.</string>
+    <string name="diagnostics_required">Required. One or two sentences are enough.</string>
     <string name="diagnostics_include">Include what you expected and what happened.</string>
-    <string name="diagnostics_report_contents">The report includes this phone and Android version, the connected mixer and its USB descriptors, audio devices, app settings and recent logs. No audio recordings or file names are included. Sending also enables crash reporting so the report can be delivered.</string>
+    <string name="diagnostics_report_contents">Sent along: phone model, Android version, mixer and USB details, audio devices, app settings and recent logs. Never recordings or file names. Sending also turns on crash reporting, which delivers the report.</string>
     <string name="diagnostics_send_failed">Could not send the report. Check your internet connection and try again.</string>
     <string name="diagnostics_send">Send report</string>
     <string name="diagnostics_sending">Collecting diagnostics and sending...</string>
@@ -443,7 +413,6 @@
     <string name="notification_signal">signal</string>
     <string name="notification_waiting_signal">Waiting for mixer signal</string>
     <string name="notification_stop_live">Stop live</string>
-    <string name="health_marker_failed">Could not save the track marker. Audio is still recording.</string>
     <plurals name="recording_notice_silence_stop">
         <item quantity="one">Stopped automatically after %1$d minute of silence. Trim the silent end in the editor.</item>
         <item quantity="other">Stopped automatically after %1$d minutes of silence. Trim the silent end in the editor.</item>
@@ -473,6 +442,7 @@
     <string name="live_mode_artwork">Custom artwork</string>
     <string name="live_mode_rear">Rear camera</string>
     <string name="live_mode_front">Front camera</string>
+    <string name="live_mode_both">Both cameras</string>
     <string name="live_privacy_private">Private</string>
     <string name="live_privacy_unlisted">Unlisted</string>
     <string name="live_privacy_public">Public</string>
@@ -516,34 +486,33 @@
     <string name="live_step">%1$d %2$s</string>
     <string name="live_where">Where are you streaming?</string>
     <string name="live_youtube_ready">YouTube destination ready</string>
-    <string name="live_youtube_hint">First time live on YouTube? Open YouTube and turn on live streaming for your channel. This can take up to 24 hours.</string>
+    <string name="live_youtube_hint">First time live on YouTube? Turn on live streaming for your channel first. That can take 24 hours.</string>
     <string name="live_open_broadcast">Open broadcast</string>
     <string name="live_broadcast_title">Broadcast title</string>
     <string name="live_required">Required</string>
     <string name="live_title_hint">Shown on YouTube to viewers.</string>
-    <string name="live_mixcloud_hint">Open Mixcloud, sign in, then copy your stream key here. Mixcloud Pro is required.</string>
-    <string name="live_twitch_hint">Open Twitch, sign in, then copy your stream key here.</string>
+    <string name="live_mixcloud_hint">Copy your stream key from Mixcloud. You need Mixcloud Pro.</string>
+    <string name="live_twitch_hint">Copy your stream key from Twitch.</string>
     <string name="live_open_platform">Open %1$s</string>
     <string name="live_custom_hint">For Kick, Facebook, Instagram and other services. Copy the server and stream key from their live settings.</string>
     <string name="live_server_label">RTMP, RTMPS or SRT server</string>
     <string name="live_stream_key">Stream key</string>
     <string name="live_key_kept">Kept encrypted on this phone, so you enter it only once.</string>
     <string name="live_also_stream">Also stream somewhere else</string>
-    <string name="live_extra_hint">Paste each address with its key, such as rtmp://live.twitch.tv/app/YOUR-KEY. Each one uploads the whole stream again, so check your upload speed first.</string>
+    <string name="live_extra_hint">Paste the address with its key, such as rtmp://live.twitch.tv/app/YOUR-KEY. Each extra one uploads the whole stream again.</string>
     <string name="live_extra_destination">Extra destination %1$d</string>
     <string name="live_connecting_google">Connecting to Google...</string>
     <string name="live_which_camera">Which camera?</string>
     <string name="live_what_viewers_see">What will viewers see?</string>
-    <string name="live_artwork_power">Still artwork uses less power than the camera.</string>
     <string name="live_orientation">Stream orientation: %1$s</string>
-    <string name="live_orientation_hint">Matches how you hold your phone when you go live. The stream keeps this shape: if you turn the phone later, the picture stays upright, with black bars.</string>
-    <string name="live_mixcloud_pillarbox">Mixcloud\'s player is 16:9 only, so your upright camera goes out centred with black bars at the sides. Turn the phone sideways to fill the frame.</string>
+    <string name="live_orientation_hint">Follows how you hold the phone when you start, and then stays that way.</string>
+    <string name="live_mixcloud_pillarbox">Mixcloud only shows 16:9. Hold the phone sideways to fill the picture.</string>
     <string name="live_video_quality">Video quality</string>
     <string name="live_stream_quality">Stream quality</string>
     <string name="live_resolution">Resolution</string>
     <string name="live_bitrate">Bitrate: %1$d Mbps</string>
-    <string name="live_bandwidth_hint">Higher resolutions and bitrates need a strong upstream connection. If viewers see stuttering or the stream drops, choose 720p or lower the bitrate.</string>
-    <string name="live_private_overlay">Meters, timers and controls stay on your phone. Viewers see only your camera or artwork.</string>
+    <string name="live_bandwidth_hint">If viewers see stuttering, choose 720p or a lower bitrate.</string>
+    <string name="live_private_overlay">Viewers do not see your meters and controls.</string>
     <string name="live_ready_record">Ready to record?</string>
     <string name="live_ready_audience">Ready for your audience?</string>
     <!-- %1$s: quality, such as 1080p · 8 Mbps; %2$d: Mbps actually sent; %3$s: platform -->
@@ -552,14 +521,14 @@
     <string name="live_connect_mixer">Connect a USB mixer before going live.</string>
     <string name="live_monitoring_auto">Mixer monitoring starts automatically when you go live.</string>
     <string name="live_also_record">Also record the set</string>
-    <string name="live_also_record_stream">Saves the lossless audio (your chosen format) while you stream. Streams are compressed and platforms may mute DJ sets, so this is your safe copy.</string>
-    <string name="live_also_record_film">Saves the lossless audio (your chosen format) while you film.</string>
+    <string name="live_also_record_stream">Your own copy in full quality, as platforms may mute DJ sets.</string>
+    <string name="live_also_record_film">Also saves the sound as a separate recording.</string>
     <string name="live_save_video">Save video to phone</string>
-    <string name="live_save_video_detail">Keeps an MP4 of the camera with 320 kbps mixer audio in Movies/DJMRec, at full quality even when the stream has to lower its bitrate.</string>
+    <string name="live_save_video_detail">In full quality, even when the stream has to lower it.</string>
     <string name="live_video_per_hour">About %1$.1f GB per hour of video.</string>
     <string name="live_video_room">About %1$.1f GB per hour of video; room for %2$d h %3$d min on this phone.</string>
-    <string name="live_check_meters">Play music and check both meters before starting. Viewers never hear your phone\'s microphone.</string>
-    <string name="live_experimental">Livestreaming remains experimental. Check the service\'s preview after connecting.</string>
+    <string name="live_check_meters">Play music and check both meters. Viewers hear only your mixer.</string>
+    <string name="live_experimental">Livestreaming is still experimental. Check the platform\'s preview once you are live.</string>
     <string name="live_stop_video">Stop video</string>
     <string name="live_end_stream">End stream</string>
     <string name="live_connect_youtube">Connect YouTube</string>
@@ -577,7 +546,7 @@
     <string name="live_artwork_unavailable">Artwork unavailable. Choose another image.</string>
     <string name="live_artwork_change">Change</string>
     <string name="live_artwork_remove">Remove</string>
-    <string name="live_artwork_hint">Choose an image shown behind your mixer audio. No default artwork is used.</string>
+    <string name="live_artwork_hint">Choose the picture viewers see while they hear your mixer.</string>
     <string name="live_choose_artwork">Choose artwork</string>
     <string name="live_hide_key">Hide stream key</string>
     <string name="live_show_key">Show stream key</string>
@@ -707,7 +676,7 @@
     <string name="camera_live_now">Live now</string>
     <string name="camera_open_watch">Open watch page</string>
     <string name="camera_section">Camera</string>
-    <string name="camera_lock_hint">Club lights and strobes make automatic exposure, focus and white balance pump. Point the camera at the booth, then lock them. Switching camera unlocks.</string>
+    <string name="camera_lock_hint">Keeps the picture steady in club lights. Aim at the booth first, then lock.</string>
     <string name="camera_lock_exposure">Lock exposure</string>
     <string name="camera_lock_focus">Lock focus</string>
     <string name="camera_lock_white_balance">Lock white balance</string>
@@ -844,7 +813,7 @@
 
     <!-- Saved video: written in parts as a crash guard, joined into one MP4 when it stops -->
     <string name="live_saving_video_joined">Saving video · joined into one MP4 when it stops</string>
-    <string name="live_local_hint_joined">Nothing is streamed. Your camera video and the mixer audio are saved as one MP4 in Movies/DJMRec. It is written in %1$d-minute parts that are joined when you stop, so a crash can only cost the part being written.</string>
+    <string name="live_local_hint_joined">Nothing is streamed. Camera and mixer sound are saved as one video in Recordings.</string>
     <string name="notification_finishing_video">Finishing video</string>
     <string name="recovery_video_join_interrupted">Joining a video into one MP4 was interrupted; its parts are in Movies/DJMRec.</string>
     <string name="live_msg_finishing_video">Finishing video: %1$d%%</string>
@@ -856,8 +825,7 @@
     <!-- Phone mic: recording -->
     <!-- Recording setup -->
     <string name="phone_mic_setting_title">Also record the phone mic</string>
-    <string name="phone_mic_setting_detail">Crowd and room sound on its own track. It stays out of your set until you bring parts in with the set editor.</string>
-    <string name="phone_mic_setting_note">The mic starts when you press Record. Android shows its green mic dot while it records.</string>
+    <string name="phone_mic_setting_detail">Crowd and room sound on its own track, not in your set.</string>
 
     <!-- Recorder screen while recording -->
     <string name="phone_mic_lane">PHONE MIC</string>
@@ -905,7 +873,6 @@
     <!-- Timeline -->
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MIC</string>
-    <string name="mic_editor_track">Track %1$d</string>
     <string name="mic_editor_timeline">Timeline with one lane per track. Swipe to move, pinch to zoom, tap a mic section to select it.</string>
 
     <!-- Transport -->

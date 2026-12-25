@@ -91,6 +91,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
     private var reconnects = ReconnectPolicy()
     private var connectFuture: ScheduledFuture<*>? = null
     private var previewView: SurfaceView? = null
+    /** Only with both cameras: the small picture. */
+    private var second: SecondCamera? = null
     /** On while a camera stream runs, to [keepUpright]. */
     private var poseSensor: PhonePoseSensor? = null
     @Volatile
@@ -125,7 +127,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
     private var heldPicture: HeldPicture? = null
     private var framesAtReturn = 0L
     private var cameraRetry: ScheduledFuture<*>? = null
-    /** Whether Android gave [openCamera] the camera. */
+    /** Whether Android gave [restartCamera] the camera. */
     @Volatile
     private var cameraAnswer = CompletableFuture<Boolean>()
     private val cameras = appContext.getSystemService(CameraManager::class.java)
@@ -264,6 +266,9 @@ class LiveStreamController(context: Context) : ConnectChecker {
         // keepUpright() does this: the library's own version turns the picture but not its shape, which stretches it.
         candidate.getGlInterface().autoHandleOrientation = false
         stream = candidate
+        if (config.videoMode == LiveVideoMode.BOTH_CAMERAS) {
+            second = SecondCamera(appContext, executor).also { candidate.getGlInterface().addFilter(it.picture) }
+        }
         if (videoSource is Camera2Source) poseSensor = PhonePoseSensor(appContext) { pose ->
             // A held picture is upright already.
             runCatching { executor.execute { if (!_state.value.cameraLost) keepUpright(pose) } }
@@ -304,6 +309,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
                 config.platform, config.videoMode))
             return
         }
+        if (videoSource is Camera2Source) openSecond(videoSource)
         if (endpoint == null) {
             // Phone-only: the MP4 recording is the whole session.
             if (!startVideoRecording(candidate)) {
@@ -312,6 +318,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
                     config.platform, config.videoMode))
                 return
             }
+            second?.film()
             _state.update {
                 it.copy(
                     status = LiveStreamStatus.LIVE,
@@ -333,6 +340,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
         ))
         runCatching {
             urls.forEachIndexed { index, url -> candidate.startStream(destinations[index].first, destinations[index].second, url) }
+            second?.film()
             expectConnection()
             extras.forEach { it.expectConnection() }
             previewView?.let(::startPreviewIfReady)
@@ -549,6 +557,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
             val bitrate = if (overheating) recordBitrate * OVERHEAT_BITRATE_PERCENT / 100 else recordBitrate
             runCatching { active.setVideoBitrateOnFly(bitrate) }
         }
+        // Not back by itself, see reopenCamera(): a phone just below the limit would go to and fro.
+        if (overheating) second?.close()
         Log.i(TAG, if (overheating) "Overheating: ${OVERHEAT_FPS} fps, reduced bitrate" else "Temperature normal: full quality")
         _state.update { if (it.isActive) it.copy(overheated = overheating) else it }
     }
@@ -631,6 +641,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
         stream = null
         extras = emptyList()
         finishVideo() // first, so a later teardown failure cannot lose it
+        second?.close()
         active?.let(::closeRenderer)
         runCatching {
             if (active?.isOnPreview == true) active.stopPreview()
@@ -639,6 +650,8 @@ class LiveStreamController(context: Context) : ConnectChecker {
             if (active?.isStreaming == true) active.stopStream()
             active?.release()
         }
+        second?.release()
+        second = null
         // Anything the muxer never handed back (e.g. teardown raced a segment switch) is unplayable.
         videoSegments.keys.toList().forEach { index ->
             videoSegments.remove(index)?.let { VideoOutputManager.abandon(appContext, it) }
@@ -690,10 +703,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
 
     private fun startPreviewIfReady(surfaceView: SurfaceView) {
         val active = stream ?: return
-        val usesCamera = config?.videoMode?.let {
-            it == LiveVideoMode.BACK_CAMERA || it == LiveVideoMode.FRONT_CAMERA
-        } == true
-        if (!usesCamera || !surfaceView.holder.surface.isValid) return
+        if (active.videoSource !is Camera2Source || !surfaceView.holder.surface.isValid) return
         runCatching {
             if (active.isOnPreview) active.getGlInterface().setPreviewResolution(surfaceView.width, surfaceView.height)
             // startPreview would start the lost camera, in the way of the held picture.
@@ -714,22 +724,26 @@ class LiveStreamController(context: Context) : ConnectChecker {
     private fun keepUpright(pose: PhonePose) {
         val active = stream ?: return
         val camera = active.videoSource as? Camera2Source ?: return
+        val front = camera.getCameraFacing() == CameraHelper.Facing.FRONT
+        second?.picture?.let {
+            it.pose = pose
+            it.mainIsFront = front
+        }
         active.getGlInterface().apply {
             setCameraOrientation(pose.phoneTurn)
             setStreamIsPortrait(pose.portrait)
             setPreviewIsPortrait(pose.screenPortrait)
             setPreviewRotation(pose.previewRotation)
-            setIsStreamHorizontalFlip(camera.getCameraFacing() == CameraHelper.Facing.FRONT)
+            setIsStreamHorizontalFlip(front)
         }
     }
 
     fun switchCamera() {
         executor.execute {
             val camera = stream?.videoSource as? Camera2Source ?: return@execute
-            if (_state.value.cameraLost) {
-                camera.switchCamera() // only picks the other one: it is not running
-                reopenCamera()
-            } else openCamera(camera) { camera.switchCamera() }
+            camera.stop()
+            camera.switchCamera() // only picks the other one: it is not running
+            restartCamera(camera)
         }
     }
 
@@ -740,6 +754,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
     private fun cameraLost() {
         val active = stream ?: return
         runCatching { active.videoSource.stop() }
+        second?.close()
         if (!_state.value.cameraLost) {
             Log.w(TAG, "Camera lost: holding the last picture")
             _state.update { it.copy(cameraLost = true) }
@@ -783,25 +798,40 @@ class LiveStreamController(context: Context) : ConnectChecker {
         cameraRetry = executor.schedule({ reopenCamera() }, CAMERA_RETRY_MS, TimeUnit.MILLISECONDS)
     }
 
-    /** Only for a free camera or when the DJ asks: Android would also let us take it from an app that is just opening. */
+    /**
+     * Only for a free camera or when the DJ asks: Android would also let us take it from an app that is just opening.
+     * A small picture that went away comes back here too, as that takes a restart of both.
+     */
     private fun reopenCamera() {
-        val active = stream ?: return
-        val camera = active.videoSource as? Camera2Source ?: return
-        if (_state.value.cameraLost) openCamera(camera) {
-            heldPicture?.stop()
-            poseSensor?.let { keepUpright(it.pose) }
-            camera.start(active.getGlInterface().surfaceTexture)
-        }
+        val camera = stream?.videoSource as? Camera2Source ?: return
+        if (_state.value.cameraLost || (second?.ended == true && !overheating)) restartCamera(camera)
     }
 
     /** Waits for the answer, as a stop halfway leaves the camera open. After a lost camera the library forgets to. */
-    private fun openCamera(camera: Camera2Source, start: () -> Unit) {
+    private fun restartCamera(camera: Camera2Source) {
+        val active = stream ?: return
+        camera.stop()
         val answer = CompletableFuture<Boolean>().also { cameraAnswer = it }
         val opened = runCatching {
-            start()
+            openSecond(camera)
+            if (_state.value.cameraLost) {
+                heldPicture?.stop()
+                poseSensor?.let { keepUpright(it.pose) }
+            }
+            camera.start(active.getGlInterface().surfaceTexture)
             answer.get(CAMERA_ANSWER_MS, TimeUnit.MILLISECONDS)
         }.onFailure { Log.w(TAG, "Camera ${camera.getCameraFacing()} not opened", it) }.getOrDefault(false)
-        if (opened) cameraBack() else cameraLost()
+        if (opened) {
+            cameraBack()
+            second?.film()
+        } else cameraLost()
+    }
+
+    /** With [camera] still closed, see [SecondCamera]. A hot phone keeps to one. */
+    private fun openSecond(camera: Camera2Source) {
+        if (!overheating) second?.open(
+            if (camera.getCameraFacing() == CameraHelper.Facing.FRONT) CameraHelper.Facing.BACK else CameraHelper.Facing.FRONT
+        )
     }
 
     private fun cameraBack() {
@@ -996,24 +1026,30 @@ class LiveStreamController(context: Context) : ConnectChecker {
             config.artworkUri.orEmpty(),
             onFailure
         )
-        LiveVideoMode.BACK_CAMERA -> createCameraSource(front = false, onFailure)
+        LiveVideoMode.BACK_CAMERA, LiveVideoMode.BOTH_CAMERAS -> createCameraSource(front = false, onFailure)
         LiveVideoMode.FRONT_CAMERA -> createCameraSource(front = true, onFailure)
     }
 
     private fun createCameraSource(front: Boolean, onFailure: (String) -> Unit): Camera2Source =
         Camera2Source(appContext).apply {
             if (front) switchCamera()
-            fun lost() {
+            fun lost(then: () -> Unit) {
                 val attempt = cameraAnswer
                 attempt.complete(false)
                 // Android can report one refusal twice: the second must not end a later, successful try.
-                executor.execute { if (stream?.videoSource === this && cameraAnswer === attempt) cameraLost() }
+                executor.execute { if (stream?.videoSource === this && cameraAnswer === attempt) then() }
             }
             setCameraCallback(object : CameraCallbacks {
                 override fun onCameraChanged(facing: CameraHelper.Facing) = Unit
 
-                override fun onCameraError(error: String) {
-                    if (_state.value.cameraOpened) lost() else onFailure("Camera failed: $error")
+                override fun onCameraError(error: String) = lost {
+                    val state = _state.value
+                    when {
+                        // Not every phone that promises both cameras at once can do it.
+                        second?.giveUp() == true -> restartCamera(this@apply)
+                        state.cameraOpened || state.cameraLost -> cameraLost()
+                        else -> onFailure("Camera failed: $error")
+                    }
                 }
 
                 override fun onCameraOpened() {
@@ -1021,7 +1057,7 @@ class LiveStreamController(context: Context) : ConnectChecker {
                     cameraAnswer.complete(true)
                 }
 
-                override fun onCameraDisconnected() = lost()
+                override fun onCameraDisconnected() = lost(::cameraLost)
             })
             enableFrameCaptureCallback(object : FrameCapturedCallback {
                 override fun onFrameCaptured(frameNumber: Long, timestamp: Long) {
@@ -1136,6 +1172,8 @@ internal fun liveVideoProfiles(
         if (quality.height > 1080) add(1920 to 1080)
         add(1280 to 720)
         if (videoMode != LiveVideoMode.ARTWORK) add(640 to 480)
+        // Android promises no more than this for two cameras at once.
+        if (videoMode == LiveVideoMode.BOTH_CAMERAS) removeAll { it.second > 1080 }
     }.distinct()
     return sizes.map { (width, height) -> LiveVideoProfile(width, height, rotation) }
 }

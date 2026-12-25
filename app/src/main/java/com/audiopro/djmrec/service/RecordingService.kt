@@ -50,7 +50,6 @@ import com.audiopro.djmrec.audio.TrackRecordingPlan
 import com.audiopro.djmrec.storage.PendingRecordingOutput
 import com.audiopro.djmrec.storage.PhoneMicTrack
 import com.audiopro.djmrec.storage.RecordingOutputManager
-import com.audiopro.djmrec.storage.TrackMarkerStore
 import com.audiopro.djmrec.storage.RecordingSessionStore
 import com.audiopro.djmrec.storage.RecordingStoragePolicy
 import com.audiopro.djmrec.streaming.LivePlatform
@@ -71,7 +70,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Foreground service hosting the entire recording session so the OS cannot kill the process
  * mid-capture. Exposes a [LocalBinder] for the UI's ViewModel to observe state directly, and
- * also reacts to notification action buttons (Pause/Resume/Mark/Stop) via `onStartCommand`.
+ * also reacts to notification action buttons (Pause/Resume/Stop) via `onStartCommand`.
  *
  * Session opening runs on [monitorHandler] rather than the main thread: the native open/probe
  * can block for seconds on a half-connected mixer, and blocking `onStartCommand` would make the
@@ -1085,7 +1084,6 @@ class RecordingService : LifecycleService() {
         }
 
         currentOutput = output
-        events.markerCount.value = 0
         currentSessionId = sessionId
         currentPartIndex = 1
         currentPartStartedElapsed = 0L
@@ -1400,32 +1398,6 @@ class RecordingService : LifecycleService() {
         _state.value = RecordingState.Error(message)
         _health.value = RecordingHealth(RecordingHealthLevel.ERROR, message)
         dismissNotification()
-    }
-
-    /** Marks a track boundary at the current position of the set (and its MP3 copy). */
-    fun addTrackMarker() {
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { markTrack() }
-    }
-
-    /**
-     * Saves a manual mark. The position comes from the encoder's frame count, so it is where
-     * the track is in the file, pre-roll included.
-     */
-    @Synchronized
-    private fun markTrack() {
-        val output = currentOutput ?: return
-        if (_state.value !is RecordingState.Recording) return
-        val elapsed = AudioEngine.getElapsedMillis()
-        runCatching {
-            // WAV parts each start at 0; the MP3 copy is one file for the whole set.
-            val added = TrackMarkerStore.add(this, output.uri, elapsed - currentPartStartedElapsed).also {
-                currentCompanion?.let { companion -> TrackMarkerStore.add(this, companion.uri, elapsed) }
-            }
-            if (added) events.markerCount.value++
-        }.onFailure {
-            _health.value = RecordingHealth(RecordingHealthLevel.ERROR, "Could not save the track marker. Audio is still recording.",
-                textRes = R.string.health_marker_failed)
-        }
     }
 
     fun pauseSession() {

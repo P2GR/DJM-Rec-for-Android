@@ -1,5 +1,54 @@
 # Changelog
 
+## v0.50.1 (2026-12-25)
+
+Film with both cameras at once, find your videos and older sets in Recordings, control a set from
+the lock screen, and update from inside the app.
+
+### New
+- **Both cameras at once.** Stream or save a video with the rear and front camera together: one
+  fills the picture, the other sits small in the corner, and one tap swaps them. Choose *Both
+  cameras* in Go Live. The choice only shows on phones that can do it, with Android 11 or newer.
+  If your phone cannot manage both after all, the video goes on with the large picture only.
+- **Your videos are in Recordings**, next to your sets, to play, share, rename and delete.
+- **Lock-screen controls.** A set you play from Recordings goes on with the screen off, and you
+  can pause it, jump in it and close it from the lock screen or the notifications.
+- **Find older recordings.** Android hides your old sets after you reinstall the app. Tap *Find
+  older recordings* in Recordings to see them again.
+
+### Improved
+- **Recordings shows when you played instead of a file name.** Names you gave yourself stay. Turn
+  your phone and the list has two columns.
+- **Playing a set makes room for other sound.** Other music stops when you press play, and your
+  set pauses for a call, for another app that starts to play and when the headphones come out. The
+  set editor does the same.
+- **Less to read** in Go Live, Support and the first steps.
+- **Tidier settings.** Four groups: Sound & file, Recording, Display and App. Long explanations are
+  gone or down to one line, also in the recorder's recording setup.
+- **Update from the message itself.** When the app finds a new version, *Install* downloads it in
+  the app and opens Android's installer, instead of sending you to GitHub. On v0.50.0 or older the
+  message still opens GitHub; *Check for updates* in the settings already installs in the app there.
+- **An update never gets in the way of a recording.** You cannot install one while you record,
+  stream or save, and the download stops when you leave Settings.
+- **Update errors in your own language**, in one short sentence.
+
+### Fixed
+- **Renaming a set keeps it together.** Its MP3 copy, later parts and tracks get the new name too.
+  Before, a set with an MP3 copy or more parts lost its tracks.
+- **Exporting works when you turn the phone** while you choose where to save. It left an empty file.
+- **Deleting a set on Android 10 frees its space.** The set left the list but stayed on the phone.
+- **The keyboard no longer covers the player** when you play a set you searched for.
+- **Deleting never skips the Trash.** When Android could not move a set there, the app deleted it
+  for good, although it promised an undo. Now the set stays, with a message. Android 10 has no
+  Trash.
+- **The line above the multitrack lanes is no longer cut off** when your phone uses larger text.
+
+### Removed
+- **Track marks**: the *Mark track* button while recording, and the tracklist in Recordings.
+- **The debug version is no longer published.** It could not update itself. If you use it, install
+  the normal app once; from then on it updates itself. Tap *Find older recordings* there to see
+  the sets you already have.
+
 ## v0.50.0 (2026-12-24)
 
 Remix a multitrack set with a volume per track, see at once when a track goes wrong, and film or

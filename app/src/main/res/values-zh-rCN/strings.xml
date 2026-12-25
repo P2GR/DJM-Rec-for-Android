@@ -43,61 +43,49 @@
     <string name="settings_update_download_failed">更新下载失败</string>
     <string name="settings_update_checking">正在从 GitHub 检查更新…</string>
     <string name="settings_update_available">DJM REC %1$s 已发布。</string>
+    <string name="settings_update_wait">录音或直播结束后即可安装。</string>
     <string name="settings_update_current">DJM REC 已是最新版本。</string>
     <string name="settings_update_allow_install">请允许 DJM REC 安装更新，然后返回此处。</string>
-    <string name="settings_capture">采集</string>
-    <string name="settings_capture_detail">USB 连接并获得授权后，监听会自动预备。只有按下“录音”后才会开始录音。</string>
+    <string name="settings_sound">声音与文件</string>
+    <string name="settings_recording">录音</string>
+    <string name="settings_app">应用</string>
     <string name="settings_limiter">安全限幅器</string>
-    <string name="settings_limiter_detail">在 -1 dBFS 处压住过响的峰值，避免削波；即使混音电平偏高或增益开到 +12 dB，录音和直播也能保持干净。</string>
+    <string name="settings_limiter_detail">防止过响的峰值削波。</string>
     <string name="settings_pre_record">预录缓冲</string>
-    <string name="settings_pre_record_detail">混音台连接期间始终保留最近 15 秒，因此即使晚按了“录音”，也能录下混音的开头。</string>
+    <string name="settings_pre_record_detail">一并录下按“录音”前的 15 秒。</string>
     <string name="settings_trim_silence">裁掉开头静音</string>
-    <string name="settings_trim_silence_detail">文件从第一个声音开始，并保留半秒前导。可去掉混音台音频到达前的几秒静音。从下一次录音起生效。</string>
     <string name="settings_confirm_stop">停止前确认</string>
-    <string name="settings_confirm_stop_detail">在录音界面停止前先询问。通知中的“停止并保存”始终立即执行。</string>
-    <string name="settings_diagnostics">诊断与隐私</string>
     <string name="settings_auto_diagnostics">自动诊断</string>
-    <string name="settings_auto_diagnostics_detail">将有限的混音台连接和录音健康事件发送到 Firebase Analytics，并将非致命错误和崩溃发送到 Crashlytics。不包含录制的音频或文件名。正式版本中默认开启。</string>
+    <string name="settings_auto_diagnostics_detail">将崩溃报告、混音台连接和应用使用情况发送到 Google Firebase。绝不包含音频或文件名。</string>
     <string name="settings_display">显示</string>
     <string name="settings_live_waveform">实时波形</string>
-    <string name="settings_live_waveform_detail">CDJ 风格的分层频段：蓝色 = 低频，琥珀色 = 中频，白色 = 高频。</string>
     <string name="settings_smooth_waveform">平滑波形</string>
-    <string name="settings_smooth_waveform_detail">按屏幕帧率滚动。关闭可减轻图形处理负担。</string>
     <string name="settings_keep_awake">录音界面保持屏幕常亮</string>
-    <string name="settings_keep_awake_detail">录音时设备始终保持唤醒；此选项还会在监听时保持屏幕常亮。锁屏后采集仍会继续。</string>
     <string name="settings_background">后台录音</string>
-    <string name="settings_background_detail">请保持常驻通知开启。录制长时间混音时，请在 Android 设置中允许后台耗电。强行停止、重启或断开 USB 仍会结束采集。</string>
+    <string name="settings_background_detail">录制长时间混音时，请允许后台耗电。</string>
     <string name="settings_android_app_settings">Android 应用设置</string>
-    <string name="settings_updates">应用更新</string>
     <string name="settings_installed_version">已安装版本 %1$s（%2$d）</string>
-    <string name="settings_please_wait">请稍候</string>
     <string name="settings_check_updates">检查更新</string>
-    <string name="settings_download_install">下载并安装 %1$s</string>
-    <string name="settings_download_verified_note">在 Android 请你确认安装之前，下载内容会先经过验证。</string>
-    <string name="settings_support">支持 DJM REC</string>
-    <string name="settings_support_detail">DJM REC 免费，专为 DJ 打造。如果它保住了你的混音，可以请我喝杯咖啡。</string>
     <string name="settings_auto_stop">静音后自动停止</string>
-    <string name="settings_auto_stop_detail">音乐结束后（例如一晚演出结束时）仍在运行的录音会被自动保存并停止。直播会继续进行。</string>
     <string name="settings_auto_stop_off">关</string>
     <string name="settings_auto_stop_minutes">%1$d 分钟</string>
 
     <string name="onboarding_welcome_title">欢迎使用 DJM REC</string>
-    <string name="onboarding_welcome_detail">通过 USB 直接从 DJ 混音台录制录音室品质的混音。只需几个简单步骤，即可授予 DJM REC 所需的权限。之后都可以在 Android 设置中更改。</string>
+    <string name="onboarding_welcome_detail">通过 USB 直接从 DJ 混音台录制你的混音。只需几个简单步骤即可开始。</string>
     <string name="onboarding_microphone_title">麦克风与音频权限</string>
-    <string name="onboarding_microphone_detail">Android 要求获得麦克风权限，才能从 USB 音频接口采集音频并显示实时电平。在你按下“录音”之前不会录制任何内容，你的录音也绝不会离开本设备。</string>
+    <string name="onboarding_microphone_detail">Android 对所有输入的声音（包括混音台）都要求此权限。在你按下“录音”之前不会录制任何内容，录音只保存在这部手机上。</string>
     <string name="onboarding_microphone_action">允许使用麦克风</string>
     <string name="onboarding_notifications_title">录音通知</string>
-    <string name="onboarding_notifications_detail">常驻通知可在屏幕关闭时保持采集运行，并显示录音状态和“停止并保存”按钮。没有它，Android 13+ 可能会在长时间混音中途悄无声息地停止录音。</string>
+    <string name="onboarding_notifications_detail">屏幕关闭时显示录音仍在进行，并提供停止并保存的按钮。</string>
     <string name="onboarding_notifications_action">允许通知</string>
-    <string name="onboarding_notifications_not_needed">在此 Android 版本上，通知无需运行时权限。</string>
     <string name="onboarding_camera_title">直播视频所用的摄像头</string>
-    <string name="onboarding_camera_detail">可选。仅在直播时推送摄像头画面才会用到。跳过此步不影响录音。</string>
+    <string name="onboarding_camera_detail">可选：仅在你用摄像头拍摄或直播时使用。</string>
     <string name="onboarding_camera_action">允许使用相机</string>
     <string name="onboarding_background_title">不间断的后台采集</string>
-    <string name="onboarding_background_detail">长时间混音会在屏幕关闭时录制。请允许后台使用（不进行电池优化），以免 Android 在录音中途让采集休眠。</string>
+    <string name="onboarding_background_detail">防止 Android 在屏幕关闭时中断长时间录音。</string>
     <string name="onboarding_background_action">允许后台使用</string>
     <string name="onboarding_usb_title">USB 混音台访问权限</string>
-    <string name="onboarding_usb_detail">DJM REC 通过混音台的 USB 接口（本地 USB 音频设备）读取音频。连接混音台后，Android 会弹出 USB 访问提示——请选择“允许”，并勾选“始终使用”，以后就不会再提示。</string>
+    <string name="onboarding_usb_detail">连接混音台后，Android 会请求访问权限。请选择“允许”，并勾选“始终使用”。</string>
     <string name="onboarding_usb_action">允许 USB 访问</string>
     <string name="onboarding_back">返回</string>
     <string name="onboarding_skip">暂时跳过</string>
@@ -106,13 +94,12 @@
     <string name="onboarding_setup_header">DJM REC 初始设置</string>
     <string name="onboarding_step_of">第 %1$d 步，共 %2$d 步</string>
     <string name="onboarding_granted">已授权</string>
-    <string name="onboarding_not_required">非必需</string>
     <string name="onboarding_required">必需——请授权或跳过以继续</string>
     <string name="onboarding_recommended">推荐</string>
     <string name="onboarding_usb_diagram">Pioneer DJM-A9 顶部面板示意图：USB-B 接口位于左上方。右上方的 MULTI I/O 接口已被划掉，不能用于录音。</string>
-    <string name="onboarding_usb_connect">将 USB 线连接到混音台左上方的 USB-B 接口（或混音台背面的 USB 接口）。</string>
-    <string name="onboarding_usb_multi_io">切勿使用右上方的 MULTI I/O 接口——这些 S/PDIF 光纤和同轴接口不传输 USB 音频混音。</string>
-    <string name="onboarding_usb_none">当前未连接 USB 设备。请用数据线（而非仅充电线）连接混音台——设备出现时，Android 会请求 USB 访问权限。</string>
+    <string name="onboarding_usb_connect">请使用混音台左上方的 USB-B 接口，或背面的 USB 接口。</string>
+    <string name="onboarding_usb_multi_io">不要使用右上方的 MULTI I/O 接口：它不输出混音。</string>
+    <string name="onboarding_usb_none">未连接混音台。请用数据线连接，不要用仅充电线。</string>
     <string name="onboarding_usb_allowed">已允许 USB 访问</string>
     <string name="onboarding_usb_waiting">正在等待 USB 访问权限</string>
     <string name="onboarding_usb_no_input">已连接，但未提供音频输入</string>
@@ -121,13 +108,10 @@
     <string name="onboarding_pending_microphone">麦克风</string>
     <string name="onboarding_pending_notifications">通知</string>
     <string name="onboarding_pending_background">后台使用</string>
-    <string name="onboarding_pending_detail">%1$s。稍后可在 Android 设置中授予这些权限，以使用完整功能。</string>
+    <string name="onboarding_pending_detail">%1$s。之后仍可在 Android 设置中允许。</string>
 
-    <string name="diagnostics_status_starting">正在启动诊断</string>
     <string name="diagnostics_status_unavailable">诊断不可用；录音不受影响</string>
-    <string name="diagnostics_status_off">自动诊断已关闭</string>
     <string name="diagnostics_status_save_failed">无法保存诊断偏好设置；请重试</string>
-    <string name="diagnostics_status_on">Firebase 遥测已开启 · 需联网才能发送</string>
     <string name="diagnostics_status_build_disabled">此版本已停用 Firebase 遥测</string>
 
     <string name="main_nav_record">录音</string>
@@ -137,8 +121,7 @@
     <string name="main_nav_support">支持与诊断</string>
     <string name="main_more_options">更多选项</string>
     <string name="main_update_title">DJM REC %1$s 已发布</string>
-    <string name="main_update_detail">GitHub 上有新版本可用。录音绝不会因更新而中断。</string>
-    <string name="main_update_view">查看更新</string>
+    <string name="main_update_install">安装</string>
     <string name="main_update_later">稍后</string>
 
     <string name="action_reset_gain">重置为 0 dB</string>
@@ -176,8 +159,6 @@
     <plurals name="recorder_tracks_failed">
         <item quantity="other">音轨 %1$s 未在录制。混音本身仍在继续录制。</item>
     </plurals>
-    <string name="recorder_mark_track">标记曲目</string>
-    <string name="recorder_mark_track_count">标记曲目（%1$d）</string>
     <string name="recorder_saving">保存中</string>
     <string name="recorder_save_set">保存混音</string>
     <string name="recorder_arming">正在预备输入</string>
@@ -194,19 +175,14 @@
     <plurals name="recorder_delete_silent">
         <item quantity="other">删除 %1$d 条无声音轨</item>
     </plurals>
-    <string name="recorder_open_sets">查看混音</string>
     <string name="recorder_settings_locked">录音或直播期间，采集设置已锁定。</string>
     <string name="recorder_file_format">文件格式</string>
     <string name="recorder_mp3_copy_title">同时保存一份 MP3 副本</string>
-    <string name="recorder_mp3_copy_detail">320 kbps，方便分享，同时 %1$s 主录音保持无损。</string>
     <string name="recorder_gain">增益：%1$s dB</string>
     <string name="recorder_gain_description">录音增益（分贝）</string>
-    <string name="recorder_gain_hint">0 dB 保持输入电平不变。请让峰值保持在 0 dBFS 以下。</string>
     <string name="recorder_advanced">高级模式</string>
     <string name="recorder_advanced_single_pair">此输入只有一个立体声通道对，因此没有额外的音轨可录。</string>
-    <string name="recorder_advanced_detail">将每个输入通道对录成主音轨之外的独立音轨，每条音轨都有自己的增益和波形。</string>
-    <string name="recorder_advanced_description">高级模式：多轨录音</string>
-    <string name="recorder_track_files_note">音轨文件以无损格式保存（MP3 混音的音轨录为 FLAC），存放在混音旁边的文件夹中，与主音轨在同一采样点开始和停止。</string>
+    <string name="recorder_advanced_detail">将每个通道对录成独立音轨。</string>
     <string name="recorder_master_pair">主输出通道对</string>
     <string name="recorder_stereo_pair">立体声输入通道对</string>
     <string name="recorder_pair_auto_advanced">“自动”会将主音轨设为混音台的主输出通道（其他设备上为 USB 1/2）。其余通道对会成为独立音轨。</string>
@@ -258,35 +234,34 @@
 
     <string name="library_exported">已导出“%1$s”</string>
     <string name="library_export_failed">无法导出副本。请检查可用存储空间并选择其他位置。</string>
-    <string name="library_cue_saved">已保存 CUE 表。请将它与“%1$s”放在一起。</string>
-    <string name="library_cue_failed">无法保存 CUE 表。请选择其他位置。</string>
     <plurals name="library_tracks_exported">
         <item quantity="other">已将 %1$d 条音轨导出到“%2$s”</item>
     </plurals>
     <string name="library_tracks_export_failed">无法导出音轨。请检查可用存储空间并选择其他文件夹。</string>
     <string name="library_share_set">分享混音</string>
     <string name="library_no_share_app">没有可用于分享的应用</string>
-    <string name="library_load_failed">无法加载录音。请检查存储权限并刷新。</string>
-    <string name="library_title">我的录音</string>
+    <string name="library_load_failed">无法加载你的录音。</string>
     <plurals name="library_count">
         <item quantity="other">%1$d 个录音</item>
     </plurals>
-    <string name="library_refresh">刷新列表</string>
     <string name="library_search">搜索录音</string>
-    <string name="library_empty">已保存的录音会显示在这里。\n正在录制的录音不会显示。</string>
+    <string name="library_search_clear">清除搜索</string>
+    <string name="library_empty">已保存的录音会显示在这里。</string>
     <string name="library_no_match">没有匹配的录音</string>
+    <string name="library_find_older">查找较早的录音</string>
+    <string name="library_find_older_detail">Android 会隐藏重新安装应用之前的录音。请允许访问你的音频文件，以便在此显示。</string>
+    <string name="library_part">（第 %1$s 部分）</string>
+    <string name="library_recovered">（已恢复）</string>
     <plurals name="library_tracks">
         <item quantity="other">%1$d 条音轨</item>
     </plurals>
     <string name="library_actions_for">%1$s 的操作</string>
     <string name="library_play">播放</string>
     <string name="library_share">分享</string>
-    <string name="library_tracklist">曲目列表和章节</string>
     <string name="library_export_copy">导出副本</string>
     <string name="library_export_tracks">将音轨导出到文件夹</string>
     <string name="library_rename">重命名</string>
     <string name="library_delete">删除</string>
-    <string name="library_rename_title">重命名混音</string>
     <string name="library_name_label">录音名称</string>
     <string name="library_renamed">已重命名为“%1$s”</string>
     <string name="library_rename_failed">无法重命名此录音。请换一个名称。</string>
@@ -295,18 +270,14 @@
     <plurals name="library_delete_tracks">
         <item quantity="other">其 %1$d 个多轨文件也会一并删除。</item>
     </plurals>
-    <string name="library_delete_undo">删除后可立即撤销。较早的基于文件的录音会被永久删除。</string>
+    <string name="library_delete_undo">删除后可立即撤销。</string>
+    <string name="library_delete_permanent">此操作无法撤销。</string>
     <string name="library_moved_to_trash">已移至回收站</string>
     <string name="library_undo">撤销</string>
     <string name="library_deleted">录音已删除</string>
     <string name="library_delete_failed">无法删除“%1$s”：%2$s。请关闭正在使用它的其他应用后重试。</string>
     <string name="library_file_busy">文件正被占用</string>
     <string name="library_keep">保留</string>
-    <string name="library_tracklist_title">曲目列表</string>
-    <string name="library_no_markers">没有曲目标记。录音时点按“标记曲目”。</string>
-    <string name="library_share_chapters_chooser">分享 YouTube 章节</string>
-    <string name="library_share_chapters">分享章节</string>
-    <string name="library_save_cue">保存 CUE 表</string>
     <string name="library_error_title">无法完成操作</string>
     <string name="library_play_failed">无法播放此录音</string>
     <string name="library_open_failed">无法打开录音</string>
@@ -315,7 +286,6 @@
     <string name="library_close_player">关闭播放器</string>
 
     <string name="library_error_name_taken">已存在同名混音</string>
-    <string name="library_error_set_name_taken">已有其他混音使用该名称</string>
     <string name="library_error_rename">无法重命名此混音</string>
     <string name="library_error_tracks_not_moved">混音已重命名，但无法移动其音轨。它们仍在“%1$s”中。</string>
     <string name="library_error_delete">无法删除此录音。请关闭正在使用它的其他应用后重试。</string>
@@ -371,12 +341,12 @@
     <string name="format_lossless">无损</string>
     <string name="channel_pair_auto">自动</string>
 
-    <string name="diagnostics_intro">发现了 bug，或混音台工作异常？请向我们发送报告，我们会据此改进对更多设备的支持。</string>
+    <string name="diagnostics_intro">应用或混音台有问题？请发送报告，以便我们修复。</string>
     <string name="diagnostics_bug_report">问题报告</string>
     <string name="diagnostics_what_went_wrong">出了什么问题？</string>
-    <string name="diagnostics_required">必填：写一两句话，帮助我们重现问题。</string>
+    <string name="diagnostics_required">必填。一两句话就够了。</string>
     <string name="diagnostics_include">请写明你预期的结果和实际发生的情况。</string>
-    <string name="diagnostics_report_contents">报告包含本手机及其 Android 版本、已连接的混音台及其 USB 描述符、音频设备、应用设置和最近的日志。不包含任何录音或文件名。发送报告还会开启崩溃报告，以便报告能够送达。</string>
+    <string name="diagnostics_report_contents">一并发送：手机型号、Android 版本、混音台和 USB 信息、音频设备、应用设置和最近的日志。绝不包含录音或文件名。发送报告还会开启崩溃报告，用来传送这份报告。</string>
     <string name="diagnostics_send_failed">无法发送报告。请检查网络连接后重试。</string>
     <string name="diagnostics_send">发送报告</string>
     <string name="diagnostics_sending">正在收集诊断信息并发送…</string>
@@ -396,7 +366,6 @@
     <string name="notification_signal">信号</string>
     <string name="notification_waiting_signal">正在等待混音台信号</string>
     <string name="notification_stop_live">停止直播</string>
-    <string name="health_marker_failed">无法保存曲目标记。音频仍在录制。</string>
     <plurals name="recording_notice_silence_stop">
         <item quantity="other">静音 %1$d 分钟后已自动停止。可在编辑器中裁掉末尾的静音。</item>
     </plurals>
@@ -419,6 +388,7 @@
     <string name="live_mode_artwork">自定义图片</string>
     <string name="live_mode_rear">后置摄像头</string>
     <string name="live_mode_front">前置摄像头</string>
+    <string name="live_mode_both">前后摄像头</string>
     <string name="live_privacy_private">私享</string>
     <string name="live_privacy_unlisted">不公开列出</string>
     <string name="live_privacy_public">公开</string>
@@ -458,34 +428,33 @@
     <string name="live_step">%1$d %2$s</string>
     <string name="live_where">要在哪里直播？</string>
     <string name="live_youtube_ready">YouTube 推流目标已就绪</string>
-    <string name="live_youtube_hint">第一次在 YouTube 直播？打开 YouTube，为你的频道开启直播功能。这最多可能需要 24 小时。</string>
+    <string name="live_youtube_hint">第一次在 YouTube 直播？请先为你的频道开启直播功能。这可能需要 24 小时。</string>
     <string name="live_open_broadcast">打开直播</string>
     <string name="live_broadcast_title">直播标题</string>
     <string name="live_required">必填</string>
     <string name="live_title_hint">会在 YouTube 上向观众显示。</string>
-    <string name="live_mixcloud_hint">打开 Mixcloud 并登录，然后将你的推流码复制到这里。需要 Mixcloud Pro。</string>
-    <string name="live_twitch_hint">打开 Twitch 并登录，然后将你的推流码复制到这里。</string>
+    <string name="live_mixcloud_hint">从 Mixcloud 复制你的推流码。需要 Mixcloud Pro。</string>
+    <string name="live_twitch_hint">从 Twitch 复制你的推流码。</string>
     <string name="live_open_platform">打开 %1$s</string>
     <string name="live_custom_hint">适用于 Kick、Facebook、Instagram 等其他服务。请从该服务的直播设置中复制服务器地址和推流码。</string>
     <string name="live_server_label">RTMP、RTMPS 或 SRT 服务器</string>
     <string name="live_stream_key">推流码</string>
     <string name="live_key_kept">会加密保存在此手机上，因此只需输入一次。</string>
     <string name="live_also_stream">同时推流到其他平台</string>
-    <string name="live_extra_hint">粘贴每个地址及其推流码，例如 rtmp://live.twitch.tv/app/YOUR-KEY。每个目标都会再上传一份完整的直播流，因此请先检查你的上传速度。</string>
+    <string name="live_extra_hint">粘贴地址及其推流码，例如 rtmp://live.twitch.tv/app/YOUR-KEY。每增加一个目标，都会再上传一份完整的直播流。</string>
     <string name="live_extra_destination">额外推流目标 %1$d</string>
     <string name="live_connecting_google">正在连接 Google…</string>
     <string name="live_which_camera">使用哪个摄像头？</string>
     <string name="live_what_viewers_see">观众会看到什么？</string>
-    <string name="live_artwork_power">静态图片比摄像头更省电。</string>
     <string name="live_orientation">直播方向：%1$s</string>
-    <string name="live_orientation_hint">与你开播时手持手机的方向一致。直播会保持这一画幅：之后转动手机，画面仍会保持端正，并出现黑边。</string>
-    <string name="live_mixcloud_pillarbox">Mixcloud 的播放器仅支持 16:9，因此竖持拍摄的画面会居中显示，两侧带黑边。将手机横过来即可铺满画面。</string>
+    <string name="live_orientation_hint">按开始时手持手机的方向确定，之后保持不变。</string>
+    <string name="live_mixcloud_pillarbox">Mixcloud 只显示 16:9。横持手机即可填满画面。</string>
     <string name="live_video_quality">视频质量</string>
     <string name="live_stream_quality">直播质量</string>
     <string name="live_resolution">分辨率</string>
     <string name="live_bitrate">码率：%1$d Mbps</string>
-    <string name="live_bandwidth_hint">更高的分辨率和码率需要稳定的上行网络。如果观众看到卡顿或直播中断，请选择 720p 或降低码率。</string>
-    <string name="live_private_overlay">电平表、计时器和控件只显示在你的手机上。观众只能看到你的摄像头画面或图片。</string>
+    <string name="live_bandwidth_hint">如果观众看到卡顿，请选择 720p 或更低的码率。</string>
+    <string name="live_private_overlay">观众看不到你的电平表和控件。</string>
     <string name="live_ready_record">准备好录制了吗？</string>
     <string name="live_ready_audience">准备好面对观众了吗？</string>
     <string name="live_quality_capped">%1$s（在 %3$s 上为 %2$d Mbps）</string>
@@ -493,14 +462,14 @@
     <string name="live_connect_mixer">开播前请连接 USB 混音台。</string>
     <string name="live_monitoring_auto">开播时会自动开始监听混音台。</string>
     <string name="live_also_record">同时录制混音</string>
-    <string name="live_also_record_stream">直播时保存无损音频（你选择的格式）。直播流经过压缩，平台还可能将 DJ 混音静音，所以这是你的安全备份。</string>
-    <string name="live_also_record_film">拍摄时保存无损音频（你选择的格式）。</string>
+    <string name="live_also_record_stream">你自己的最高质量备份，因为平台可能将 DJ 混音静音。</string>
+    <string name="live_also_record_film">同时将声音另存为一个录音。</string>
     <string name="live_save_video">将视频保存到手机</string>
-    <string name="live_save_video_detail">在 Movies/DJMRec 中保存一份带 320 kbps 混音台音频的摄像头 MP4 视频；即使直播不得不降低码率，它仍保持完整画质。</string>
+    <string name="live_save_video_detail">保持最高质量，即使直播需要降低质量。</string>
     <string name="live_video_per_hour">每小时视频约 %1$.1f GB。</string>
     <string name="live_video_room">每小时视频约 %1$.1f GB；本手机剩余空间可录 %2$d 小时 %3$d 分钟。</string>
-    <string name="live_check_meters">开始前请播放音乐并检查两个电平表。观众永远不会听到手机麦克风的声音。</string>
-    <string name="live_experimental">直播功能仍处于实验阶段。连接后请检查直播服务上的预览。</string>
+    <string name="live_check_meters">播放音乐并检查两个电平表。观众只会听到你的混音台。</string>
+    <string name="live_experimental">直播功能仍处于实验阶段。开播后请检查平台上的预览。</string>
     <string name="live_stop_video">停止视频</string>
     <string name="live_end_stream">结束直播</string>
     <string name="live_connect_youtube">连接 YouTube</string>
@@ -518,7 +487,7 @@
     <string name="live_artwork_unavailable">图片不可用。请选择其他图片。</string>
     <string name="live_artwork_change">更换</string>
     <string name="live_artwork_remove">移除</string>
-    <string name="live_artwork_hint">选择一张图片作为混音台音频的背景画面。不提供默认图片。</string>
+    <string name="live_artwork_hint">选择观众收听混音台声音时看到的图片。</string>
     <string name="live_choose_artwork">选择图片</string>
     <string name="live_hide_key">隐藏推流码</string>
     <string name="live_show_key">显示推流码</string>
@@ -638,7 +607,7 @@
     <string name="camera_live_now">正在直播</string>
     <string name="camera_open_watch">打开观看页面</string>
     <string name="camera_section">摄像头</string>
-    <string name="camera_lock_hint">夜店灯光和频闪会让自动曝光、对焦和白平衡反复跳动。请将摄像头对准 DJ 台，然后锁定这些设置。切换摄像头会解除锁定。</string>
+    <string name="camera_lock_hint">在夜店灯光下保持画面稳定。请先对准 DJ 台，再锁定。</string>
     <string name="camera_lock_exposure">锁定曝光</string>
     <string name="camera_lock_focus">锁定对焦</string>
     <string name="camera_lock_white_balance">锁定白平衡</string>
@@ -758,7 +727,7 @@
     <string name="library_name_characters">名称包含不支持的字符</string>
     <string name="library_name_format">不支持的录音格式</string>
     <string name="live_saving_video_joined">正在保存视频 · 停止时合并为一个 MP4</string>
-    <string name="live_local_hint_joined">不进行直播。你的摄像头画面和混音台音频会保存为 Movies/DJMRec 中的一个 MP4。视频按每段 %1$d 分钟写入，停止时合并，因此即使应用崩溃，也只会丢失正在写入的那一段。</string>
+    <string name="live_local_hint_joined">不进行直播。摄像头画面和混音台的声音会保存为录音库中的一个视频。</string>
     <string name="notification_finishing_video">正在完成视频</string>
     <string name="recovery_video_join_interrupted">将视频合并为一个 MP4 的过程被中断；各片段位于 Movies/DJMRec。</string>
     <string name="live_msg_finishing_video">正在完成视频：%1$d%%</string>
@@ -769,8 +738,7 @@
 
     <!-- Phone mic: recording -->
     <string name="phone_mic_setting_title">同时录制手机麦克风</string>
-    <string name="phone_mic_setting_detail">观众和现场环境声录在单独的音轨上。在你用混音编辑器加入片段之前，它不会进入你的混音。</string>
-    <string name="phone_mic_setting_note">按下“录音”时麦克风才会开启。录音期间 Android 会显示绿色的麦克风圆点。</string>
+    <string name="phone_mic_setting_detail">观众和现场环境声录在单独的音轨上，不进入你的混音。</string>
     <string name="phone_mic_lane">手机麦克风</string>
     <string name="phone_mic_status_recording">录音中</string>
     <string name="phone_mic_status_paused">随混音一起暂停</string>
@@ -803,7 +771,6 @@
     <string name="mic_editor_auto">自动</string>
     <string name="mic_editor_lane_set">混音</string>
     <string name="mic_editor_lane_mic">麦克风</string>
-    <string name="mic_editor_track">曲目 %1$d</string>
     <string name="mic_editor_timeline">每个音轨一条通道的时间线。滑动可移动，双指张合可缩放，点按麦克风片段可将其选中。</string>
     <string name="mic_editor_previous">上一个麦克风片段</string>
     <string name="mic_editor_next">下一个麦克风片段</string>

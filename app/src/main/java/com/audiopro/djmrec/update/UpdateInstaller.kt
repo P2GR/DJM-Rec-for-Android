@@ -11,6 +11,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 object UpdateInstaller {
@@ -48,7 +50,7 @@ object UpdateInstaller {
         context.startActivity(intent)
     }
 
-    private fun downloadFile(url: String, destination: File, declaredSize: Long) {
+    private suspend fun downloadFile(url: String, destination: File, declaredSize: Long) {
         if (declaredSize > MAX_APK_BYTES) throw IOException("Release APK is unexpectedly large")
         val connection = open(url, readTimeout = 60_000)
         try {
@@ -59,6 +61,7 @@ object UpdateInstaller {
                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                     var total = 0L
                     while (true) {
+                        currentCoroutineContext().ensureActive()
                         val count = input.read(buffer)
                         if (count < 0) break
                         total += count

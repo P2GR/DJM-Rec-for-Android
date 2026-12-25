@@ -73,7 +73,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -112,6 +111,9 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.editor.EditMath
 import com.audiopro.djmrec.editor.EditorAnalysis
@@ -120,13 +122,12 @@ import com.audiopro.djmrec.editor.MicAnalysis
 import com.audiopro.djmrec.editor.MicEdit
 import com.audiopro.djmrec.editor.MicEnvelope
 import com.audiopro.djmrec.editor.SessionPlayer
+import com.audiopro.djmrec.playback.PlaybackFocus
 import com.audiopro.djmrec.storage.LibraryTrack
 import com.audiopro.djmrec.storage.MicMix
 import com.audiopro.djmrec.storage.MicMixStore
 import com.audiopro.djmrec.storage.MicSection
 import com.audiopro.djmrec.storage.RecordingLibrary
-import com.audiopro.djmrec.storage.TrackMarker
-import com.audiopro.djmrec.storage.TrackMarkerStore
 import com.audiopro.djmrec.ui.components.rulerLabel
 import com.audiopro.djmrec.ui.theme.AccentAmber
 import com.audiopro.djmrec.ui.theme.AccentGreen
@@ -304,22 +305,50 @@ internal fun SessionEditor(
         SessionPlayer(context, model.analysis.recording, model.lanes.filter { it.kind == Lane.Kind.TRACK }.mapNotNull { it.track },
             model.mic?.track, model.analysis.sampleRate)
     }
-    DisposableEffect(player) { onDispose { player.release() } }
     LaunchedEffect(player) { snapshotFlow { model.heardMix }.collect { player.update(it) } }
     LaunchedEffect(player) { snapshotFlow { model.gains }.collect { player.setGains(it) } }
     var playing by remember { mutableStateOf(false) }
+    fun stopSound() {
+        if (!playing) return
+        player.pause()
+        model.playhead.longValue = player.positionMillis()
+        playing = false
+    }
+    fun startSound() {
+        if (playing) return
+        if (model.playhead.longValue >= model.durationMillis) model.playhead.longValue = 0
+        player.play(model.playhead.longValue)
+        playing = true
+    }
+    val focus = remember(player) { PlaybackFocus(context, pause = ::stopSound, resume = ::startSound) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(player, lifecycle) {
+        // Out of sight there is nothing to stop it with.
+        val hidden = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                stopSound()
+                focus.release()
+            }
+        }
+        lifecycle.addObserver(hidden)
+        onDispose {
+            lifecycle.removeObserver(hidden)
+            focus.release()
+            player.release()
+        }
+    }
     LaunchedEffect(playing) {
         while (playing) {
             withFrameMillis { }
             model.playhead.longValue = player.positionMillis().coerceAtMost(model.durationMillis)
-            if (!player.playing) playing = false
+            if (!player.playing) {
+                playing = false
+                focus.release()
+            }
         }
     }
     // A change other than delete or split ends the chance to undo.
     LaunchedEffect(model) { snapshotFlow { model.edit.undo == null }.collect { if (it) snackbar.currentSnackbarData?.dismiss() } }
-    val markers by produceState(emptyList<TrackMarker>(), model) {
-        value = withContext(Dispatchers.IO) { TrackMarkerStore.read(context, model.analysis.recording.uri) }
-    }
     val panels = Panel.entries.filter {
         when (it) {
             Panel.TRIM -> true
@@ -338,14 +367,9 @@ internal fun SessionEditor(
     }
     fun togglePlay() {
         if (playing) {
-            player.pause()
-            model.playhead.longValue = player.positionMillis()
-            playing = false
-        } else {
-            if (model.playhead.longValue >= model.durationMillis) model.playhead.longValue = 0
-            player.play(model.playhead.longValue)
-            playing = true
-        }
+            stopSound()
+            focus.release()
+        } else if (focus.take()) startSound()
     }
     fun listen(from: Long) {
         seek(from)
@@ -397,7 +421,7 @@ internal fun SessionEditor(
                     PlayheadText(model, Modifier.weight(1f))
                     ZoomButtons(model)
                 }
-                SessionTimeline(model, markers, trimStart, trimEnd, onTrim, ::select, ::seek, ::scrub,
+                SessionTimeline(model, trimStart, trimEnd, onTrim, ::select, ::seek, ::scrub,
                     Modifier.padding(top = 8.dp), setLane = Modifier.onPlaced { morph.lane = it }.drawBehind {
                         // Makes way for the strip's waveform.
                         if (model.wholeSet) drawRect(BackgroundDark, alpha = morph.takeover(collapsed()))
@@ -693,7 +717,7 @@ private fun MicTiming(model: SessionModel) {
 private fun TracksPanel(model: SessionModel) {
     val hasTracks = model.lanes.any { it.kind == Lane.Kind.TRACK }
     if (hasTracks) EditorSection {
-        SwitchRow(stringResource(R.string.session_remix), stringResource(R.string.session_remix_hint), model.remix, model::useRemix)
+        SwitchRow(stringResource(R.string.session_remix), stringResource(R.string.session_remix_hint), model.remix, onChange = model::useRemix)
     }
     EditorSection {
         if (model.lanes.size > 1) model.lanes.forEach { lane ->

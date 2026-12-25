@@ -28,7 +28,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -47,7 +46,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.audiopro.djmrec.R
-import com.audiopro.djmrec.storage.TrackMarker
 import com.audiopro.djmrec.ui.components.ThreeBandPaths
 import com.audiopro.djmrec.ui.components.rulerLabel
 import com.audiopro.djmrec.ui.theme.AccentAmber
@@ -118,7 +116,6 @@ private class View(model: SessionModel, width: Float) {
 @Composable
 internal fun SessionTimeline(
     model: SessionModel,
-    markers: List<TrackMarker>,
     trimStart: Long,
     trimEnd: Long,
     onTrim: (start: Boolean, millis: Long) -> Unit,
@@ -132,11 +129,7 @@ internal fun SessionTimeline(
     val resources = LocalResources.current
     val measurer = rememberTextMeasurer(cacheSize = 32)
     val rulerStyle = MaterialTheme.typography.labelSmall.copy(color = TextSecondary)
-    val tagStyle = MaterialTheme.typography.labelMedium.copy(color = TextPrimary)
     val gainStyle = MaterialTheme.typography.labelSmall.copy(color = AccentAmber)
-    val trackLabels = remember(markers) {
-        markers.indices.map { resources.getString(R.string.mic_editor_track, it + 1) to "${it + 1}" }
-    }
     val description = stringResource(R.string.mic_editor_timeline)
     val select by rememberUpdatedState(onSelect)
     val seek by rememberUpdatedState(onSeek)
@@ -229,7 +222,6 @@ internal fun SessionTimeline(
             val view = View(model, size.width)
             drawLanes(rows)
             drawRuler(view, measurer, rulerStyle, trimStart, trimEnd)
-            drawMarkers(view, rows, markers, trackLabels, measurer, tagStyle)
             drawBars(model, rows, view, lanePaths)
             // Half a handle past the lanes, so one at the very start or end still shows whole.
             clipRect(-HandleWidth.toPx() / 2f, 0f, size.width + HandleWidth.toPx() / 2f) {
@@ -333,30 +325,6 @@ private fun DrawScope.drawRuler(view: View, measurer: TextMeasurer, style: TextS
             drawText(layout, topLeft = Offset(left, -2.dp.toPx()))
         }
         t += tick
-    }
-}
-
-private fun DrawScope.drawMarkers(view: View, rows: Rows, markers: List<TrackMarker>, labels: List<Pair<String, String>>,
-                                  measurer: TextMeasurer, style: TextStyle) {
-    val top = rows.tops.first().toPx()
-    val bottom = top + rows.heights.first().toPx()
-    val dash = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))
-    markers.forEachIndexed { index, marker ->
-        val x = view.x(marker.positionMillis.toDouble())
-        if (x < 0f || x > size.width) return@forEachIndexed
-        drawLine(TextPrimary.copy(alpha = 0.28f), Offset(x, top), Offset(x, bottom), strokeWidth = 1.dp.toPx(), pathEffect = dash)
-        val room = (markers.getOrNull(index + 1)?.let { view.x(it.positionMillis.toDouble()) } ?: Float.MAX_VALUE) - x
-        val text = when {
-            room >= 70.dp.toPx() -> labels[index].first
-            room >= 28.dp.toPx() -> labels[index].second
-            else -> return@forEachIndexed
-        }
-        val layout = measurer.measure(text, style)
-        val pad = 4.dp.toPx()
-        val origin = Offset(x + 3.dp.toPx(), bottom - layout.size.height - 3.dp.toPx())
-        drawRoundRect(BackgroundDark.copy(alpha = 0.8f), origin, Size(layout.size.width + 2 * pad, layout.size.height.toFloat()),
-            CornerRadius(4.dp.toPx()))
-        drawText(layout, topLeft = origin + Offset(pad, 0f))
     }
 }
 

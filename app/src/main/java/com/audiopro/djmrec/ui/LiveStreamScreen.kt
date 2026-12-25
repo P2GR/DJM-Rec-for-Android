@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.os.Build
 import androidx.activity.result.IntentSenderRequest
@@ -108,6 +109,7 @@ import com.audiopro.djmrec.streaming.LiveStreamQuality
 import com.audiopro.djmrec.streaming.LiveStreamState
 import com.audiopro.djmrec.streaming.LiveStreamStatus
 import com.audiopro.djmrec.streaming.LiveVideoMode
+import com.audiopro.djmrec.streaming.canFilmBothSides
 import com.audiopro.djmrec.streaming.PhonePose
 import com.audiopro.djmrec.streaming.PhonePoseSensor
 import com.audiopro.djmrec.streaming.StreamSetupStatus
@@ -149,9 +151,16 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
     var serverUrl by rememberSaveable { mutableStateOf(viewModel.savedLiveServer()) }
     var streamKey by viewModel.liveStreamKey
     var extraDestinations by viewModel.liveExtraDestinations
+    val bothCameras = remember { context.getSystemService(CameraManager::class.java).canFilmBothSides() }
+    val videoModes = LiveVideoMode.entries.filter {
+        when (it) {
+            LiveVideoMode.ARTWORK -> !localOnly
+            LiveVideoMode.BOTH_CAMERAS -> bothCameras
+            else -> true
+        }
+    }
     var videoMode by rememberSaveable {
-        // Phone-only video has no artwork mode.
-        mutableStateOf(viewModel.savedLiveVideoMode?.takeUnless { localOnly && it == LiveVideoMode.ARTWORK } ?: LiveVideoMode.BACK_CAMERA)
+        mutableStateOf(viewModel.savedLiveVideoMode?.takeIf { it in videoModes } ?: LiveVideoMode.BACK_CAMERA)
     }
     var confirmEnd by remember { mutableStateOf(false) }
     var authorizing by remember { mutableStateOf(false) }
@@ -498,7 +507,7 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                                             keyError != null, keyError?.let { translated(it) } ?: stringResource(R.string.live_key_kept))
                                     }
                                     LivePlatform.LOCAL -> {
-                                        Text(stringResource(R.string.live_local_hint_joined, VideoRecordingPolicy.SEGMENT_MINUTES))
+                                        Text(stringResource(R.string.live_local_hint_joined))
                                     }
                                     LivePlatform.CUSTOM -> {
                                         Text(stringResource(R.string.live_custom_hint))
@@ -542,14 +551,12 @@ fun LiveStreamScreen(viewModel: MainViewModel) {
                         Text(stringResource(if (localOnly) R.string.live_which_camera else R.string.live_what_viewers_see),
                             style = MaterialTheme.typography.titleMedium)
                         Column {
-                            LiveChoices(LiveVideoMode.entries.filter { !localOnly || it != LiveVideoMode.ARTWORK }, videoMode,
-                                { stringResource(it.label) }) { videoMode = it; clearProblem() }
+                            LiveChoices(videoModes, videoMode, { stringResource(it.label) }) { videoMode = it; clearProblem() }
                             Unfold(videoMode == LiveVideoMode.ARTWORK) {
                                 CustomArtworkPicker(artworkUri, true, { artworkPicker.launch(arrayOf("image/*")) }, {
                                     artworkUri = null
                                     artworkPreferences.edit().remove("custom_artwork_uri").apply()
                                 })
-                                Text(stringResource(R.string.live_artwork_power), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                         Text(stringResource(R.string.live_orientation, orientationLabel))

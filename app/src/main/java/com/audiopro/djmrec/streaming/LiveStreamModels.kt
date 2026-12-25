@@ -25,6 +25,8 @@ enum class LivePlatform(
 enum class LiveVideoMode(@StringRes val label: Int) {
     BACK_CAMERA(R.string.live_mode_rear),
     FRONT_CAMERA(R.string.live_mode_front),
+    /** The rear one large and the front one small in a corner; switching the camera swaps them. */
+    BOTH_CAMERAS(R.string.live_mode_both),
     ARTWORK(R.string.live_mode_artwork)
 }
 
@@ -189,7 +191,7 @@ data class LiveStreamState(
         get() = status != LiveStreamStatus.IDLE && status != LiveStreamStatus.ERROR
 
     val usesCamera: Boolean
-        get() = videoMode == LiveVideoMode.BACK_CAMERA || videoMode == LiveVideoMode.FRONT_CAMERA
+        get() = videoMode != LiveVideoMode.ARTWORK
 
     /** Video is still being written or joined, so the service must stay in the foreground. */
     val savingVideo: Boolean

@@ -18,6 +18,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.RadioButton
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -193,7 +194,7 @@ fun MultitrackContent(
         // Short panels (landscape phones) switch to one-line rows so more lanes stay visible.
         val compact = maxHeight < 420.dp
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().height(32.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.width(if (compact) TrackHeaderWidthCompact else TrackHeaderWidth).padding(start = 8.dp)) {
                     Text(stringResource(R.string.multitrack_tracks), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                         color = TextSecondary)

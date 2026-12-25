@@ -1,10 +1,10 @@
 package com.audiopro.djmrec.editor
 
 import android.content.Context
-import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.util.Log
+import com.audiopro.djmrec.playback.PlaybackFocus
 import com.audiopro.djmrec.storage.LibraryRecording
 import com.audiopro.djmrec.storage.LibraryTrack
 import com.audiopro.djmrec.storage.MicMix
@@ -100,8 +100,7 @@ internal class SessionPlayer(
 
     private fun render(from: Long, offset: Long, run: Int) {
         val track = AudioTrack.Builder()
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            .setAudioAttributes(PlaybackFocus.MUSIC)
             .setAudioFormat(AudioFormat.Builder().setSampleRate(sampleRate).setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
                 .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
             .setTransferMode(AudioTrack.MODE_STREAM)

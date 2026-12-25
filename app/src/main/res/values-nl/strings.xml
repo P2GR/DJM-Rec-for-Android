@@ -46,61 +46,49 @@
     <string name="settings_update_download_failed">Downloaden van update mislukt</string>
     <string name="settings_update_checking">Zoeken naar updates op GitHub...</string>
     <string name="settings_update_available">DJM REC %1$s is beschikbaar.</string>
+    <string name="settings_update_wait">Je kunt dit installeren na de opname of stream.</string>
     <string name="settings_update_current">DJM REC is up-to-date.</string>
     <string name="settings_update_allow_install">Sta DJM REC toe updates te installeren en kom dan hier terug.</string>
-    <string name="settings_capture">Opnemen</string>
-    <string name="settings_capture_detail">Monitoring start automatisch na USB-verbinding en toestemming. De opname begint pas als je op Opnemen drukt.</string>
+    <string name="settings_sound">Geluid en bestand</string>
+    <string name="settings_recording">Opnemen</string>
+    <string name="settings_app">App</string>
     <string name="settings_limiter">Veiligheidslimiter</string>
-    <string name="settings_limiter_detail">Vangt harde pieken op bij -1 dBFS in plaats van ze te laten clippen, zodat een luide mix of +12 dB gain schoon blijft in de opname en de livestream.</string>
+    <string name="settings_limiter_detail">Voorkomt dat harde pieken clippen.</string>
     <string name="settings_pre_record">Vooropnamebuffer</string>
-    <string name="settings_pre_record_detail">Bewaart de laatste 15 seconden zolang de mixer verbonden is, zodat je het begin van de mix ook hebt als je te laat op Opnemen drukt.</string>
+    <string name="settings_pre_record_detail">Neemt ook de 15 seconden op voordat je op Opnemen drukt.</string>
     <string name="settings_trim_silence">Stilte aan begin wegknippen</string>
-    <string name="settings_trim_silence_detail">Laat het bestand beginnen bij het eerste geluid, met een halve seconde aanloop. Verwijdert de paar stille seconden voordat de audio van de mixer binnenkomt. Geldt vanaf de volgende opname.</string>
     <string name="settings_confirm_stop">Stoppen bevestigen</string>
-    <string name="settings_confirm_stop_detail">Vraag om bevestiging voordat je in de recorder stopt. Stoppen &amp; opslaan in de melding werkt altijd direct.</string>
-    <string name="settings_diagnostics">Diagnose &amp; privacy</string>
     <string name="settings_auto_diagnostics">Automatische diagnose</string>
-    <string name="settings_auto_diagnostics_detail">Stuurt beperkte gebeurtenissen over de mixerverbinding en de opnamestatus naar Firebase Analytics, plus niet-fatale fouten en crashes naar Crashlytics. Geen opgenomen audio of bestandsnamen. Standaard aan in productiebuilds.</string>
+    <string name="settings_auto_diagnostics_detail">Stuurt crashrapporten, mixerverbindingen en appgebruik naar Google Firebase. Nooit audio of bestandsnamen.</string>
     <string name="settings_display">Weergave</string>
     <string name="settings_live_waveform">Live golfvorm</string>
-    <string name="settings_live_waveform_detail">Gelaagde banden zoals op een CDJ: blauw = laag, amber = mid, wit = hoog.</string>
     <string name="settings_smooth_waveform">Vloeiende golfvorm</string>
-    <string name="settings_smooth_waveform_detail">Scrolt mee met de framerate van het scherm. Zet uit voor minder grafisch werk.</string>
     <string name="settings_keep_awake">Recorderscherm aan laten</string>
-    <string name="settings_keep_awake_detail">Tijdens het opnemen blijft het apparaat altijd wakker; dit houdt ook het scherm aan tijdens monitoring. De opname gaat door als het scherm vergrendelt.</string>
     <string name="settings_background">Opnemen op de achtergrond</string>
-    <string name="settings_background_detail">Laat de vaste melding aan staan. Sta voor lange sets batterijgebruik op de achtergrond toe in de Android-instellingen. Geforceerd stoppen, herstarten of de USB loskoppelen beëindigt de opname nog steeds.</string>
+    <string name="settings_background_detail">Sta voor lange sets batterijgebruik op de achtergrond toe.</string>
     <string name="settings_android_app_settings">Android-appinstellingen</string>
-    <string name="settings_updates">App-updates</string>
     <string name="settings_installed_version">Geïnstalleerde versie %1$s (%2$d)</string>
-    <string name="settings_please_wait">Even geduld</string>
     <string name="settings_check_updates">Zoeken naar updates</string>
-    <string name="settings_download_install">%1$s downloaden &amp; installeren</string>
-    <string name="settings_download_verified_note">De download wordt geverifieerd voordat Android je vraagt de installatie te bevestigen.</string>
-    <string name="settings_support">Steun DJM REC</string>
-    <string name="settings_support_detail">DJM REC is gratis en gemaakt voor DJ\'s. Heeft het je set gered, dan kun je me op een koffie trakteren.</string>
     <string name="settings_auto_stop">Automatisch stoppen na stilte</string>
-    <string name="settings_auto_stop_detail">Slaat een opname op en stopt die als hij doorloopt nadat de muziek is afgelopen, bijvoorbeeld aan het eind van de avond. Een livestream loopt gewoon door.</string>
     <string name="settings_auto_stop_off">Uit</string>
     <string name="settings_auto_stop_minutes">%1$d min</string>
 
     <string name="onboarding_welcome_title">Welkom bij DJM REC</string>
-    <string name="onboarding_welcome_detail">Neem sets in studiokwaliteit via USB rechtstreeks op van je DJ-mixer. In een paar snelle stappen geef je DJM REC de toestemmingen die het nodig heeft. Je kunt ze later allemaal wijzigen in de Android-instellingen.</string>
+    <string name="onboarding_welcome_detail">Neem je sets via USB rechtstreeks op van je DJ-mixer. Een paar snelle stappen en je bent klaar.</string>
     <string name="onboarding_microphone_title">Microfoon- &amp; audiotoegang</string>
-    <string name="onboarding_microphone_detail">Android vereist microfoontoegang om audio van USB-audio-interfaces op te nemen en live niveaus te tonen. Er wordt niets opgenomen tot je op Opnemen drukt, en je opnames verlaten het apparaat nooit.</string>
+    <string name="onboarding_microphone_detail">Android vraagt dit voor al het geluid dat binnenkomt, ook van je mixer. Er wordt niets opgenomen tot je op Opnemen drukt, en je opnames blijven op deze telefoon.</string>
     <string name="onboarding_microphone_action">Microfoon toestaan</string>
     <string name="onboarding_notifications_title">Opnamemelding</string>
-    <string name="onboarding_notifications_detail">Een vaste melding houdt de opname actief terwijl je scherm uit staat en toont de opnamestatus met Stoppen &amp; opslaan. Zonder die melding kan Android 13+ de opname tijdens een lange set ongemerkt stoppen.</string>
+    <string name="onboarding_notifications_detail">Laat zien dat de opname doorloopt met het scherm uit, met een knop om te stoppen en op te slaan.</string>
     <string name="onboarding_notifications_action">Meldingen toestaan</string>
-    <string name="onboarding_notifications_not_needed">Op deze Android-versie hebben meldingen geen runtime-toestemming nodig.</string>
     <string name="onboarding_camera_title">Camera voor livevideo</string>
-    <string name="onboarding_camera_detail">Optioneel. Wordt alleen gebruikt als je bij het livegaan een camerabeeld streamt. Het opnemen werkt gewoon als je dit overslaat.</string>
+    <string name="onboarding_camera_detail">Optioneel: alleen nodig als je filmt of live gaat met de camera.</string>
     <string name="onboarding_camera_action">Camera toestaan</string>
     <string name="onboarding_background_title">Ononderbroken opnemen op de achtergrond</string>
-    <string name="onboarding_background_detail">Lange sets worden opgenomen met het scherm uit. Sta gebruik op de achtergrond toe (uitzondering op batterijoptimalisatie), zodat Android de opname niet halverwege in slaap kan brengen.</string>
+    <string name="onboarding_background_detail">Voorkomt dat Android een lange opname stopt als het scherm uit is.</string>
     <string name="onboarding_background_action">Achtergrondgebruik toestaan</string>
     <string name="onboarding_usb_title">Toegang tot USB-mixer</string>
-    <string name="onboarding_usb_detail">DJM REC leest audio van de USB-interface van je mixer (lokale USB-audioapparaten). Als er een mixer is verbonden, vraagt Android om USB-toegang. Kies Toestaan en vink \"altijd gebruiken\" aan om toekomstige vragen over te slaan.</string>
+    <string name="onboarding_usb_detail">Als je je mixer aansluit, vraagt Android om toegang. Kies Toestaan en vink \"altijd gebruiken\" aan.</string>
     <string name="onboarding_usb_action">USB-toegang toestaan</string>
     <string name="onboarding_back">Terug</string>
     <string name="onboarding_skip">Nu overslaan</string>
@@ -109,13 +97,12 @@
     <string name="onboarding_setup_header">DJM REC INSTELLEN</string>
     <string name="onboarding_step_of">Stap %1$d van %2$d</string>
     <string name="onboarding_granted">Toegestaan</string>
-    <string name="onboarding_not_required">Niet vereist</string>
     <string name="onboarding_required">Vereist — sta toe of sla over om door te gaan</string>
     <string name="onboarding_recommended">Aanbevolen</string>
     <string name="onboarding_usb_diagram">Schema van het bovenpaneel van de Pioneer DJM-A9: de USB-B-poort zit linksboven. De MULTI I/O-poorten rechtsboven zijn doorgestreept en kunnen niet worden gebruikt om op te nemen.</string>
-    <string name="onboarding_usb_connect">Sluit de USB-kabel aan op de USB-B-poort LINKSBOVEN op je mixer (of op de USB-poort achter op de mixer).</string>
-    <string name="onboarding_usb_multi_io">Gebruik NIET de MULTI I/O-poort rechtsboven — die optische en coaxiale S/PDIF-poorten geven de USB-audiomix niet door.</string>
-    <string name="onboarding_usb_none">Er is nu geen USB-apparaat verbonden. Sluit je mixer aan met een datakabel (geen laadkabel) — Android vraagt om USB-toegang zodra hij verschijnt.</string>
+    <string name="onboarding_usb_connect">Gebruik de USB-B-poort linksboven op je mixer, of de USB-poort aan de achterkant.</string>
+    <string name="onboarding_usb_multi_io">Niet de MULTI I/O-poort rechtsboven: die geeft de mix niet door.</string>
+    <string name="onboarding_usb_none">Geen mixer verbonden. Sluit hem aan met een datakabel, niet met een kabel die alleen oplaadt.</string>
     <string name="onboarding_usb_allowed">USB-toegang toegestaan</string>
     <string name="onboarding_usb_waiting">Wachten op USB-toegang</string>
     <string name="onboarding_usb_no_input">Verbonden, maar zonder audio-ingang</string>
@@ -124,13 +111,10 @@
     <string name="onboarding_pending_microphone">Microfoon</string>
     <string name="onboarding_pending_notifications">Meldingen</string>
     <string name="onboarding_pending_background">Achtergrondgebruik</string>
-    <string name="onboarding_pending_detail">%1$s. Sta deze later toe in de Android-instellingen om alle functies te gebruiken.</string>
+    <string name="onboarding_pending_detail">%1$s. Je kunt dit later nog toestaan in de Android-instellingen.</string>
 
-    <string name="diagnostics_status_starting">Diagnose starten</string>
     <string name="diagnostics_status_unavailable">Diagnose niet beschikbaar; opnemen werkt gewoon</string>
-    <string name="diagnostics_status_off">Automatische diagnose uit</string>
     <string name="diagnostics_status_save_failed">Kan diagnosevoorkeur niet opslaan; probeer het opnieuw</string>
-    <string name="diagnostics_status_on">Firebase-telemetrie aan · verzenden vereist internet</string>
     <string name="diagnostics_status_build_disabled">Firebase-telemetrie uitgeschakeld voor deze build</string>
 
     <string name="main_nav_record">Opnemen</string>
@@ -140,8 +124,7 @@
     <string name="main_nav_support">Support &amp; diagnose</string>
     <string name="main_more_options">Meer opties</string>
     <string name="main_update_title">DJM REC %1$s beschikbaar</string>
-    <string name="main_update_detail">Er staat een nieuwere release klaar op GitHub. Een opname wordt nooit onderbroken voor een update.</string>
-    <string name="main_update_view">Update bekijken</string>
+    <string name="main_update_install">Installeren</string>
     <string name="main_update_later">Later</string>
 
     <string name="action_reset_gain">Terug naar 0 dB</string>
@@ -181,8 +164,6 @@
         <item quantity="one">Track %1$s wordt niet opgenomen. De set zelf loopt door.</item>
         <item quantity="other">Tracks %1$s worden niet opgenomen. De set zelf loopt door.</item>
     </plurals>
-    <string name="recorder_mark_track">Track markeren</string>
-    <string name="recorder_mark_track_count">Track markeren (%1$d)</string>
     <string name="recorder_saving">Opslaan</string>
     <string name="recorder_save_set">Set opslaan</string>
     <string name="recorder_arming">Ingang inschakelen</string>
@@ -202,19 +183,14 @@
         <item quantity="one">%1$d stille track verwijderen</item>
         <item quantity="other">%1$d stille tracks verwijderen</item>
     </plurals>
-    <string name="recorder_open_sets">Sets openen</string>
     <string name="recorder_settings_locked">Opname-instellingen zijn vergrendeld tijdens het opnemen of streamen.</string>
     <string name="recorder_file_format">Bestandsformaat</string>
     <string name="recorder_mp3_copy_title">Ook een MP3-kopie opslaan</string>
-    <string name="recorder_mp3_copy_detail">320 kbps, klaar om te delen, terwijl de %1$s-master lossless blijft.</string>
     <string name="recorder_gain">Gain: %1$s dB</string>
     <string name="recorder_gain_description">Opnamegain in decibel</string>
-    <string name="recorder_gain_hint">0 dB behoudt het ingangsniveau. Houd pieken onder 0 dBFS.</string>
     <string name="recorder_advanced">Geavanceerde modus</string>
     <string name="recorder_advanced_single_pair">Deze ingang heeft maar één stereopaar, dus er zijn geen extra tracks om op te nemen.</string>
-    <string name="recorder_advanced_detail">Neem elk ingangspaar op als eigen track naast de master, met gain en golfvorm per track.</string>
-    <string name="recorder_advanced_description">Geavanceerde modus: multitrack-opname</string>
-    <string name="recorder_track_files_note">Trackbestanden worden lossless opgeslagen (een MP3-set neemt zijn tracks op als FLAC) in een map naast de set, en starten en stoppen op dezelfde sample als de master.</string>
+    <string name="recorder_advanced_detail">Neemt elk kanaalpaar op als eigen track.</string>
     <string name="recorder_master_pair">Masterpaar</string>
     <string name="recorder_stereo_pair">Stereo-ingangspaar</string>
     <string name="recorder_pair_auto_advanced">Auto zet de master op het masterslot van de mixer (USB 1/2 op andere apparaten). De andere paren worden tracks.</string>
@@ -266,8 +242,6 @@
 
     <string name="library_exported">\"%1$s\" geëxporteerd</string>
     <string name="library_export_failed">Kan geen kopie exporteren. Controleer de vrije opslag en kies een andere locatie.</string>
-    <string name="library_cue_saved">Cuesheet opgeslagen. Bewaar hem naast \"%1$s\".</string>
-    <string name="library_cue_failed">Kan de cuesheet niet opslaan. Kies een andere locatie.</string>
     <plurals name="library_tracks_exported">
         <item quantity="one">%1$d track geëxporteerd naar \"%2$s\"</item>
         <item quantity="other">%1$d tracks geëxporteerd naar \"%2$s\"</item>
@@ -275,16 +249,19 @@
     <string name="library_tracks_export_failed">Kan de tracks niet exporteren. Controleer de vrije opslag en kies een andere map.</string>
     <string name="library_share_set">Set delen</string>
     <string name="library_no_share_app">Geen app beschikbaar om te delen</string>
-    <string name="library_load_failed">Kan opnames niet laden. Controleer de opslagtoestemming en vernieuw.</string>
-    <string name="library_title">Je opnames</string>
+    <string name="library_load_failed">Je opnames konden niet worden geladen.</string>
     <plurals name="library_count">
         <item quantity="one">%1$d opname</item>
         <item quantity="other">%1$d opnames</item>
     </plurals>
-    <string name="library_refresh">Sets vernieuwen</string>
     <string name="library_search">Opnames zoeken</string>
-    <string name="library_empty">Je opgeslagen opnames verschijnen hier.\nOpnames die nog bezig zijn blijven verborgen.</string>
+    <string name="library_search_clear">Zoekopdracht wissen</string>
+    <string name="library_empty">Je opgeslagen opnames verschijnen hier.</string>
     <string name="library_no_match">Geen overeenkomende opnames</string>
+    <string name="library_find_older">Oudere opnames zoeken</string>
+    <string name="library_find_older_detail">Android verbergt opnames van voordat je de app opnieuw installeerde. Geef toegang tot je audiobestanden om ze hier te zien.</string>
+    <string name="library_part">(deel %1$s)</string>
+    <string name="library_recovered">(hersteld)</string>
     <plurals name="library_tracks">
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
@@ -292,12 +269,10 @@
     <string name="library_actions_for">Acties voor %1$s</string>
     <string name="library_play">Afspelen</string>
     <string name="library_share">Delen</string>
-    <string name="library_tracklist">Tracklist en hoofdstukken</string>
     <string name="library_export_copy">Kopie exporteren</string>
     <string name="library_export_tracks">Tracks naar een map exporteren</string>
     <string name="library_rename">Naam wijzigen</string>
     <string name="library_delete">Verwijderen</string>
-    <string name="library_rename_title">Naam van set wijzigen</string>
     <string name="library_name_label">Naam van opname</string>
     <string name="library_renamed">Naam gewijzigd in \"%1$s\"</string>
     <string name="library_rename_failed">Kan de naam van deze opname niet wijzigen. Probeer een andere naam.</string>
@@ -307,18 +282,14 @@
         <item quantity="one">Het %1$d bijbehorende multitrackbestand wordt ook verwijderd.</item>
         <item quantity="other">De %1$d bijbehorende multitrackbestanden worden ook verwijderd.</item>
     </plurals>
-    <string name="library_delete_undo">Je kunt dit direct na het verwijderen ongedaan maken. Oudere opnames op basis van losse bestanden worden definitief verwijderd.</string>
+    <string name="library_delete_undo">Je kunt dit direct na het verwijderen ongedaan maken.</string>
+    <string name="library_delete_permanent">Dit kan niet ongedaan worden gemaakt.</string>
     <string name="library_moved_to_trash">Naar prullenbak verplaatst</string>
     <string name="library_undo">Ongedaan maken</string>
     <string name="library_deleted">Opname verwijderd</string>
     <string name="library_delete_failed">Kan \"%1$s\" niet verwijderen: %2$s. Sluit andere apps die het bestand gebruiken en probeer het opnieuw.</string>
     <string name="library_file_busy">het bestand is in gebruik</string>
     <string name="library_keep">Behouden</string>
-    <string name="library_tracklist_title">Tracklist</string>
-    <string name="library_no_markers">Geen trackmarkers. Tik tijdens het opnemen op Track markeren.</string>
-    <string name="library_share_chapters_chooser">YouTube-hoofdstukken delen</string>
-    <string name="library_share_chapters">Hoofdstukken delen</string>
-    <string name="library_save_cue">Cuesheet opslaan</string>
     <string name="library_error_title">Actie kan niet worden voltooid</string>
     <string name="library_play_failed">Deze opname kan niet worden afgespeeld</string>
     <string name="library_open_failed">Kan opname niet openen</string>
@@ -327,7 +298,6 @@
     <string name="library_close_player">Speler sluiten</string>
 
     <string name="library_error_name_taken">Er bestaat al een set met die naam</string>
-    <string name="library_error_set_name_taken">Een andere set gebruikt die naam al</string>
     <string name="library_error_rename">Kan de naam van deze set niet wijzigen</string>
     <string name="library_error_tracks_not_moved">Naam van de set gewijzigd, maar de tracks konden niet worden verplaatst. Ze staan nog in \"%1$s\".</string>
     <string name="library_error_delete">Kan deze opname niet verwijderen. Sluit andere apps die hem gebruiken en probeer het opnieuw.</string>
@@ -384,12 +354,12 @@
     <string name="format_lossless">LOSSLESS</string>
     <string name="channel_pair_auto">AUTO</string>
 
-    <string name="diagnostics_intro">Een bug gevonden of een mixer die raar doet? Stuur ons een rapport, dan gebruiken we het om meer apparaten te ondersteunen.</string>
+    <string name="diagnostics_intro">Gaat er iets mis met de app of je mixer? Stuur een rapport, dan kunnen we het oplossen.</string>
     <string name="diagnostics_bug_report">Bugrapport</string>
     <string name="diagnostics_what_went_wrong">Wat ging er mis?</string>
-    <string name="diagnostics_required">Vereist - een zin of twee helpt ons het probleem na te bootsen.</string>
+    <string name="diagnostics_required">Vereist. Een of twee zinnen is genoeg.</string>
     <string name="diagnostics_include">Vermeld wat je verwachtte en wat er gebeurde.</string>
-    <string name="diagnostics_report_contents">Het rapport bevat deze telefoon en Android-versie, de verbonden mixer en zijn USB-descriptors, audioapparaten, app-instellingen en recente logs. Er worden geen audio-opnames of bestandsnamen meegestuurd. Verzenden zet ook crashrapportage aan, zodat het rapport kan worden afgeleverd.</string>
+    <string name="diagnostics_report_contents">Wordt meegestuurd: telefoonmodel, Android-versie, mixer- en USB-gegevens, audioapparaten, app-instellingen en recente logs. Nooit opnames of bestandsnamen. Verzenden zet ook crashrapportage aan, die het rapport aflevert.</string>
     <string name="diagnostics_send_failed">Kan het rapport niet verzenden. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="diagnostics_send">Rapport verzenden</string>
     <string name="diagnostics_sending">Diagnosegegevens verzamelen en verzenden...</string>
@@ -409,7 +379,6 @@
     <string name="notification_signal">signaal</string>
     <string name="notification_waiting_signal">Wachten op mixersignaal</string>
     <string name="notification_stop_live">Live stoppen</string>
-    <string name="health_marker_failed">Kan de trackmarker niet opslaan. De audio wordt nog steeds opgenomen.</string>
     <plurals name="recording_notice_silence_stop">
         <item quantity="one">Automatisch gestopt na %1$d minuut stilte. Knip het stille einde weg in de editor.</item>
         <item quantity="other">Automatisch gestopt na %1$d minuten stilte. Knip het stille einde weg in de editor.</item>
@@ -435,6 +404,7 @@
     <string name="live_mode_artwork">Eigen artwork</string>
     <string name="live_mode_rear">Achtercamera</string>
     <string name="live_mode_front">Voorcamera</string>
+    <string name="live_mode_both">Beide camera\'s</string>
     <string name="live_privacy_private">Privé</string>
     <string name="live_privacy_unlisted">Verborgen</string>
     <string name="live_privacy_public">Openbaar</string>
@@ -474,34 +444,33 @@
     <string name="live_step">%1$d %2$s</string>
     <string name="live_where">Waar stream je naartoe?</string>
     <string name="live_youtube_ready">YouTube-bestemming klaar</string>
-    <string name="live_youtube_hint">Eerste keer live op YouTube? Open YouTube en zet livestreamen aan voor je kanaal. Dit kan tot 24 uur duren.</string>
+    <string name="live_youtube_hint">Eerste keer live op YouTube? Zet eerst livestreamen aan voor je kanaal. Dat kan 24 uur duren.</string>
     <string name="live_open_broadcast">Uitzending openen</string>
     <string name="live_broadcast_title">Titel van uitzending</string>
     <string name="live_required">Vereist</string>
     <string name="live_title_hint">Wordt op YouTube aan kijkers getoond.</string>
-    <string name="live_mixcloud_hint">Open Mixcloud, log in en kopieer je streamsleutel hierheen. Mixcloud Pro is vereist.</string>
-    <string name="live_twitch_hint">Open Twitch, log in en kopieer je streamsleutel hierheen.</string>
+    <string name="live_mixcloud_hint">Kopieer je streamsleutel uit Mixcloud. Je hebt Mixcloud Pro nodig.</string>
+    <string name="live_twitch_hint">Kopieer je streamsleutel uit Twitch.</string>
     <string name="live_open_platform">%1$s openen</string>
     <string name="live_custom_hint">Voor Kick, Facebook, Instagram en andere diensten. Kopieer de server en streamsleutel uit hun live-instellingen.</string>
     <string name="live_server_label">RTMP-, RTMPS- of SRT-server</string>
     <string name="live_stream_key">Streamsleutel</string>
     <string name="live_key_kept">Wordt versleuteld op deze telefoon bewaard, dus je vult hem maar één keer in.</string>
     <string name="live_also_stream">Ook ergens anders streamen</string>
-    <string name="live_extra_hint">Plak elk adres met de bijbehorende sleutel, zoals rtmp://live.twitch.tv/app/JOUW-SLEUTEL. Elk adres uploadt de hele stream opnieuw, dus controleer eerst je uploadsnelheid.</string>
+    <string name="live_extra_hint">Plak het adres met de sleutel, zoals rtmp://live.twitch.tv/app/JOUW-SLEUTEL. Elk extra adres uploadt de hele stream nog een keer.</string>
     <string name="live_extra_destination">Extra bestemming %1$d</string>
     <string name="live_connecting_google">Verbinden met Google...</string>
     <string name="live_which_camera">Welke camera?</string>
     <string name="live_what_viewers_see">Wat zien kijkers?</string>
-    <string name="live_artwork_power">Stilstaand artwork verbruikt minder stroom dan de camera.</string>
     <string name="live_orientation">Streamoriëntatie: %1$s</string>
-    <string name="live_orientation_hint">Volgt hoe je je telefoon vasthoudt als je live gaat. De stream houdt deze vorm: draai je de telefoon later, dan blijft het beeld rechtop, met zwarte balken.</string>
-    <string name="live_mixcloud_pillarbox">De speler van Mixcloud is alleen 16:9, dus je staande camerabeeld gaat gecentreerd uit met zwarte balken aan de zijkanten. Draai de telefoon een kwartslag om het beeld te vullen.</string>
+    <string name="live_orientation_hint">Volgt hoe je de telefoon vasthoudt als je begint, en blijft daarna zo.</string>
+    <string name="live_mixcloud_pillarbox">Mixcloud toont alleen 16:9. Houd de telefoon dwars om het beeld te vullen.</string>
     <string name="live_video_quality">Videokwaliteit</string>
     <string name="live_stream_quality">Streamkwaliteit</string>
     <string name="live_resolution">Resolutie</string>
     <string name="live_bitrate">Bitrate: %1$d Mbps</string>
-    <string name="live_bandwidth_hint">Hogere resoluties en bitrates vragen een sterke uploadverbinding. Zien kijkers haperingen of valt de stream weg, kies dan 720p of verlaag de bitrate.</string>
-    <string name="live_private_overlay">Meters, timers en bediening blijven op je telefoon. Kijkers zien alleen je camera of artwork.</string>
+    <string name="live_bandwidth_hint">Zien kijkers haperingen? Kies 720p of een lagere bitrate.</string>
+    <string name="live_private_overlay">Kijkers zien je meters en knoppen niet.</string>
     <string name="live_ready_record">Klaar om op te nemen?</string>
     <string name="live_ready_audience">Klaar voor je publiek?</string>
     <string name="live_quality_capped">%1$s (%2$d Mbps op %3$s)</string>
@@ -509,14 +478,14 @@
     <string name="live_connect_mixer">Verbind een USB-mixer voordat je live gaat.</string>
     <string name="live_monitoring_auto">Mixermonitoring start automatisch als je live gaat.</string>
     <string name="live_also_record">Ook de set opnemen</string>
-    <string name="live_also_record_stream">Slaat de lossless audio op (in je gekozen formaat) terwijl je streamt. Streams zijn gecomprimeerd en platforms kunnen DJ-sets dempen, dus dit is je veilige kopie.</string>
-    <string name="live_also_record_film">Slaat de lossless audio op (in je gekozen formaat) terwijl je filmt.</string>
+    <string name="live_also_record_stream">Je eigen kopie in volle kwaliteit, want platforms kunnen DJ-sets dempen.</string>
+    <string name="live_also_record_film">Bewaart het geluid ook als aparte opname.</string>
     <string name="live_save_video">Video op telefoon opslaan</string>
-    <string name="live_save_video_detail">Bewaart een MP4 van de camera met mixeraudio in 320 kbps in Movies/DJMRec, in volle kwaliteit, ook als de stream zijn bitrate moet verlagen.</string>
+    <string name="live_save_video_detail">In volle kwaliteit, ook als de stream die moet verlagen.</string>
     <string name="live_video_per_hour">Ongeveer %1$.1f GB per uur video.</string>
     <string name="live_video_room">Ongeveer %1$.1f GB per uur video; ruimte voor %2$d u %3$d min op deze telefoon.</string>
-    <string name="live_check_meters">Speel muziek af en controleer beide meters voordat je begint. Kijkers horen nooit de microfoon van je telefoon.</string>
-    <string name="live_experimental">Livestreamen is nog experimenteel. Controleer na het verbinden de preview van de dienst.</string>
+    <string name="live_check_meters">Speel muziek af en controleer beide meters. Kijkers horen alleen je mixer.</string>
+    <string name="live_experimental">Livestreamen is nog experimenteel. Controleer de preview van het platform zodra je live bent.</string>
     <string name="live_stop_video">Video stoppen</string>
     <string name="live_end_stream">Stream beëindigen</string>
     <string name="live_connect_youtube">YouTube verbinden</string>
@@ -534,7 +503,7 @@
     <string name="live_artwork_unavailable">Artwork niet beschikbaar. Kies een andere afbeelding.</string>
     <string name="live_artwork_change">Wijzigen</string>
     <string name="live_artwork_remove">Verwijderen</string>
-    <string name="live_artwork_hint">Kies een afbeelding die bij je mixeraudio wordt getoond. Er wordt geen standaardartwork gebruikt.</string>
+    <string name="live_artwork_hint">Kies het beeld dat kijkers zien terwijl ze je mixer horen.</string>
     <string name="live_choose_artwork">Artwork kiezen</string>
     <string name="live_hide_key">Streamsleutel verbergen</string>
     <string name="live_show_key">Streamsleutel tonen</string>
@@ -654,7 +623,7 @@
     <string name="camera_live_now">Nu live</string>
     <string name="camera_open_watch">Kijkpagina openen</string>
     <string name="camera_section">Camera</string>
-    <string name="camera_lock_hint">Clublichten en strobes laten automatische belichting, focus en witbalans pompen. Richt de camera op de booth en vergrendel ze dan. Van camera wisselen ontgrendelt ze.</string>
+    <string name="camera_lock_hint">Houdt het beeld rustig bij clublicht. Richt eerst op de booth en vergrendel dan.</string>
     <string name="camera_lock_exposure">Belichting vergrendelen</string>
     <string name="camera_lock_focus">Focus vergrendelen</string>
     <string name="camera_lock_white_balance">Witbalans vergrendelen</string>
@@ -776,7 +745,7 @@
     <string name="library_name_format">Niet-ondersteund opnameformaat</string>
 
     <string name="live_saving_video_joined">Video opslaan · wordt bij het stoppen samengevoegd tot één MP4</string>
-    <string name="live_local_hint_joined">Er wordt niets gestreamd. Je camerabeeld en de mixeraudio worden als één MP4 opgeslagen in Movies/DJMRec. De video wordt geschreven in delen van %1$d minuten die bij het stoppen worden samengevoegd, zodat een crash hooguit het deel kost dat op dat moment wordt geschreven.</string>
+    <string name="live_local_hint_joined">Er wordt niets gestreamd. Camera en mixergeluid worden als één video bewaard bij Opnames.</string>
     <string name="notification_finishing_video">Video afronden</string>
     <string name="recovery_video_join_interrupted">Het samenvoegen van een video tot één MP4 is onderbroken; de delen staan in Movies/DJMRec.</string>
     <string name="live_msg_finishing_video">Video afronden: %1$d%%</string>
@@ -787,8 +756,7 @@
 
     <!-- Phone mic: recording -->
     <string name="phone_mic_setting_title">Ook de telefoonmicrofoon opnemen</string>
-    <string name="phone_mic_setting_detail">Publieks- en zaalgeluid op een eigen track. Het blijft buiten je set tot je er met de set-editor stukken in haalt.</string>
-    <string name="phone_mic_setting_note">De microfoon start als je op Opnemen drukt. Zolang hij opneemt, toont Android de groene microfoonstip.</string>
+    <string name="phone_mic_setting_detail">Publieks- en zaalgeluid op een eigen track, niet in je set.</string>
     <string name="phone_mic_lane">TELEFOONMIC</string>
     <string name="phone_mic_status_recording">Neemt op</string>
     <string name="phone_mic_status_paused">Gepauzeerd met de set</string>
@@ -822,7 +790,6 @@
     <string name="mic_editor_auto">Auto</string>
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MIC</string>
-    <string name="mic_editor_track">Track %1$d</string>
     <string name="mic_editor_timeline">Tijdlijn met een baan per track. Veeg om te verschuiven, knijp om te zoomen, tik op een micfragment om het te selecteren.</string>
     <string name="mic_editor_previous">Vorig micfragment</string>
     <string name="mic_editor_next">Volgend micfragment</string>

@@ -1,8 +1,6 @@
 package com.audiopro.djmrec.ui
 
 import android.app.Activity
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,15 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,26 +34,16 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import com.audiopro.djmrec.AppLanguage
 import com.audiopro.djmrec.R
-import com.audiopro.djmrec.ui.theme.TextSecondary
 
 /** App language row; opens the list of languages, each written in its own language. */
 @Composable
-fun LanguageSetting(modifier: Modifier = Modifier) {
+fun LanguageSetting() {
     val activity = LocalContext.current as Activity
     val current = remember { AppLanguage.current(activity) }
     var open by rememberSaveable { mutableStateOf(false) }
     val systemDefault = stringResource(R.string.language_system_default)
-    Surface(shape = RoundedCornerShape(20.dp), tonalElevation = 1.dp, modifier = modifier) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open = true }.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Filled.Language, contentDescription = null)
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleSmall)
-                Text(nativeName(current, AppLanguage.options[current] ?: systemDefault),
-                    style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-            }
-        }
-    }
+    ActionRow(stringResource(R.string.language_title), nativeName(current, AppLanguage.options[current] ?: systemDefault),
+        Icons.Filled.Language) { open = true }
     if (open) AlertDialog(
         onDismissRequest = { open = false },
         title = { Text(stringResource(R.string.language_title)) },

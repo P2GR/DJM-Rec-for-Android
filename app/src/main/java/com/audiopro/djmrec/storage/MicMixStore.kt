@@ -24,8 +24,8 @@ data class MicMix(
 )
 
 /**
- * Non-destructive phone-mic sections per recording file, kept in app storage like
- * [TrackMarkerStore]. Positions are milliseconds in the set file, the same clock as track markers.
+ * Non-destructive phone-mic sections per recording file, kept in app storage by its URI (MediaStore
+ * IDs survive renames). Positions are milliseconds in the set file.
  */
 object MicMixStore {
     const val DEFAULT_GAIN_DB = -6f

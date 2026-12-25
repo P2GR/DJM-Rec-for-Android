@@ -269,14 +269,6 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                             color = TextSecondary,
                             textAlign = TextAlign.Center
                         )
-                        if (step == OnboardingStep.NOTIFICATIONS && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            Text(
-                                text = stringResource(R.string.onboarding_notifications_not_needed),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary,
-                                textAlign = TextAlign.Center
-                            )
-                        }
 
                         // Nothing to grant on the welcome page, and USB access is asked per mixer.
                         if (step != OnboardingStep.WELCOME && step != OnboardingStep.USB) GrantStatusChip(granted = stepGranted, step = step)
@@ -319,7 +311,9 @@ fun OnboardingScreen(onFinished: () -> Unit) {
 
                             OnboardingStep.USB -> UsbAccessContent()
 
-                            OnboardingStep.WELCOME -> LanguageSetting(Modifier.fillMaxWidth())
+                            OnboardingStep.WELCOME -> Surface(shape = RoundedCornerShape(20.dp), tonalElevation = 1.dp) {
+                                Box(Modifier.padding(16.dp)) { LanguageSetting() }
+                            }
                         }
                     }
                 }
@@ -391,7 +385,6 @@ private fun GrantStatusChip(granted: Boolean, step: OnboardingStep) {
         Text(
             text = when {
                 granted -> stringResource(R.string.onboarding_granted)
-                step == OnboardingStep.NOTIFICATIONS && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU -> stringResource(R.string.onboarding_not_required)
                 step.required -> stringResource(R.string.onboarding_required)
                 else -> stringResource(R.string.onboarding_recommended)
             },
@@ -477,7 +470,8 @@ private fun UsbAccessContent() {
                 }
             }
         }
-        notice?.let {
+        // Not the general hint to connect a mixer: that is above already.
+        notice?.takeIf { it != stringResource(R.string.usb_notice_connect) }?.let {
             Text(text = it, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
         val needsPrompt = inputs.any { !it.hasPermission }

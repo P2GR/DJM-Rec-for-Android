@@ -1,8 +1,8 @@
 package com.audiopro.djmrec.update
 
 import android.content.Context
+import android.util.Log
 import com.audiopro.djmrec.BuildConfig
-import com.audiopro.djmrec.R
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
@@ -14,7 +14,6 @@ import org.json.JSONObject
 data class AppUpdate(
     val tag: String,
     val version: String,
-    val releaseUrl: String,
     val apkUrl: String,
     val checksumUrl: String,
     val apkName: String,
@@ -24,7 +23,7 @@ data class AppUpdate(
 sealed interface UpdateCheckResult {
     data class Available(val update: AppUpdate) : UpdateCheckResult
     data object Current : UpdateCheckResult
-    data class Failed(val message: String) : UpdateCheckResult
+    data object Failed : UpdateCheckResult
 }
 
 object UpdateChecker {
@@ -64,7 +63,8 @@ object UpdateChecker {
                 }
             },
             onFailure = { error ->
-                UpdateCheckResult.Failed(error.message ?: context.getString(R.string.settings_update_check_failed))
+                Log.w("UpdateChecker", "Update check failed", error)
+                UpdateCheckResult.Failed
             }
         )
     }
@@ -95,8 +95,7 @@ object UpdateChecker {
             }
             val tag = json.optString("tag_name")
             val version = tag.removePrefix("v")
-            val releaseUrl = json.optString("html_url")
-            if (tag.isBlank() || !isTrustedReleaseUrl(releaseUrl)) {
+            if (tag.isBlank()) {
                 throw IOException("GitHub returned invalid release details")
             }
             val assets = json.optJSONArray("assets")
@@ -115,7 +114,7 @@ object UpdateChecker {
             if (!isTrustedAssetUrl(apkUrl) || !isTrustedAssetUrl(checksumUrl)) {
                 throw IOException("GitHub returned an untrusted download address")
             }
-            AppUpdate(tag, version, releaseUrl, apkUrl, checksumUrl, apkName, apk.optLong("size"))
+            AppUpdate(tag, version, apkUrl, checksumUrl, apkName, apk.optLong("size"))
         } finally {
             connection.disconnect()
         }
@@ -125,7 +124,6 @@ object UpdateChecker {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("cached_tag", update.tag)
             .putString("cached_version", update.version)
-            .putString("cached_url", update.releaseUrl)
             .putString("cached_apk_url", update.apkUrl)
             .putString("cached_checksum_url", update.checksumUrl)
             .putString("cached_apk_name", update.apkName)
@@ -137,14 +135,13 @@ object UpdateChecker {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val tag = prefs.getString("cached_tag", null) ?: return null
         val version = prefs.getString("cached_version", null) ?: return null
-        val url = prefs.getString("cached_url", null) ?: return null
         val apkUrl = prefs.getString("cached_apk_url", null) ?: return null
         val checksumUrl = prefs.getString("cached_checksum_url", null) ?: return null
         val apkName = prefs.getString("cached_apk_name", null) ?: return null
-        if (!isTrustedReleaseUrl(url) || !isTrustedAssetUrl(apkUrl) ||
-            !isTrustedAssetUrl(checksumUrl) || !isReleaseApkName(apkName) ||
+        if (!isTrustedAssetUrl(apkUrl) || !isTrustedAssetUrl(checksumUrl) ||
+            !isReleaseApkName(apkName) ||
             !isNewer(version, BuildConfig.VERSION_NAME)) return null
-        return AppUpdate(tag, version, url, apkUrl, checksumUrl, apkName,
+        return AppUpdate(tag, version, apkUrl, checksumUrl, apkName,
             prefs.getLong("cached_apk_size", 0L))
     }
 
@@ -154,28 +151,18 @@ object UpdateChecker {
             now < prefs.getLong("deferred_until", 0L)
     }
 
-    internal fun isTrustedReleaseUrl(value: String): Boolean = trustedGitHubUrl(
-        value,
-        "/P2GR/DJM-Rec-for-Android/releases/tag/"
-    )
-
-    internal fun isTrustedAssetUrl(value: String): Boolean = trustedGitHubUrl(
-        value,
-        "/P2GR/DJM-Rec-for-Android/releases/download/"
-    )
+    internal fun isTrustedAssetUrl(value: String): Boolean {
+        val uri = runCatching { URI(value) }.getOrNull() ?: return false
+        return uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host.equals("github.com", ignoreCase = true) &&
+            uri.port == -1 && uri.userInfo == null && uri.query == null &&
+            uri.path.startsWith("/P2GR/DJM-Rec-for-Android/releases/download/")
+    }
 
     internal fun isReleaseApkName(value: String): Boolean =
         value.startsWith("DJM-Rec-for-Android-v") &&
             value.endsWith("-release.apk") &&
             '/' !in value && '\\' !in value
-
-    private fun trustedGitHubUrl(value: String, pathPrefix: String): Boolean {
-        val uri = runCatching { URI(value) }.getOrNull() ?: return false
-        return uri.scheme.equals("https", ignoreCase = true) &&
-            uri.host.equals("github.com", ignoreCase = true) &&
-            uri.port == -1 && uri.userInfo == null && uri.query == null &&
-            uri.path.startsWith(pathPrefix)
-    }
 
     internal fun isNewer(remote: String, current: String): Boolean {
         val remoteParts = versionParts(remote)

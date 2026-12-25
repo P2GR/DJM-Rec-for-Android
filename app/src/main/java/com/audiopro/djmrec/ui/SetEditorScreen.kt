@@ -158,7 +158,7 @@ fun SetEditorDialog(recording: LibraryRecording, onClose: () -> Unit) {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.editor_title), style = MaterialTheme.typography.titleLarge)
-                        Text(recording.displayName, style = MaterialTheme.typography.bodySmall, color = TextSecondary,
+                        Text(recording.label(context), style = MaterialTheme.typography.bodySmall, color = TextSecondary,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (state.analysis != null) Button(onClick = { exportOpen = true }, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
@@ -378,22 +378,22 @@ private fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
 }
 
-/** A switch with what it does; the whole row toggles it. */
+/** A switch with, where its title needs it, what it does; the whole row toggles it. */
 @Composable
-internal fun SwitchRow(title: String, hint: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(on, role = Role.Switch, onValueChange = onChange),
+internal fun SwitchRow(title: String, hint: String?, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(on, enabled, Role.Switch, onValueChange = onChange),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyMedium)
-            Hint(hint)
+            if (hint != null) Hint(hint)
         }
-        Switch(on, null)
+        Switch(on, null, enabled = enabled)
     }
 }
 
 /** A titled row of chips to pick one of [options]. */
 @Composable
-private fun <T> Choices(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
+internal fun <T> Choices(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
     Column {
         Text(title, style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -436,7 +436,7 @@ private fun ExportDone(state: EditorState.Exported, onClose: () -> Unit) {
     TextButton(onClick = SetEditor::backToEditing, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.editor_another)) }
 }
 
-/** A card of the editor, with an optional title row that ends in [actions]. */
+/** A card of the editor or the settings, with an optional title row that ends in [actions]. */
 @Composable
 internal fun EditorSection(title: String? = null, actions: @Composable RowScope.() -> Unit = {}, content: @Composable () -> Unit) {
     Surface(shape = RoundedCornerShape(20.dp), color = SurfaceDark) {

@@ -1,6 +1,6 @@
 # Privacy Policy — DJM Rec for Android
 
-_Last updated: 28 September 2026_
+_Last updated: 25 December 2026_
 
 DJM Rec for Android ("DJM Rec", "the app") records audio from a USB DJ mixer to your
 Android phone. This policy explains what data the app handles and why. The app is
@@ -15,7 +15,7 @@ open source: you can check everything described here in the source code at
 - Optional diagnostics (crash reports and mixer connection events) are sent to
   Google Firebase to improve mixer compatibility. They never include recorded audio,
   file names or personal data. You can turn them off at any time in
-  **Settings > Diagnostics & privacy**.
+  **Settings > App**.
 - Livestreaming sends your audio (and camera video, if you choose) only to the
   streaming service you select, using your own account or stream key.
 
@@ -32,14 +32,15 @@ or stream them yourself.
 | USB host access | To receive audio from your mixer over USB. |
 | Microphone (`RECORD_AUDIO`) | Android requires this permission to capture any audio input, including USB audio from your mixer. The phone's own microphone is only recorded when you turn on **Also record the phone mic**, and only from the moment you press Record until you save the set; it is saved as a track next to your set on your phone. |
 | Camera (optional) | Only for video recording and video livestreams, when you turn them on. |
-| Notifications | To show the recording status while recording in the background. |
-| Internet | For livestreaming and optional diagnostics. |
+| Music and audio (optional; **Files and media** on Android 12 and older) | Only when you tap **Find older recordings**: Android hides sets from before you reinstalled the app. The app only looks in its own folders, `Music/DJMRec` and `Movies/DJMRec`. |
+| Notifications | To show the recording status while recording in the background, and the controls of a set you play. |
+| Internet | For livestreaming, optional diagnostics, and checking for and downloading updates from GitHub. |
 
 ## Diagnostics (Firebase Crashlytics and Google Analytics for Firebase)
 
 To find and fix problems with specific mixers and phones, the app can send diagnostic
 data to Google Firebase (a service of Google LLC). Diagnostics are **on by default** and
-can be turned off in **Settings > Diagnostics & privacy**. When they are off, the app
+can be turned off in **Settings > App**. When they are off, the app
 sends no automatic diagnostics.
 
 When diagnostics are on, the following may be sent:
@@ -98,7 +99,7 @@ DJM Rec is a tool for DJs and is not directed at children under 13.
 
 ## Your choices
 
-- Turn off diagnostics in **Settings > Diagnostics & privacy**.
+- Turn off diagnostics in **Settings > App**.
 - Revoke YouTube access at <https://myaccount.google.com/permissions>.
 - Uninstalling the app removes its settings and stored stream keys from your phone.
   Your recordings in `Music/DJMRec` and `Movies/DJMRec` stay until you delete them.

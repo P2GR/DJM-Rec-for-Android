@@ -132,8 +132,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             MultitrackLayout.isAvailable(device.channelCount)
     private val sessionEvents = (application as DjmRecApplication).sessionEvents
     val lastSaved = sessionEvents.lastSaved.asStateFlow()
-    val markerCount = sessionEvents.markerCount.asStateFlow()
-    fun addTrackMarker() { boundService?.addTrackMarker() }
     /** The phone mic during the set being recorded; Off when it is not part of it. */
     private val _phoneMicState = MutableStateFlow<PhoneMicState>(PhoneMicState.Off)
     val phoneMicState: StateFlow<PhoneMicState> = _phoneMicState.asStateFlow()

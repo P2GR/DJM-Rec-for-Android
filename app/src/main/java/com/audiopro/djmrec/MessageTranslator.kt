@@ -20,7 +20,7 @@ object MessageTranslator {
         R.string.health_waiting, R.string.health_stream_closed, R.string.health_writer_failed,
         R.string.health_low_storage, R.string.health_usb_stopped, R.string.health_usb_packet_loss,
         R.string.health_overrun, R.string.health_overheating, R.string.health_silence, R.string.health_recording,
-        R.string.health_signal_ready, R.string.health_low_battery, R.string.health_saved, R.string.health_marker_failed,
+        R.string.health_signal_ready, R.string.health_low_battery, R.string.health_saved,
         R.string.live_platform_custom, R.string.live_platform_local,
         R.string.live_error_no_browser, R.string.live_error_no_share_app, R.string.live_camera_denied,
         R.string.live_msg_ready, R.string.live_msg_no_destination, R.string.live_msg_key_spaces,

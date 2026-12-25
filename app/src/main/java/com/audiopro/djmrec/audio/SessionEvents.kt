@@ -26,6 +26,4 @@ data class SavedRecording(
 class SessionEvents {
     val closeRequested = MutableStateFlow(false)
     val lastSaved = MutableStateFlow<SavedRecording?>(null)
-    /** Track markers in the file being recorded now. */
-    val markerCount = MutableStateFlow(0)
 }

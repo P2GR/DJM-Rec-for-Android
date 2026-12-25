@@ -46,62 +46,50 @@
     <string name="settings_update_download_failed">アップデートのダウンロードに失敗しました</string>
     <string name="settings_update_checking">GitHubでアップデートを確認中…</string>
     <string name="settings_update_available">DJM REC %1$s が利用可能です。</string>
+    <string name="settings_update_wait">録音または配信が終わるとインストールできます。</string>
     <string name="settings_update_current">DJM RECは最新です。</string>
     <string name="settings_update_allow_install">DJM RECにアップデートのインストールを許可してから、ここに戻ってください。</string>
-    <string name="settings_capture">キャプチャ</string>
-    <string name="settings_capture_detail">USBを接続して権限を許可すると、モニタリングが自動で開始されます。録音は「録音」を押したときにだけ始まります。</string>
+    <string name="settings_sound">音声とファイル</string>
+    <string name="settings_recording">録音</string>
+    <string name="settings_app">アプリ</string>
     <string name="settings_limiter">セーフティリミッター</string>
-    <string name="settings_limiter_detail">大きなピークをクリップさせずに-1 dBFSで抑えるので、音量の大きいミックスや+12 dBのゲインでも、録音とライブ配信がクリーンに保たれます。</string>
+    <string name="settings_limiter_detail">大きなピークのクリップを防ぎます。</string>
     <string name="settings_pre_record">プリレコードバッファー</string>
-    <string name="settings_pre_record_detail">ミキサーの接続中は直前の15秒間を保持するので、「録音」を押すのが遅れてもミックスの冒頭から録音できます。</string>
+    <string name="settings_pre_record_detail">「録音」を押す前の15秒間も録音します。</string>
     <string name="settings_trim_silence">冒頭の無音をカット</string>
-    <string name="settings_trim_silence_detail">最初の音が鳴った位置からファイルを開始し、0.5秒の余白を残します。ミキサーの音声が届くまでの数秒間の無音を取り除きます。次の録音から適用されます。</string>
     <string name="settings_confirm_stop">停止時に確認</string>
-    <string name="settings_confirm_stop_detail">レコーダー画面から停止する前に確認します。通知の「停止して保存」は常にすぐ実行されます。</string>
-    <string name="settings_diagnostics">診断とプライバシー</string>
     <string name="settings_auto_diagnostics">自動診断</string>
-    <string name="settings_auto_diagnostics_detail">ミキサーの接続と録音の状態に関する限定的なイベントをFirebase Analyticsに、致命的でないエラーとクラッシュをCrashlyticsに送信します。録音した音声やファイル名は送信されません。製品版ビルドではデフォルトで有効です。</string>
+    <string name="settings_auto_diagnostics_detail">クラッシュレポート、ミキサーの接続、アプリの使用状況をGoogle Firebaseに送信します。音声やファイル名は送信しません。</string>
     <string name="settings_display">表示</string>
     <string name="settings_live_waveform">ライブ波形</string>
-    <string name="settings_live_waveform_detail">CDJスタイルの重ねたバンド表示：青 = 低域、オレンジ = 中域、白 = 高域。</string>
     <string name="settings_smooth_waveform">スムーズな波形</string>
-    <string name="settings_smooth_waveform_detail">ディスプレイのフレームレートでスクロールします。オフにするとグラフィック処理を減らせます。</string>
     <string name="settings_keep_awake">レコーダー画面をオンのままにする</string>
-    <string name="settings_keep_awake_detail">録音中は常に端末がスリープしません。この設定では、モニタリング中も画面をオンのままにします。画面がロックされてもキャプチャは続きます。</string>
     <string name="settings_background">バックグラウンド録音</string>
-    <string name="settings_background_detail">常駐通知を有効のままにしてください。長いセットでは、Androidの設定でバックグラウンドでのバッテリー使用を許可してください。強制停止、再起動、USBの切断ではキャプチャが終了します。</string>
+    <string name="settings_background_detail">長いセットのために、バックグラウンドでのバッテリー使用を許可してください。</string>
     <string name="settings_android_app_settings">Androidのアプリ設定</string>
-    <string name="settings_updates">アプリのアップデート</string>
     <string name="settings_installed_version">インストール済みバージョン %1$s (%2$d)</string>
-    <string name="settings_please_wait">お待ちください</string>
     <string name="settings_check_updates">アップデートを確認</string>
-    <string name="settings_download_install">%1$s をダウンロードしてインストール</string>
-    <string name="settings_download_verified_note">Androidがインストールの確認を求める前に、ダウンロードしたファイルを検証します。</string>
-    <string name="settings_support">DJM RECを応援</string>
-    <string name="settings_support_detail">DJM RECは無料で、DJのために作られています。セットを救えたなら、コーヒーを1杯おごっていただけるとうれしいです。</string>
     <string name="settings_auto_stop">無音が続いたら自動停止</string>
-    <string name="settings_auto_stop_detail">音楽が終わった後も続いている録音（夜の終わりなど）を保存して停止します。ライブ配信は継続します。</string>
     <string name="settings_auto_stop_off">オフ</string>
     <string name="settings_auto_stop_minutes">%1$d分</string>
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">DJM RECへようこそ</string>
-    <string name="onboarding_welcome_detail">DJミキサーからUSB経由で、スタジオ品質のセットを直接録音できます。いくつかの簡単なステップで、DJM RECに必要な権限を許可します。すべての権限は後からAndroidの設定で変更できます。</string>
+    <string name="onboarding_welcome_detail">DJミキサーからUSB経由でセットを直接録音できます。いくつかの簡単なステップで準備完了です。</string>
     <string name="onboarding_microphone_title">マイクとオーディオへのアクセス</string>
-    <string name="onboarding_microphone_detail">USBオーディオインターフェースから音声をキャプチャしてライブレベルを表示するには、Androidでマイクへのアクセスが必要です。「録音」を押すまでは何も録音されず、録音したテイクが端末の外に出ることはありません。</string>
+    <string name="onboarding_microphone_detail">Androidでは、ミキサーを含むすべての音声入力にこの権限が必要です。「録音」を押すまで何も録音されず、録音はこのスマートフォンに残ります。</string>
     <string name="onboarding_microphone_action">マイクを許可</string>
     <string name="onboarding_notifications_title">録音中の通知</string>
-    <string name="onboarding_notifications_detail">常駐通知があると、画面がオフでもキャプチャが継続し、録音状態と「停止して保存」ボタンが表示されます。これがないと、Android 13以降では長いセットの途中で録音が知らないうちに止まることがあります。</string>
+    <string name="onboarding_notifications_detail">画面がオフでも録音が続いていることを表示し、停止して保存するボタンを出します。</string>
     <string name="onboarding_notifications_action">通知を許可</string>
-    <string name="onboarding_notifications_not_needed">このAndroidバージョンでは、通知に実行時の権限は必要ありません。</string>
     <string name="onboarding_camera_title">ライブ映像用のカメラ</string>
-    <string name="onboarding_camera_detail">任意です。ライブ配信中にカメラ映像を配信する場合にのみ使用します。スキップしても録音には影響しません。</string>
+    <string name="onboarding_camera_detail">任意です。カメラで撮影またはライブ配信するときにのみ使用します。</string>
     <string name="onboarding_camera_action">カメラを許可</string>
     <string name="onboarding_background_title">途切れないバックグラウンドキャプチャ</string>
-    <string name="onboarding_background_detail">長いセットは画面オフのまま録音されます。録音中にAndroidがキャプチャをスリープさせないよう、バックグラウンドでの使用（バッテリー最適化の対象外）を許可してください。</string>
+    <string name="onboarding_background_detail">画面がオフのとき、Androidが長い録音を止めないようにします。</string>
     <string name="onboarding_background_action">バックグラウンドでの使用を許可</string>
     <string name="onboarding_usb_title">USBミキサーへのアクセス</string>
-    <string name="onboarding_usb_detail">DJM RECはミキサーのUSBインターフェース（ローカルUSBオーディオデバイス）から音声を読み取ります。ミキサーを接続するとAndroidがUSBアクセスの確認を表示します。「許可」を選び、「常に使用」にチェックを入れると、次回から確認が表示されなくなります。</string>
+    <string name="onboarding_usb_detail">ミキサーを接続すると、Androidがアクセスの許可を求めます。「許可」を選び、「常に使用」にチェックを入れてください。</string>
     <string name="onboarding_usb_action">USBアクセスを許可</string>
     <string name="onboarding_back">戻る</string>
     <string name="onboarding_skip">今はスキップ</string>
@@ -110,13 +98,12 @@
     <string name="onboarding_setup_header">DJM REC セットアップ</string>
     <string name="onboarding_step_of">ステップ %1$d / %2$d</string>
     <string name="onboarding_granted">許可済み</string>
-    <string name="onboarding_not_required">不要</string>
     <string name="onboarding_required">必須 — 続けるには許可するかスキップしてください</string>
     <string name="onboarding_recommended">推奨</string>
     <string name="onboarding_usb_diagram">Pioneer DJM-A9のトップパネル図：USB-B端子は左上にあります。右上のMULTI I/O端子には×印が付いており、録音には使用できません。</string>
-    <string name="onboarding_usb_connect">USBケーブルを、ミキサーの左上にあるUSB-B端子（またはミキサー背面のUSB端子）に接続してください。</string>
-    <string name="onboarding_usb_multi_io">右上のMULTI I/O端子は使用しないでください。これらのS/PDIF光・同軸端子では、USBオーディオのミックスは伝送されません。</string>
-    <string name="onboarding_usb_none">現在USBデバイスが接続されていません。充電専用ではないデータ通信対応のケーブルでミキサーを接続してください。認識されると、AndroidがUSBアクセスの許可を求めます。</string>
+    <string name="onboarding_usb_connect">ミキサー左上のUSB-B端子、または背面のUSB端子を使ってください。</string>
+    <string name="onboarding_usb_multi_io">右上のMULTI I/O端子は使わないでください。ミックスは出力されません。</string>
+    <string name="onboarding_usb_none">ミキサーが接続されていません。充電専用ではないデータ通信対応のケーブルで接続してください。</string>
     <string name="onboarding_usb_allowed">USBアクセスを許可済み</string>
     <string name="onboarding_usb_waiting">USBアクセスを待っています</string>
     <string name="onboarding_usb_no_input">接続済みですが、オーディオ入力がありません</string>
@@ -126,14 +113,11 @@
     <string name="onboarding_pending_notifications">通知</string>
     <string name="onboarding_pending_background">バックグラウンドでの使用</string>
     <!-- %1$s: the items above joined with " · " -->
-    <string name="onboarding_pending_detail">%1$s。すべての機能を使うには、後からAndroidの設定で許可してください。</string>
+    <string name="onboarding_pending_detail">%1$s。後からAndroidの設定で許可できます。</string>
 
     <!-- Diagnostics status line in Settings -->
-    <string name="diagnostics_status_starting">診断を開始しています</string>
     <string name="diagnostics_status_unavailable">診断を利用できません。録音には影響しません</string>
-    <string name="diagnostics_status_off">自動診断オフ</string>
     <string name="diagnostics_status_save_failed">診断の設定を保存できませんでした。もう一度お試しください</string>
-    <string name="diagnostics_status_on">Firebaseテレメトリー オン · 送信にはインターネット接続が必要です</string>
     <string name="diagnostics_status_build_disabled">このビルドではFirebaseテレメトリーが無効です</string>
 
     <!-- Main navigation -->
@@ -144,8 +128,7 @@
     <string name="main_nav_support">サポートと診断</string>
     <string name="main_more_options">その他のオプション</string>
     <string name="main_update_title">DJM REC %1$s が利用可能</string>
-    <string name="main_update_detail">GitHubに新しいリリースがあります。アップデートのために録音が中断されることはありません。</string>
-    <string name="main_update_view">アップデートを表示</string>
+    <string name="main_update_install">インストール</string>
     <string name="main_update_later">後で</string>
 
     <!-- Recorder -->
@@ -184,8 +167,6 @@
     <plurals name="recorder_tracks_failed">
         <item quantity="other">トラック%1$sは録音されていません。セット本体の録音は続いています。</item>
     </plurals>
-    <string name="recorder_mark_track">トラックをマーク</string>
-    <string name="recorder_mark_track_count">トラックをマーク (%1$d)</string>
     <string name="recorder_saving">保存中</string>
     <string name="recorder_save_set">セットを保存</string>
     <string name="recorder_arming">入力を準備中</string>
@@ -203,20 +184,15 @@
     <plurals name="recorder_delete_silent">
         <item quantity="other">無音のトラック%1$d件を削除</item>
     </plurals>
-    <string name="recorder_open_sets">セットを開く</string>
     <string name="recorder_settings_locked">録音中または配信中は、キャプチャ設定がロックされます。</string>
     <string name="recorder_file_format">ファイル形式</string>
     <string name="recorder_mp3_copy_title">MP3コピーも保存</string>
-    <string name="recorder_mp3_copy_detail">共有しやすい320 kbpsのコピーです。%1$sのマスターはロスレスのまま保存されます。</string>
     <!-- %1$s: signed gain such as +12 -->
     <string name="recorder_gain">ゲイン：%1$s dB</string>
     <string name="recorder_gain_description">録音ゲイン（デシベル）</string>
-    <string name="recorder_gain_hint">0 dBで入力レベルをそのまま保ちます。ピークは0 dBFS未満に抑えてください。</string>
     <string name="recorder_advanced">アドバンスドモード</string>
     <string name="recorder_advanced_single_pair">この入力にはステレオペアが1つしかないため、録音できる追加トラックはありません。</string>
-    <string name="recorder_advanced_detail">すべての入力ペアを、マスターとは別の個別トラックとして録音します。トラックごとにゲインと波形があります。</string>
-    <string name="recorder_advanced_description">アドバンスドモード：マルチトラック録音</string>
-    <string name="recorder_track_files_note">トラックファイルはロスレスで（MP3のセットではトラックをFLACで録音）、セットと同じ場所のフォルダーに保存されます。開始と停止はマスターと同じサンプル位置です。</string>
+    <string name="recorder_advanced_detail">各チャンネルペアを個別のトラックとして録音します。</string>
     <string name="recorder_master_pair">マスターペア</string>
     <string name="recorder_stereo_pair">ステレオ入力ペア</string>
     <string name="recorder_pair_auto_advanced">「自動」ではマスターをミキサーのマスタースロット（その他のデバイスではUSB 1/2）に割り当てます。その他のペアはトラックになります。</string>
@@ -272,8 +248,6 @@
     <!-- Library -->
     <string name="library_exported">「%1$s」をエクスポートしました</string>
     <string name="library_export_failed">コピーをエクスポートできませんでした。空き容量を確認し、別の場所を選んでください。</string>
-    <string name="library_cue_saved">キューシートを保存しました。「%1$s」と同じ場所に置いてください。</string>
-    <string name="library_cue_failed">キューシートを保存できませんでした。別の場所を選んでください。</string>
     <!-- %2$s: the new folder's name -->
     <plurals name="library_tracks_exported">
         <item quantity="other">%1$dトラックを「%2$s」にエクスポートしました</item>
@@ -281,27 +255,28 @@
     <string name="library_tracks_export_failed">トラックをエクスポートできませんでした。空き容量を確認し、別のフォルダーを選んでください。</string>
     <string name="library_share_set">セットを共有</string>
     <string name="library_no_share_app">共有できるアプリがありません</string>
-    <string name="library_load_failed">録音を読み込めませんでした。ストレージの権限を確認して更新してください。</string>
-    <string name="library_title">録音一覧</string>
+    <string name="library_load_failed">録音を読み込めませんでした。</string>
     <plurals name="library_count">
         <item quantity="other">%1$d件の録音</item>
     </plurals>
-    <string name="library_refresh">セットを更新</string>
     <string name="library_search">録音を検索</string>
-    <string name="library_empty">保存した録音がここに表示されます。\n録音中のものは表示されません。</string>
+    <string name="library_search_clear">検索をクリア</string>
+    <string name="library_empty">保存した録音がここに表示されます。</string>
     <string name="library_no_match">一致する録音がありません</string>
+    <string name="library_find_older">以前の録音を探す</string>
+    <string name="library_find_older_detail">アプリを再インストールする前の録音は、Androidによって非表示になっています。ここに表示するには、オーディオファイルへのアクセスを許可してください。</string>
+    <string name="library_part">（パート%1$s）</string>
+    <string name="library_recovered">（復元済み）</string>
     <plurals name="library_tracks">
         <item quantity="other">%1$dトラック</item>
     </plurals>
     <string name="library_actions_for">%1$s の操作</string>
     <string name="library_play">再生</string>
     <string name="library_share">共有</string>
-    <string name="library_tracklist">トラックリストとチャプター</string>
     <string name="library_export_copy">コピーをエクスポート</string>
     <string name="library_export_tracks">トラックをフォルダーにエクスポート</string>
     <string name="library_rename">名前を変更</string>
     <string name="library_delete">削除</string>
-    <string name="library_rename_title">セットの名前を変更</string>
     <string name="library_name_label">録音名</string>
     <string name="library_renamed">「%1$s」に名前を変更しました</string>
     <string name="library_rename_failed">この録音の名前を変更できませんでした。別の名前をお試しください。</string>
@@ -310,7 +285,8 @@
     <plurals name="library_delete_tracks">
         <item quantity="other">%1$d件のマルチトラックファイルも一緒に削除されます。</item>
     </plurals>
-    <string name="library_delete_undo">削除した直後であれば元に戻せます。以前のファイルベースの録音は完全に削除されます。</string>
+    <string name="library_delete_undo">削除した直後なら元に戻せます。</string>
+    <string name="library_delete_permanent">この操作は元に戻せません。</string>
     <string name="library_moved_to_trash">ゴミ箱に移動しました</string>
     <string name="library_undo">元に戻す</string>
     <string name="library_deleted">録音を削除しました</string>
@@ -318,11 +294,6 @@
     <string name="library_delete_failed">「%1$s」を削除できませんでした：%2$s。このファイルを使用している他のアプリを閉じて、もう一度お試しください。</string>
     <string name="library_file_busy">ファイルが使用中です</string>
     <string name="library_keep">残す</string>
-    <string name="library_tracklist_title">トラックリスト</string>
-    <string name="library_no_markers">トラックマーカーがありません。録音中に「トラックをマーク」をタップしてください。</string>
-    <string name="library_share_chapters_chooser">YouTubeのチャプターを共有</string>
-    <string name="library_share_chapters">チャプターを共有</string>
-    <string name="library_save_cue">キューシートを保存</string>
     <string name="library_error_title">操作を完了できませんでした</string>
     <string name="library_play_failed">この録音を再生できませんでした</string>
     <string name="library_open_failed">録音を開けませんでした</string>
@@ -331,7 +302,6 @@
     <string name="library_close_player">プレーヤーを閉じる</string>
 
     <string name="library_error_name_taken">その名前のセットはすでに存在します</string>
-    <string name="library_error_set_name_taken">その名前は別のセットで使用されています</string>
     <string name="library_error_rename">このセットの名前を変更できませんでした</string>
     <!-- %1$s: the tracks folder's name -->
     <string name="library_error_tracks_not_moved">セットの名前は変更しましたが、トラックを移動できませんでした。トラックは「%1$s」に残っています。</string>
@@ -394,12 +364,12 @@
     <string name="channel_pair_auto">自動</string>
 
     <!-- Support & diagnostics screen -->
-    <string name="diagnostics_intro">バグや正しく動作しないミキサーを見つけましたか？レポートを送っていただければ、より多くのデバイスへの対応を改善するために活用します。</string>
+    <string name="diagnostics_intro">アプリやミキサーに問題がありますか？修正できるように、レポートを送ってください。</string>
     <string name="diagnostics_bug_report">バグレポート</string>
     <string name="diagnostics_what_went_wrong">どのような問題が起きましたか？</string>
-    <string name="diagnostics_required">必須 - 1、2文あると再現に役立ちます。</string>
+    <string name="diagnostics_required">必須です。1、2文で十分です。</string>
     <string name="diagnostics_include">期待した動作と、実際に起きたことを書いてください。</string>
-    <string name="diagnostics_report_contents">レポートには、このスマートフォンとAndroidのバージョン、接続中のミキサーとそのUSBディスクリプター、オーディオデバイス、アプリの設定、最近のログが含まれます。録音した音声やファイル名は含まれません。レポートを届けるため、送信するとクラッシュレポートも有効になります。</string>
+    <string name="diagnostics_report_contents">一緒に送信される情報：機種、Androidのバージョン、ミキサーとUSBの情報、オーディオデバイス、アプリの設定、最近のログ。録音やファイル名は送信されません。送信すると、レポートを届けるクラッシュレポートも有効になります。</string>
     <string name="diagnostics_send_failed">レポートを送信できませんでした。インターネット接続を確認して、もう一度お試しください。</string>
     <string name="diagnostics_send">レポートを送信</string>
     <string name="diagnostics_sending">診断情報を収集して送信中…</string>
@@ -423,7 +393,6 @@
     <string name="notification_signal">信号あり</string>
     <string name="notification_waiting_signal">ミキサーの信号を待っています</string>
     <string name="notification_stop_live">配信を停止</string>
-    <string name="health_marker_failed">トラックマーカーを保存できませんでした。音声の録音は続いています。</string>
     <plurals name="recording_notice_silence_stop">
         <item quantity="other">無音が%1$d分間続いたため、自動的に停止しました。末尾の無音はエディターでトリムしてください。</item>
     </plurals>
@@ -449,6 +418,7 @@
     <string name="live_mode_artwork">カスタムアートワーク</string>
     <string name="live_mode_rear">背面カメラ</string>
     <string name="live_mode_front">前面カメラ</string>
+    <string name="live_mode_both">両方のカメラ</string>
     <string name="live_privacy_private">非公開</string>
     <string name="live_privacy_unlisted">限定公開</string>
     <string name="live_privacy_public">公開</string>
@@ -492,34 +462,33 @@
     <string name="live_step">%1$d %2$s</string>
     <string name="live_where">どこで配信しますか？</string>
     <string name="live_youtube_ready">YouTubeの配信先の準備完了</string>
-    <string name="live_youtube_hint">YouTubeでの配信は初めてですか？YouTubeを開いて、チャンネルのライブ配信を有効にしてください。最大24時間かかることがあります。</string>
+    <string name="live_youtube_hint">YouTubeでの配信は初めてですか？先にチャンネルのライブ配信を有効にしてください。24時間かかることがあります。</string>
     <string name="live_open_broadcast">配信を開く</string>
     <string name="live_broadcast_title">配信タイトル</string>
     <string name="live_required">必須</string>
     <string name="live_title_hint">YouTubeで視聴者に表示されます。</string>
-    <string name="live_mixcloud_hint">Mixcloudを開いてログインし、ストリームキーをここにコピーしてください。Mixcloud Proが必要です。</string>
-    <string name="live_twitch_hint">Twitchを開いてログインし、ストリームキーをここにコピーしてください。</string>
+    <string name="live_mixcloud_hint">Mixcloudからストリームキーをコピーしてください。Mixcloud Proが必要です。</string>
+    <string name="live_twitch_hint">Twitchからストリームキーをコピーしてください。</string>
     <string name="live_open_platform">%1$sを開く</string>
     <string name="live_custom_hint">Kick、Facebook、Instagramなどのサービス用です。各サービスのライブ設定からサーバーとストリームキーをコピーしてください。</string>
     <string name="live_server_label">RTMP、RTMPS、またはSRTサーバー</string>
     <string name="live_stream_key">ストリームキー</string>
     <string name="live_key_kept">このスマートフォンに暗号化して保存されるため、入力は1回だけです。</string>
     <string name="live_also_stream">別の配信先にも同時配信</string>
-    <string name="live_extra_hint">各アドレスをキー付きで貼り付けてください（例：rtmp://live.twitch.tv/app/YOUR-KEY）。配信先ごとにストリーム全体をもう一度アップロードするので、先にアップロード速度を確認してください。</string>
+    <string name="live_extra_hint">アドレスをキー付きで貼り付けてください（例：rtmp://live.twitch.tv/app/YOUR-KEY）。配信先を追加するたびに、ストリーム全体をもう一度アップロードします。</string>
     <string name="live_extra_destination">追加の配信先 %1$d</string>
     <string name="live_connecting_google">Googleに接続中…</string>
     <string name="live_which_camera">どのカメラを使いますか？</string>
     <string name="live_what_viewers_see">視聴者に何を見せますか？</string>
-    <string name="live_artwork_power">静止画のアートワークは、カメラより消費電力が少なくなります。</string>
     <string name="live_orientation">配信の向き：%1$s</string>
-    <string name="live_orientation_hint">ライブ配信を始めるときのスマートフォンの持ち方に合わせます。配信はこの形のまま維持されます。あとで向きを変えても映像は正しい向きのままで、黒い帯が付きます。</string>
-    <string name="live_mixcloud_pillarbox">Mixcloudのプレーヤーは16:9のみに対応しているため、縦向きのカメラ映像は左右に黒帯が入った状態で中央に配置されます。画面いっぱいに映すには、スマートフォンを横向きにしてください。</string>
+    <string name="live_orientation_hint">開始時のスマートフォンの向きに合わせ、その後は変わりません。</string>
+    <string name="live_mixcloud_pillarbox">Mixcloudは16:9のみ対応です。画面いっぱいに映すには、スマートフォンを横向きに持ってください。</string>
     <string name="live_video_quality">動画の画質</string>
     <string name="live_stream_quality">配信の画質</string>
     <string name="live_resolution">解像度</string>
     <string name="live_bitrate">ビットレート：%1$d Mbps</string>
-    <string name="live_bandwidth_hint">高い解像度とビットレートには、高速で安定したアップロード回線が必要です。視聴者の映像がカクついたり配信が途切れたりする場合は、720pを選ぶかビットレートを下げてください。</string>
-    <string name="live_private_overlay">メーター、タイマー、コントロールはあなたのスマートフォンにのみ表示されます。視聴者に見えるのはカメラ映像またはアートワークだけです。</string>
+    <string name="live_bandwidth_hint">視聴者の映像がカクつく場合は、720pまたは低いビットレートを選んでください。</string>
+    <string name="live_private_overlay">メーターや操作ボタンは視聴者には見えません。</string>
     <string name="live_ready_record">録画の準備はできましたか？</string>
     <string name="live_ready_audience">配信の準備はできましたか？</string>
     <!-- %1$s: quality, such as 1080p · 8 Mbps; %2$d: Mbps actually sent; %3$s: platform -->
@@ -528,14 +497,14 @@
     <string name="live_connect_mixer">ライブ配信の前にUSBミキサーを接続してください。</string>
     <string name="live_monitoring_auto">ライブ配信を始めると、ミキサーのモニタリングが自動で開始されます。</string>
     <string name="live_also_record">セットも録音する</string>
-    <string name="live_also_record_stream">配信中にロスレスの音声（選択した形式）を保存します。配信は圧縮され、プラットフォームによってはDJセットがミュートされることもあるため、これが安全なバックアップになります。</string>
-    <string name="live_also_record_film">撮影中にロスレスの音声（選択した形式）を保存します。</string>
+    <string name="live_also_record_stream">プラットフォームがDJセットをミュートすることがあるため、自分用に最高品質のコピーを残します。</string>
+    <string name="live_also_record_film">音声を別の録音としても保存します。</string>
     <string name="live_save_video">動画をスマートフォンに保存</string>
-    <string name="live_save_video_detail">カメラ映像と320 kbpsのミキサー音声をMP4としてMovies/DJMRecに保存します。配信のビットレートを下げる必要がある場合でも、フル画質で保存されます。</string>
+    <string name="live_save_video_detail">配信の画質を下げる必要があるときも、最高品質で保存します。</string>
     <string name="live_video_per_hour">動画1時間あたり約%1$.1f GBです。</string>
     <string name="live_video_room">動画1時間あたり約%1$.1f GBです。このスマートフォンには%2$d時間%3$d分ぶんの空きがあります。</string>
-    <string name="live_check_meters">開始前に音楽を再生して、両方のメーターを確認してください。スマートフォンのマイクの音が視聴者に聞こえることはありません。</string>
-    <string name="live_experimental">ライブ配信はまだ試験的な機能です。接続後に配信サービス側のプレビューを確認してください。</string>
+    <string name="live_check_meters">音楽を再生して、両方のメーターを確認してください。視聴者に聞こえるのはミキサーの音だけです。</string>
+    <string name="live_experimental">ライブ配信はまだ試験的な機能です。配信が始まったら、プラットフォームのプレビューを確認してください。</string>
     <string name="live_stop_video">録画を停止</string>
     <string name="live_end_stream">配信を終了</string>
     <string name="live_connect_youtube">YouTubeに接続</string>
@@ -553,7 +522,7 @@
     <string name="live_artwork_unavailable">アートワークを利用できません。別の画像を選んでください。</string>
     <string name="live_artwork_change">変更</string>
     <string name="live_artwork_remove">削除</string>
-    <string name="live_artwork_hint">ミキサーの音声の背景に表示する画像を選んでください。デフォルトのアートワークはありません。</string>
+    <string name="live_artwork_hint">視聴者がミキサーの音を聴いている間に表示する画像を選んでください。</string>
     <string name="live_choose_artwork">アートワークを選択</string>
     <string name="live_hide_key">ストリームキーを非表示</string>
     <string name="live_show_key">ストリームキーを表示</string>
@@ -683,7 +652,7 @@
     <string name="camera_live_now">ライブ配信中</string>
     <string name="camera_open_watch">視聴ページを開く</string>
     <string name="camera_section">カメラ</string>
-    <string name="camera_lock_hint">クラブの照明やストロボで、自動露出・フォーカス・ホワイトバランスが不安定になります。カメラをブースに向けてから、これらをロックしてください。カメラを切り替えるとロックは解除されます。</string>
+    <string name="camera_lock_hint">クラブの照明でも映像を安定させます。先にカメラをブースに向けてからロックしてください。</string>
     <string name="camera_lock_exposure">露出をロック</string>
     <string name="camera_lock_focus">フォーカスをロック</string>
     <string name="camera_lock_white_balance">ホワイトバランスをロック</string>
@@ -816,7 +785,7 @@
     <string name="library_name_characters">名前に使用できない文字が含まれています</string>
     <string name="library_name_format">対応していない録音形式です</string>
     <string name="live_saving_video_joined">動画を保存中 · 停止時に1つのMP4に結合されます</string>
-    <string name="live_local_hint_joined">配信は行いません。カメラ映像とミキサーの音声は、Movies/DJMRecに1つのMP4として保存されます。%1$d分ごとのパートで書き込み、停止時に結合するため、アプリが強制終了しても失われるのは書き込み中のパートだけです。</string>
+    <string name="live_local_hint_joined">配信は行いません。カメラ映像とミキサーの音声は、1つの動画として録音一覧に保存されます。</string>
     <string name="notification_finishing_video">動画を仕上げ中</string>
     <string name="recovery_video_join_interrupted">動画を1つのMP4に結合する処理が中断されました。パートはMovies/DJMRecにあります。</string>
     <string name="live_msg_finishing_video">動画を仕上げ中: %1$d%%</string>
@@ -827,8 +796,7 @@
 
     <!-- Phone mic: recording -->
     <string name="phone_mic_setting_title">スマートフォンのマイクも録音</string>
-    <string name="phone_mic_setting_detail">観客や会場の音を別のトラックに録音します。セットの編集で取り込むまで、セットには含まれません。</string>
-    <string name="phone_mic_setting_note">マイクは「録音」を押すと開始します。録音中はAndroidの緑色のマイクのマークが表示されます。</string>
+    <string name="phone_mic_setting_detail">観客や会場の音を、セットとは別のトラックに録音します。</string>
     <string name="phone_mic_lane">スマートフォンのマイク</string>
     <string name="phone_mic_status_recording">録音中</string>
     <string name="phone_mic_status_paused">セットと一緒に一時停止中</string>
@@ -861,7 +829,6 @@
     <string name="mic_editor_auto">自動</string>
     <string name="mic_editor_lane_set">セット</string>
     <string name="mic_editor_lane_mic">マイク</string>
-    <string name="mic_editor_track">トラック%1$d</string>
     <string name="mic_editor_timeline">トラックごとにレーンが並ぶタイムライン。スワイプで移動、ピンチでズーム、マイク区間をタップで選択します。</string>
     <string name="mic_editor_previous">前のマイク区間</string>
     <string name="mic_editor_next">次のマイク区間</string>

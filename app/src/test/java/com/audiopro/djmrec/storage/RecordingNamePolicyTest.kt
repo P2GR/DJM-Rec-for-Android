@@ -9,6 +9,7 @@ class RecordingNamePolicyTest {
         assertEquals("Club night.wav", RecordingNamePolicy.displayName(" Club night ", "wav"))
         assertEquals("Club night.flac", RecordingNamePolicy.displayName("Club night.flac", "flac"))
         assertEquals("Club night.mp3", RecordingNamePolicy.displayName("Club night.mp3", "mp3"))
+        assertEquals("Club night.mp4", RecordingNamePolicy.displayName("Club night", "mp4"))
     }
     @Test fun rejectsUnknownExtensions() {
         assertFailsWith<IllegalArgumentException> { RecordingNamePolicy.displayName("Club night", "aac") }

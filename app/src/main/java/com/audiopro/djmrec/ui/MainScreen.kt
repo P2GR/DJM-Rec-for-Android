@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,6 +55,7 @@ import androidx.annotation.StringRes
 import com.audiopro.djmrec.DjmRecApplication
 import com.audiopro.djmrec.R
 import com.audiopro.djmrec.audio.RecordingState
+import com.audiopro.djmrec.playback.SetPlayback
 import com.audiopro.djmrec.ui.theme.AccentGreen
 import com.audiopro.djmrec.ui.theme.AccentRed
 import com.audiopro.djmrec.ui.theme.BackgroundDark
@@ -85,6 +85,7 @@ fun MainScreen(viewModel: MainViewModel) {
     val recoveryNotice by application.recoveryNotice.collectAsState()
     val recordingState by viewModel.recordingState.collectAsState()
     val liveState by viewModel.liveStreamState.collectAsState()
+    val saving by viewModel.saving.collectAsState()
     var selectedDestination by rememberSaveable { mutableStateOf(Destination.RECORDING) }
     // Fullscreen camera console takes over the whole window (no bars); closing it from the
     // console brings the app chrome back while the stream keeps running.
@@ -98,6 +99,8 @@ fun MainScreen(viewModel: MainViewModel) {
     val slideBars = selectedDestination != Destination.LIVE
     // Before the screens, so their own Back handling (power saving, camera) goes first.
     BackHandler(selectedDestination != Destination.RECORDING) { selectedDestination = Destination.RECORDING }
+    // With a mixer connected Android plays through it: never into the next recording.
+    LaunchedEffect(selectedDestination) { if (selectedDestination != Destination.RECORDINGS) SetPlayback.close() }
     var availableUpdate by remember { mutableStateOf<AppUpdate?>(null) }
 
     LaunchedEffect(Unit) {
@@ -124,33 +127,11 @@ fun MainScreen(viewModel: MainViewModel) {
         )
     }
 
-    val mayPromptForUpdate = selectedDestination == Destination.SETTINGS && recoveryNotice == null &&
+    // Installing an update closes the app, and with it whatever is being recorded, streamed or saved.
+    val mayInstallUpdate = !saving && !liveState.isActive && !liveState.finishingVideo &&
         recordingState !is RecordingState.Recording &&
         recordingState !is RecordingState.Paused &&
         recordingState !is RecordingState.Preparing
-    if (availableUpdate != null && mayPromptForUpdate) {
-        val update = availableUpdate!!
-        AlertDialog(
-            onDismissRequest = {
-                UpdateChecker.defer(context, update.tag)
-                availableUpdate = null
-            },
-            title = { Text(stringResource(R.string.main_update_title, update.version)) },
-            text = { Text(stringResource(R.string.main_update_detail)) },
-            confirmButton = {
-                Button(onClick = {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.releaseUrl)))
-                    availableUpdate = null
-                }) { Text(stringResource(R.string.main_update_view)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    UpdateChecker.defer(context, update.tag)
-                    availableUpdate = null
-                }) { Text(stringResource(R.string.main_update_later)) }
-            }
-        )
-    }
 
     Scaffold(
         containerColor = BackgroundDark,
@@ -239,8 +220,9 @@ fun MainScreen(viewModel: MainViewModel) {
                     when (destination) {
                         Destination.RECORDING -> RecorderScreen(viewModel = viewModel, onOpenLibrary = { selectedDestination = Destination.RECORDINGS })
                         Destination.LIVE -> LiveStreamScreen(viewModel = viewModel)
-                        Destination.RECORDINGS -> LibraryScreen(onBack = null)
-                        Destination.SETTINGS -> SettingsScreen(viewModel = viewModel)
+                        Destination.RECORDINGS -> LibraryScreen(videoBusy = liveState.savingVideo)
+                        Destination.SETTINGS -> SettingsScreen(viewModel, mayInstallUpdate,
+                            availableUpdate.takeIf { mayInstallUpdate && recoveryNotice == null }) { availableUpdate = null }
                         Destination.SUPPORT -> DiagnosticsScreen()
                     }
                 }

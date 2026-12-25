@@ -18,7 +18,7 @@ data class PendingVideoOutput(
  * (hidden from other apps) until its MP4 index is written, then it is published.
  */
 object VideoOutputManager {
-    private const val RELATIVE_PATH = "Movies/DJMRec"
+    const val RELATIVE_PATH = "Movies/DJMRec"
 
     fun create(context: Context, displayName: String): PendingVideoOutput? = runCatching {
         val values = ContentValues().apply {

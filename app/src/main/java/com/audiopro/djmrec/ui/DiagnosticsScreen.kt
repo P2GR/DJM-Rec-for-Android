@@ -62,7 +62,6 @@ fun DiagnosticsScreen() {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(stringResource(R.string.main_nav_support), style = MaterialTheme.typography.headlineSmall)
         Text(
             stringResource(R.string.diagnostics_intro),
             color = TextSecondary

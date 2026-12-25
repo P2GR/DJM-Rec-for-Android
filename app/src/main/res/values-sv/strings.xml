@@ -46,61 +46,49 @@
     <string name="settings_update_download_failed">Nedladdningen av uppdateringen misslyckades</string>
     <string name="settings_update_checking">Söker efter uppdateringar på GitHub...</string>
     <string name="settings_update_available">DJM REC %1$s finns tillgänglig.</string>
+    <string name="settings_update_wait">Du kan installera den efter inspelningen eller streamen.</string>
     <string name="settings_update_current">DJM REC är uppdaterad.</string>
     <string name="settings_update_allow_install">Låt DJM REC installera uppdateringar och kom sedan tillbaka hit.</string>
-    <string name="settings_capture">Inspelning</string>
-    <string name="settings_capture_detail">Ingången aktiveras automatiskt efter USB-anslutning och behörighet. Inspelningen startar först när du trycker på Spela in.</string>
+    <string name="settings_sound">Ljud och fil</string>
+    <string name="settings_recording">Inspelning</string>
+    <string name="settings_app">App</string>
     <string name="settings_limiter">Säkerhetslimiter</string>
-    <string name="settings_limiter_detail">Fångar höga toppar vid -1 dBFS i stället för att de klipps, så att en het mix eller +12 dB gain förblir ren i inspelningen och livestreamen.</string>
+    <string name="settings_limiter_detail">Hindrar höga toppar från att klippas.</string>
     <string name="settings_pre_record">Förinspelningsbuffert</string>
-    <string name="settings_pre_record_detail">Sparar de senaste 15 sekunderna medan mixern är ansluten, så att du får med början av mixen även om du trycker på Spela in för sent.</string>
+    <string name="settings_pre_record_detail">Tar med de 15 sekunderna innan du trycker på Spela in.</string>
     <string name="settings_trim_silence">Ta bort tystnad i början</string>
-    <string name="settings_trim_silence_detail">Filen börjar vid första ljudet, med en halv sekunds förspel. Tar bort de tysta sekunderna innan mixerns ljud kommer fram. Gäller från nästa inspelning.</string>
     <string name="settings_confirm_stop">Bekräfta stopp</string>
-    <string name="settings_confirm_stop_detail">Fråga innan du stoppar från inspelaren. Stoppa &amp; spara i aviseringen verkställs alltid direkt.</string>
-    <string name="settings_diagnostics">Diagnostik &amp; integritet</string>
     <string name="settings_auto_diagnostics">Automatisk diagnostik</string>
-    <string name="settings_auto_diagnostics_detail">Skickar begränsade händelser om mixeranslutning och inspelningshälsa till Firebase Analytics, samt icke-kritiska fel och krascher till Crashlytics. Inget inspelat ljud och inga filnamn. Aktiverat som standard i produktionsversioner.</string>
+    <string name="settings_auto_diagnostics_detail">Skickar kraschrapporter, mixeranslutningar och appanvändning till Google Firebase. Aldrig ljud eller filnamn.</string>
     <string name="settings_display">Visning</string>
     <string name="settings_live_waveform">Live-vågform</string>
-    <string name="settings_live_waveform_detail">Lagrade band i CDJ-stil: blått = bas, bärnsten = mellan, vitt = diskant.</string>
     <string name="settings_smooth_waveform">Mjuk vågform</string>
-    <string name="settings_smooth_waveform_detail">Rullar i skärmens bildfrekvens. Stäng av för att minska grafikarbetet.</string>
     <string name="settings_keep_awake">Håll inspelarskärmen tänd</string>
-    <string name="settings_keep_awake_detail">Under inspelning hålls enheten alltid vaken; det här håller också skärmen tänd medan ingången är aktiv. Inspelningen fortsätter om skärmen låses.</string>
     <string name="settings_background">Inspelning i bakgrunden</string>
-    <string name="settings_background_detail">Låt den permanenta aviseringen vara på. Tillåt batterianvändning i bakgrunden i Android-inställningarna för långa set. Tvångsstopp, omstart eller frånkopplad USB avslutar ändå inspelningen.</string>
+    <string name="settings_background_detail">Tillåt batterianvändning i bakgrunden för långa set.</string>
     <string name="settings_android_app_settings">Appinställningar i Android</string>
-    <string name="settings_updates">Appuppdateringar</string>
     <string name="settings_installed_version">Installerad version %1$s (%2$d)</string>
-    <string name="settings_please_wait">Vänta</string>
     <string name="settings_check_updates">Sök efter uppdateringar</string>
-    <string name="settings_download_install">Ladda ned &amp; installera %1$s</string>
-    <string name="settings_download_verified_note">Nedladdningen verifieras innan Android ber dig bekräfta installationen.</string>
-    <string name="settings_support">Stöd DJM REC</string>
-    <string name="settings_support_detail">DJM REC är gratis och gjord för DJ:er. Om den räddade ditt set kan du bjuda mig på en kaffe.</string>
     <string name="settings_auto_stop">Stoppa automatiskt efter tystnad</string>
-    <string name="settings_auto_stop_detail">Sparar och stoppar en inspelning som fortsätter efter att musiken tagit slut, till exempel i slutet av kvällen. En livestream fortsätter.</string>
     <string name="settings_auto_stop_off">Av</string>
     <string name="settings_auto_stop_minutes">%1$d min</string>
 
     <string name="onboarding_welcome_title">Välkommen till DJM REC</string>
-    <string name="onboarding_welcome_detail">Spela in set i studiokvalitet direkt från din DJ-mixer via USB. Med några snabba steg ger du DJM REC de behörigheter appen behöver. Du kan ändra alla senare i Android-inställningarna.</string>
+    <string name="onboarding_welcome_detail">Spela in dina set via USB, direkt från din DJ-mixer. Några snabba steg och du är klar.</string>
     <string name="onboarding_microphone_title">Mikrofon- &amp; ljudåtkomst</string>
-    <string name="onboarding_microphone_detail">Android kräver mikrofonåtkomst för att spela in ljud från USB-ljudgränssnitt och visa nivåer live. Inget spelas in förrän du trycker på Spela in, och dina inspelningar lämnar aldrig enheten.</string>
+    <string name="onboarding_microphone_detail">Android kräver det här för allt ljud som kommer in, även från mixern. Inget spelas in förrän du trycker på Spela in, och dina inspelningar stannar på telefonen.</string>
     <string name="onboarding_microphone_action">Tillåt mikrofon</string>
     <string name="onboarding_notifications_title">Inspelningsavisering</string>
-    <string name="onboarding_notifications_detail">En permanent avisering håller inspelningen igång medan skärmen är av och visar inspelningsstatus med Stoppa &amp; spara. Utan den kan Android 13+ i tysthet stoppa inspelningen under ett långt set.</string>
+    <string name="onboarding_notifications_detail">Visar att inspelningen fortsätter när skärmen är av, med en knapp för att stoppa och spara.</string>
     <string name="onboarding_notifications_action">Tillåt aviseringar</string>
-    <string name="onboarding_notifications_not_needed">Aviseringar behöver ingen körtidsbehörighet i den här Android-versionen.</string>
     <string name="onboarding_camera_title">Kamera för livevideo</string>
-    <string name="onboarding_camera_detail">Valfritt. Används bara om du streamar en kameravinkel när du går live. Inspelningen påverkas inte om du hoppar över detta.</string>
+    <string name="onboarding_camera_detail">Valfritt: används bara när du filmar eller går live med kameran.</string>
     <string name="onboarding_camera_action">Tillåt kamera</string>
     <string name="onboarding_background_title">Oavbruten inspelning i bakgrunden</string>
-    <string name="onboarding_background_detail">Långa set spelas in med skärmen avstängd. Tillåt bakgrundsanvändning (undantag från batterioptimering) så att Android inte kan söva inspelningen mitt i.</string>
+    <string name="onboarding_background_detail">Hindrar Android från att stoppa en lång inspelning när skärmen är av.</string>
     <string name="onboarding_background_action">Tillåt bakgrundsanvändning</string>
     <string name="onboarding_usb_title">Åtkomst till USB-mixer</string>
-    <string name="onboarding_usb_detail">DJM REC läser ljud från mixerns USB-gränssnitt (lokala USB-ljudenheter). När en mixer ansluts frågar Android om USB-åtkomst – välj Tillåt och kryssa i ”använd alltid” för att slippa framtida frågor.</string>
+    <string name="onboarding_usb_detail">När du ansluter mixern frågar Android om åtkomst. Välj Tillåt och kryssa i ”använd alltid”.</string>
     <string name="onboarding_usb_action">Tillåt USB-åtkomst</string>
     <string name="onboarding_back">Tillbaka</string>
     <string name="onboarding_skip">Hoppa över nu</string>
@@ -109,13 +97,12 @@
     <string name="onboarding_setup_header">KONFIGURERA DJM REC</string>
     <string name="onboarding_step_of">Steg %1$d av %2$d</string>
     <string name="onboarding_granted">Beviljad</string>
-    <string name="onboarding_not_required">Krävs inte</string>
     <string name="onboarding_required">Krävs – bevilja eller hoppa över för att fortsätta</string>
     <string name="onboarding_recommended">Rekommenderas</string>
     <string name="onboarding_usb_diagram">Diagram över ovansidan på Pioneer DJM-A9: USB-B-porten sitter uppe till vänster. MULTI I/O-portarna uppe till höger är överkryssade och kan inte användas för inspelning.</string>
-    <string name="onboarding_usb_connect">Anslut USB-kabeln till USB-B-porten UPPE TILL VÄNSTER på mixern (eller till USB-porten på mixerns baksida).</string>
-    <string name="onboarding_usb_multi_io">Använd INTE MULTI I/O-porten uppe till höger – de optiska och koaxiala S/PDIF-portarna för inte över USB-ljudmixen.</string>
-    <string name="onboarding_usb_none">Ingen USB-enhet är ansluten just nu. Anslut mixern med en datakabel (inte en ren laddkabel) – Android frågar om USB-åtkomst när den dyker upp.</string>
+    <string name="onboarding_usb_connect">Använd USB-B-porten uppe till vänster på mixern eller USB-porten på baksidan.</string>
+    <string name="onboarding_usb_multi_io">Inte MULTI I/O-porten uppe till höger: den överför inte mixen.</string>
+    <string name="onboarding_usb_none">Ingen mixer är ansluten. Anslut den med en datakabel, inte en ren laddkabel.</string>
     <string name="onboarding_usb_allowed">USB-åtkomst tillåten</string>
     <string name="onboarding_usb_waiting">Väntar på USB-åtkomst</string>
     <string name="onboarding_usb_no_input">Ansluten, men har ingen ljudingång</string>
@@ -124,13 +111,10 @@
     <string name="onboarding_pending_microphone">Mikrofon</string>
     <string name="onboarding_pending_notifications">Aviseringar</string>
     <string name="onboarding_pending_background">Bakgrundsanvändning</string>
-    <string name="onboarding_pending_detail">%1$s. Bevilja dessa senare i Android-inställningarna för full funktion.</string>
+    <string name="onboarding_pending_detail">%1$s. Du kan fortfarande tillåta det i Android-inställningarna.</string>
 
-    <string name="diagnostics_status_starting">Startar diagnostik</string>
     <string name="diagnostics_status_unavailable">Diagnostik otillgänglig; inspelningen påverkas inte</string>
-    <string name="diagnostics_status_off">Automatisk diagnostik av</string>
     <string name="diagnostics_status_save_failed">Det gick inte att spara diagnostikinställningen; försök igen</string>
-    <string name="diagnostics_status_on">Firebase-telemetri på · leverans kräver internet</string>
     <string name="diagnostics_status_build_disabled">Firebase-telemetri avstängd i den här versionen</string>
 
     <string name="main_nav_record">Spela in</string>
@@ -140,8 +124,7 @@
     <string name="main_nav_support">Support &amp; diagnostik</string>
     <string name="main_more_options">Fler alternativ</string>
     <string name="main_update_title">DJM REC %1$s finns tillgänglig</string>
-    <string name="main_update_detail">En nyare version finns på GitHub. En inspelning avbryts aldrig för en uppdatering.</string>
-    <string name="main_update_view">Visa uppdatering</string>
+    <string name="main_update_install">Installera</string>
     <string name="main_update_later">Senare</string>
 
     <string name="action_reset_gain">Återställ till 0 dB</string>
@@ -181,8 +164,6 @@
         <item quantity="one">Spår %1$s spelas inte in. Själva setet fortsätter.</item>
         <item quantity="other">Spår %1$s spelas inte in. Själva setet fortsätter.</item>
     </plurals>
-    <string name="recorder_mark_track">Markera spår</string>
-    <string name="recorder_mark_track_count">Markera spår (%1$d)</string>
     <string name="recorder_saving">Sparar</string>
     <string name="recorder_save_set">Spara set</string>
     <string name="recorder_arming">Aktiverar ingången</string>
@@ -202,19 +183,14 @@
         <item quantity="one">Radera %1$d tyst spår</item>
         <item quantity="other">Radera %1$d tysta spår</item>
     </plurals>
-    <string name="recorder_open_sets">Öppna set</string>
     <string name="recorder_settings_locked">Inspelningsinställningarna är låsta under inspelning eller streaming.</string>
     <string name="recorder_file_format">Filformat</string>
     <string name="recorder_mp3_copy_title">Spara även en MP3-kopia</string>
-    <string name="recorder_mp3_copy_detail">320 kbps, redo att dela, medan %1$s-mastern förblir förlustfri.</string>
     <string name="recorder_gain">Gain: %1$s dB</string>
     <string name="recorder_gain_description">Inspelningsgain i decibel</string>
-    <string name="recorder_gain_hint">0 dB behåller ingångsnivån. Håll topparna under 0 dBFS.</string>
     <string name="recorder_advanced">Avancerat läge</string>
     <string name="recorder_advanced_single_pair">Den här ingången har bara ett stereopar, så det finns inga extra spår att spela in.</string>
-    <string name="recorder_advanced_detail">Spela in varje ingångspar som ett eget spår bredvid mastern, med gain och vågform per spår.</string>
-    <string name="recorder_advanced_description">Avancerat läge: flerspårsinspelning</string>
-    <string name="recorder_track_files_note">Spårfiler sparas förlustfritt (ett MP3-set spelar in sina spår som FLAC) i en mapp bredvid setet och startar och stoppar på samma sample som mastern.</string>
+    <string name="recorder_advanced_detail">Spelar in varje kanalpar som ett eget spår.</string>
     <string name="recorder_master_pair">Masterpar</string>
     <string name="recorder_stereo_pair">Stereoingångspar</string>
     <string name="recorder_pair_auto_advanced">Auto lägger mastern på mixerns masterplats (USB 1/2 på andra enheter). De andra paren blir spår.</string>
@@ -266,8 +242,6 @@
 
     <string name="library_exported">Exporterade ”%1$s”</string>
     <string name="library_export_failed">Det gick inte att exportera en kopia. Kontrollera ledigt utrymme och välj en annan plats.</string>
-    <string name="library_cue_saved">Cue-filen sparad. Förvara den bredvid ”%1$s”.</string>
-    <string name="library_cue_failed">Det gick inte att spara cue-filen. Välj en annan plats.</string>
     <plurals name="library_tracks_exported">
         <item quantity="one">Exporterade %1$d spår till ”%2$s”</item>
         <item quantity="other">Exporterade %1$d spår till ”%2$s”</item>
@@ -275,16 +249,19 @@
     <string name="library_tracks_export_failed">Det gick inte att exportera spåren. Kontrollera ledigt utrymme och välj en annan mapp.</string>
     <string name="library_share_set">Dela set</string>
     <string name="library_no_share_app">Ingen app för delning finns</string>
-    <string name="library_load_failed">Det gick inte att läsa in inspelningar. Kontrollera lagringsbehörigheten och uppdatera.</string>
-    <string name="library_title">Dina inspelningar</string>
+    <string name="library_load_failed">Det gick inte att läsa in dina inspelningar.</string>
     <plurals name="library_count">
         <item quantity="one">%1$d inspelning</item>
         <item quantity="other">%1$d inspelningar</item>
     </plurals>
-    <string name="library_refresh">Uppdatera set</string>
     <string name="library_search">Sök inspelningar</string>
-    <string name="library_empty">Dina sparade inspelningar visas här.\nPågående inspelningar är dolda.</string>
+    <string name="library_search_clear">Rensa sökningen</string>
+    <string name="library_empty">Dina sparade inspelningar visas här.</string>
     <string name="library_no_match">Inga matchande inspelningar</string>
+    <string name="library_find_older">Hitta äldre inspelningar</string>
+    <string name="library_find_older_detail">Android döljer inspelningar från innan du installerade om appen. Tillåt åtkomst till dina ljudfiler för att se dem här.</string>
+    <string name="library_part">(del %1$s)</string>
+    <string name="library_recovered">(återställd)</string>
     <plurals name="library_tracks">
         <item quantity="one">%1$d spår</item>
         <item quantity="other">%1$d spår</item>
@@ -292,12 +269,10 @@
     <string name="library_actions_for">Åtgärder för %1$s</string>
     <string name="library_play">Spela upp</string>
     <string name="library_share">Dela</string>
-    <string name="library_tracklist">Spårlista och kapitel</string>
     <string name="library_export_copy">Exportera en kopia</string>
     <string name="library_export_tracks">Exportera spår till en mapp</string>
     <string name="library_rename">Byt namn</string>
     <string name="library_delete">Radera</string>
-    <string name="library_rename_title">Byt namn på set</string>
     <string name="library_name_label">Inspelningens namn</string>
     <string name="library_renamed">Namnet ändrat till ”%1$s”</string>
     <string name="library_rename_failed">Det gick inte att byta namn på inspelningen. Prova ett annat namn.</string>
@@ -307,18 +282,14 @@
         <item quantity="one">Dess %1$d flerspårsfil raderas också.</item>
         <item quantity="other">Dess %1$d flerspårsfiler raderas också.</item>
     </plurals>
-    <string name="library_delete_undo">Du kan ångra det direkt efter raderingen. Äldre filbaserade inspelningar tas bort permanent.</string>
+    <string name="library_delete_undo">Du kan ångra det direkt efter raderingen.</string>
+    <string name="library_delete_permanent">Det går inte att ångra.</string>
     <string name="library_moved_to_trash">Flyttad till papperskorgen</string>
     <string name="library_undo">Ångra</string>
     <string name="library_deleted">Inspelningen raderad</string>
     <string name="library_delete_failed">Det gick inte att radera ”%1$s”: %2$s. Stäng andra appar som använder filen och försök igen.</string>
     <string name="library_file_busy">filen används</string>
     <string name="library_keep">Behåll</string>
-    <string name="library_tracklist_title">Spårlista</string>
-    <string name="library_no_markers">Inga spårmarkeringar. Tryck på Markera spår under inspelning.</string>
-    <string name="library_share_chapters_chooser">Dela YouTube-kapitel</string>
-    <string name="library_share_chapters">Dela kapitel</string>
-    <string name="library_save_cue">Spara cue-fil</string>
     <string name="library_error_title">Det gick inte att slutföra åtgärden</string>
     <string name="library_play_failed">Inspelningen kunde inte spelas upp</string>
     <string name="library_open_failed">Det gick inte att öppna inspelningen</string>
@@ -327,7 +298,6 @@
     <string name="library_close_player">Stäng spelaren</string>
 
     <string name="library_error_name_taken">Det finns redan ett set med det namnet</string>
-    <string name="library_error_set_name_taken">Ett annat set använder redan det namnet</string>
     <string name="library_error_rename">Det gick inte att byta namn på setet</string>
     <string name="library_error_tracks_not_moved">Setet har bytt namn, men spåren kunde inte flyttas. De ligger kvar i ”%1$s”.</string>
     <string name="library_error_delete">Det gick inte att radera inspelningen. Stäng andra appar som använder den och försök igen.</string>
@@ -384,12 +354,12 @@
     <string name="format_lossless">LOSSLESS</string>
     <string name="channel_pair_auto">AUTO</string>
 
-    <string name="diagnostics_intro">Hittat en bugg eller en mixer som krånglar? Skicka en rapport till oss så använder vi den för att stödja fler enheter.</string>
+    <string name="diagnostics_intro">Är det något fel på appen eller mixern? Skicka en rapport så att vi kan åtgärda det.</string>
     <string name="diagnostics_bug_report">Felrapport</string>
     <string name="diagnostics_what_went_wrong">Vad gick fel?</string>
-    <string name="diagnostics_required">Krävs - en mening eller två hjälper oss att återskapa felet.</string>
+    <string name="diagnostics_required">Krävs. En eller två meningar räcker.</string>
     <string name="diagnostics_include">Beskriv vad du förväntade dig och vad som hände.</string>
-    <string name="diagnostics_report_contents">Rapporten innehåller telefonen och Android-versionen, den anslutna mixern och dess USB-deskriptorer, ljudenheter, appinställningar och senaste loggar. Inga ljudinspelningar eller filnamn ingår. När du skickar aktiveras även kraschrapportering så att rapporten kan levereras.</string>
+    <string name="diagnostics_report_contents">Skickas med: telefonmodell, Android-version, uppgifter om mixer och USB, ljudenheter, appinställningar och senaste loggar. Aldrig inspelningar eller filnamn. När du skickar aktiveras även kraschrapporteringen, som levererar rapporten.</string>
     <string name="diagnostics_send_failed">Det gick inte att skicka rapporten. Kontrollera internetanslutningen och försök igen.</string>
     <string name="diagnostics_send">Skicka rapport</string>
     <string name="diagnostics_sending">Samlar in diagnostik och skickar...</string>
@@ -409,7 +379,6 @@
     <string name="notification_signal">signal</string>
     <string name="notification_waiting_signal">Väntar på signal från mixern</string>
     <string name="notification_stop_live">Avsluta live</string>
-    <string name="health_marker_failed">Det gick inte att spara spårmarkeringen. Ljudet spelas fortfarande in.</string>
     <plurals name="recording_notice_silence_stop">
         <item quantity="one">Stoppades automatiskt efter %1$d minuts tystnad. Trimma bort det tysta slutet i redigeraren.</item>
         <item quantity="other">Stoppades automatiskt efter %1$d minuters tystnad. Trimma bort det tysta slutet i redigeraren.</item>
@@ -435,6 +404,7 @@
     <string name="live_mode_artwork">Egen bild</string>
     <string name="live_mode_rear">Bakre kamera</string>
     <string name="live_mode_front">Främre kamera</string>
+    <string name="live_mode_both">Båda kamerorna</string>
     <string name="live_privacy_private">Privat</string>
     <string name="live_privacy_unlisted">Olistad</string>
     <string name="live_privacy_public">Offentlig</string>
@@ -474,34 +444,33 @@
     <string name="live_step">%1$d %2$s</string>
     <string name="live_where">Var streamar du?</string>
     <string name="live_youtube_ready">YouTube-destination klar</string>
-    <string name="live_youtube_hint">Första gången live på YouTube? Öppna YouTube och slå på livestreaming för din kanal. Det kan ta upp till 24 timmar.</string>
+    <string name="live_youtube_hint">Första gången live på YouTube? Slå först på livestreaming för din kanal. Det kan ta 24 timmar.</string>
     <string name="live_open_broadcast">Öppna sändningen</string>
     <string name="live_broadcast_title">Sändningens titel</string>
     <string name="live_required">Krävs</string>
     <string name="live_title_hint">Visas för tittarna på YouTube.</string>
-    <string name="live_mixcloud_hint">Öppna Mixcloud, logga in och kopiera din streamnyckel hit. Mixcloud Pro krävs.</string>
-    <string name="live_twitch_hint">Öppna Twitch, logga in och kopiera din streamnyckel hit.</string>
+    <string name="live_mixcloud_hint">Kopiera din streamnyckel från Mixcloud. Du behöver Mixcloud Pro.</string>
+    <string name="live_twitch_hint">Kopiera din streamnyckel från Twitch.</string>
     <string name="live_open_platform">Öppna %1$s</string>
     <string name="live_custom_hint">För Kick, Facebook, Instagram och andra tjänster. Kopiera servern och streamnyckeln från deras liveinställningar.</string>
     <string name="live_server_label">RTMP-, RTMPS- eller SRT-server</string>
     <string name="live_stream_key">Streamnyckel</string>
     <string name="live_key_kept">Sparas krypterad på den här telefonen, så du anger den bara en gång.</string>
     <string name="live_also_stream">Streama även någon annanstans</string>
-    <string name="live_extra_hint">Klistra in varje adress med sin nyckel, till exempel rtmp://live.twitch.tv/app/DIN-NYCKEL. Varje adress laddar upp hela streamen en gång till, så kontrollera din uppladdningshastighet först.</string>
+    <string name="live_extra_hint">Klistra in adressen med sin nyckel, till exempel rtmp://live.twitch.tv/app/DIN-NYCKEL. Varje extra adress laddar upp hela streamen en gång till.</string>
     <string name="live_extra_destination">Extra destination %1$d</string>
     <string name="live_connecting_google">Ansluter till Google...</string>
     <string name="live_which_camera">Vilken kamera?</string>
     <string name="live_what_viewers_see">Vad ska tittarna se?</string>
-    <string name="live_artwork_power">En stillbild drar mindre ström än kameran.</string>
     <string name="live_orientation">Streamens orientering: %1$s</string>
-    <string name="live_orientation_hint">Följer hur du håller telefonen när du går live. Streamen behåller den formen: vrider du telefonen senare förblir bilden upprätt, med svarta fält.</string>
-    <string name="live_mixcloud_pillarbox">Mixclouds spelare är bara 16:9, så din stående kamera sänds centrerad med svarta kanter på sidorna. Vrid telefonen på tvären för att fylla bilden.</string>
+    <string name="live_orientation_hint">Följer hur du håller telefonen när du startar och ändras sedan inte.</string>
+    <string name="live_mixcloud_pillarbox">Mixcloud visar bara 16:9. Håll telefonen liggande för att fylla bilden.</string>
     <string name="live_video_quality">Videokvalitet</string>
     <string name="live_stream_quality">Streamkvalitet</string>
     <string name="live_resolution">Upplösning</string>
     <string name="live_bitrate">Bithastighet: %1$d Mbps</string>
-    <string name="live_bandwidth_hint">Högre upplösning och bithastighet kräver en stark uppladdningsanslutning. Om tittarna ser hack eller streamen bryts, välj 720p eller sänk bithastigheten.</string>
-    <string name="live_private_overlay">Mätare, timers och kontroller stannar på din telefon. Tittarna ser bara din kamera eller bild.</string>
+    <string name="live_bandwidth_hint">Om tittarna ser hack, välj 720p eller lägre bithastighet.</string>
+    <string name="live_private_overlay">Tittarna ser inte dina mätare och knappar.</string>
     <string name="live_ready_record">Redo att spela in?</string>
     <string name="live_ready_audience">Redo för publiken?</string>
     <string name="live_quality_capped">%1$s (%2$d Mbps på %3$s)</string>
@@ -509,14 +478,14 @@
     <string name="live_connect_mixer">Anslut en USB-mixer innan du går live.</string>
     <string name="live_monitoring_auto">Mixerns ingång aktiveras automatiskt när du går live.</string>
     <string name="live_also_record">Spela även in setet</string>
-    <string name="live_also_record_stream">Sparar det förlustfria ljudet (i ditt valda format) medan du streamar. Streamar är komprimerade och plattformar kan tysta DJ-set, så det här är din säkra kopia.</string>
-    <string name="live_also_record_film">Sparar det förlustfria ljudet (i ditt valda format) medan du filmar.</string>
+    <string name="live_also_record_stream">Din egen kopia i full kvalitet, eftersom plattformar kan tysta DJ-set.</string>
+    <string name="live_also_record_film">Sparar även ljudet som en egen inspelning.</string>
     <string name="live_save_video">Spara video på telefonen</string>
-    <string name="live_save_video_detail">Sparar en MP4 från kameran med mixerljud i 320 kbps i Movies/DJMRec, i full kvalitet även när streamen måste sänka bithastigheten.</string>
+    <string name="live_save_video_detail">I full kvalitet, även när streamen måste sänka den.</string>
     <string name="live_video_per_hour">Cirka %1$.1f GB per timme video.</string>
     <string name="live_video_room">Cirka %1$.1f GB per timme video; plats för %2$d h %3$d min på den här telefonen.</string>
-    <string name="live_check_meters">Spela musik och kontrollera båda mätarna innan du börjar. Tittarna hör aldrig telefonens mikrofon.</string>
-    <string name="live_experimental">Livestreaming är fortfarande experimentellt. Kontrollera tjänstens förhandsvisning efter anslutningen.</string>
+    <string name="live_check_meters">Spela musik och kontrollera båda mätarna. Tittarna hör bara din mixer.</string>
+    <string name="live_experimental">Livestreaming är fortfarande experimentellt. Kontrollera plattformens förhandsvisning när du är live.</string>
     <string name="live_stop_video">Stoppa video</string>
     <string name="live_end_stream">Avsluta streamen</string>
     <string name="live_connect_youtube">Anslut YouTube</string>
@@ -534,7 +503,7 @@
     <string name="live_artwork_unavailable">Bilden är inte tillgänglig. Välj en annan bild.</string>
     <string name="live_artwork_change">Ändra</string>
     <string name="live_artwork_remove">Ta bort</string>
-    <string name="live_artwork_hint">Välj en bild som visas till mixerns ljud. Ingen standardbild används.</string>
+    <string name="live_artwork_hint">Välj bilden som tittarna ser medan de hör din mixer.</string>
     <string name="live_choose_artwork">Välj bild</string>
     <string name="live_hide_key">Dölj streamnyckel</string>
     <string name="live_show_key">Visa streamnyckel</string>
@@ -654,7 +623,7 @@
     <string name="camera_live_now">Live nu</string>
     <string name="camera_open_watch">Öppna tittarsidan</string>
     <string name="camera_section">Kamera</string>
-    <string name="camera_lock_hint">Klubbljus och stroboskop får automatisk exponering, fokus och vitbalans att pumpa. Rikta kameran mot DJ-båset och lås dem sedan. Byte av kamera låser upp dem.</string>
+    <string name="camera_lock_hint">Håller bilden stabil i klubbljus. Rikta först mot DJ-båset och lås sedan.</string>
     <string name="camera_lock_exposure">Lås exponering</string>
     <string name="camera_lock_focus">Lås fokus</string>
     <string name="camera_lock_white_balance">Lås vitbalans</string>
@@ -776,7 +745,7 @@
     <string name="library_name_format">Inspelningsformatet stöds inte</string>
 
     <string name="live_saving_video_joined">Sparar video · slås ihop till en MP4 när den stoppas</string>
-    <string name="live_local_hint_joined">Inget streamas. Din kameravideo och mixerns ljud sparas som en MP4 i Movies/DJMRec. Den skrivs i delar om %1$d minuter som slås ihop när du stoppar, så att en krasch bara kan kosta den del som skrivs.</string>
+    <string name="live_local_hint_joined">Inget streamas. Kameran och mixerns ljud sparas som en video i Inspelningar.</string>
     <string name="notification_finishing_video">Slutför video</string>
     <string name="recovery_video_join_interrupted">Sammanslagningen av en video till en MP4 avbröts; delarna finns i Movies/DJMRec.</string>
     <string name="live_msg_finishing_video">Slutför video: %1$d %%</string>
@@ -787,8 +756,7 @@
 
     <!-- Phone mic: recording -->
     <string name="phone_mic_setting_title">Spela även in telefonens mikrofon</string>
-    <string name="phone_mic_setting_detail">Publik- och rumsljud på ett eget spår. Det hålls utanför ditt set tills du tar in delar av det i redigeraren.</string>
-    <string name="phone_mic_setting_note">Mikrofonen startar när du trycker på Spela in. Android visar sin gröna mikrofonprick medan den spelar in.</string>
+    <string name="phone_mic_setting_detail">Publik- och rumsljud på ett eget spår, inte i ditt set.</string>
     <string name="phone_mic_lane">TELEFONMIK</string>
     <string name="phone_mic_status_recording">Spelar in</string>
     <string name="phone_mic_status_paused">Pausad med setet</string>
@@ -822,7 +790,6 @@
     <string name="mic_editor_auto">Auto</string>
     <string name="mic_editor_lane_set">SET</string>
     <string name="mic_editor_lane_mic">MIK</string>
-    <string name="mic_editor_track">Spår %1$d</string>
     <string name="mic_editor_timeline">Tidslinje med en rad per spår. Svep för att flytta, nyp för att zooma, tryck på ett mikrofonavsnitt för att markera det.</string>
     <string name="mic_editor_previous">Föregående mikrofonavsnitt</string>
     <string name="mic_editor_next">Nästa mikrofonavsnitt</string>

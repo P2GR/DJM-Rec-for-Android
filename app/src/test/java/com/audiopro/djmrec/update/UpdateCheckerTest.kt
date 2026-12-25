@@ -15,11 +15,10 @@ class UpdateCheckerTest {
 
     @Test
     fun trustsOnlyThisRepositoriesReleaseUrls() {
-        assertTrue(UpdateChecker.isTrustedReleaseUrl(
-            "https://github.com/P2GR/DJM-Rec-for-Android/releases/tag/v0.42.0"))
         assertTrue(UpdateChecker.isTrustedAssetUrl(
             "https://github.com/P2GR/DJM-Rec-for-Android/releases/download/v0.42.0/app-release.apk"))
-        assertFalse(UpdateChecker.isTrustedReleaseUrl("https://example.com/releases/tag/v0.42.0"))
+        assertFalse(UpdateChecker.isTrustedAssetUrl(
+            "https://example.com/P2GR/DJM-Rec-for-Android/releases/download/v0.42.0/app-release.apk"))
         assertFalse(UpdateChecker.isTrustedAssetUrl(
             "https://github.com/other/repository/releases/download/v0.42.0/app-release.apk"))
     }

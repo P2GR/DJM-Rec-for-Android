@@ -2,7 +2,6 @@ package com.audiopro.djmrec.editor
 
 import android.content.Context
 import android.net.Uri
-import android.provider.MediaStore
 import android.util.Log
 import com.audiopro.djmrec.audio.RecordingFormat
 import com.audiopro.djmrec.storage.LibraryRecording
@@ -11,7 +10,6 @@ import com.audiopro.djmrec.storage.MicMix
 import com.audiopro.djmrec.storage.MicMixStore
 import com.audiopro.djmrec.storage.PhoneMicTrack
 import com.audiopro.djmrec.storage.RecordingLibrary
-import com.audiopro.djmrec.storage.TrackMarkerStore
 import com.audiopro.djmrec.storage.RecordingOutputManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -280,15 +278,8 @@ object SetEditor {
             renderFile(context, mix, analysis, settings, gainDb, limit = true, name, settings.format, RecordingOutputManager.RELATIVE_PATH,
                 rate, if (settings.bitDepth == 16 || mix.bitsPerSample < 24) 16 else 24) { (firstFile + it) / steps }
         }
-        // Markers follow the trim, so the edit keeps its tracklist.
-        runCatching {
-            TrackMarkerStore.replace(context, uri, TrackMarkerStore.read(context, recording.uri)
-                .filter { it.positionMillis in settings.trimStartMillis until keptEnd }
-                .map { it.copy(positionMillis = it.positionMillis - settings.trimStartMillis) })
-        }
-        // Android adds " (1)" to a second edit of the same set; its tracks belong in a folder of that name.
-        val savedName = context.contentResolver.query(uri, arrayOf(MediaStore.Audio.Media.DISPLAY_NAME), null, null, null)
-            ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: name
+        // Android numbers a second edit of the same set; its tracks belong in a folder of that name.
+        val savedName = RecordingLibrary.savedName(context, uri) ?: name
         // Tracks keep their level, rate and depth (they are stems): only the trim and fades follow the set.
         val folder = RecordingLibrary.tracksPath(RecordingLibrary.setNameOf(savedName.substringBeforeLast('.'))).removeSuffix("/")
         tracks.forEachIndexed { index, track ->

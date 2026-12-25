@@ -81,7 +81,6 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
     val connectionNotice by viewModel.connectionNotice.collectAsState()
     val context = LocalContext.current
     val active = state is RecordingState.Recording || state is RecordingState.Paused
-    val markers by viewModel.markerCount.collectAsState()
     val phoneMic by viewModel.phoneMicState.collectAsState()
     val phoneMicOn by viewModel.phoneMic.collectAsState()
     val micLane = active && phoneMic !is PhoneMicState.Off
@@ -240,14 +239,6 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
             label = "transport"
         ) { transportActive ->
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (transportActive) {
-            // Track boundaries for the cue sheet and YouTube chapters; the audio is not split.
-            OutlinedButton(onClick = viewModel::addTrackMarker, enabled = state is RecordingState.Recording && !saving,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Icon(Icons.Default.BookmarkAdd, null)
-                Text(" " + if (markers == 0) stringResource(R.string.recorder_mark_track) else stringResource(R.string.recorder_mark_track_count, markers))
-            }
-        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (transportActive) {
                 OutlinedButton(onClick = { if (state is RecordingState.Paused) viewModel.resumeRecording() else viewModel.pauseRecording() },
@@ -333,7 +324,7 @@ fun RecorderScreen(viewModel: MainViewModel, onOpenLibrary: () -> Unit = {}) {
                 }
                 }
             },
-            confirmButton = { TextButton(onClick = { viewModel.dismissSavedRecording(); onOpenLibrary() }) { Text(stringResource(R.string.recorder_open_sets)) } },
+            confirmButton = { TextButton(onClick = { viewModel.dismissSavedRecording(); onOpenLibrary() }) { Text(stringResource(R.string.main_nav_recordings)) } },
             dismissButton = { TextButton(onClick = viewModel::dismissSavedRecording) { Text(stringResource(R.string.action_done)) } })
     }
 }
@@ -369,15 +360,10 @@ internal fun RecordingSetupControls(viewModel: MainViewModel) {
     }
     Column {
         FormatSelector(format, viewModel.availableFormats, enabled, viewModel::selectFormat)
-        Unfolding(format.takeIf { it != RecordingFormat.MP3 }) { master ->
+        AnimatedVisibility(format != RecordingFormat.MP3) {
             val mp3Copy by viewModel.mp3Copy.collectAsState()
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.recorder_mp3_copy_title), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.recorder_mp3_copy_detail, master.name),
-                        style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                }
-                Switch(mp3Copy, viewModel::setMp3Copy, enabled = enabled)
+            Box(Modifier.padding(top = 12.dp)) {
+                SwitchRow(stringResource(R.string.recorder_mp3_copy_title), null, mp3Copy, enabled, viewModel::setMp3Copy)
             }
         }
     }
@@ -388,46 +374,15 @@ internal fun RecordingSetupControls(viewModel: MainViewModel) {
     val gainDescription = stringResource(R.string.recorder_gain_description)
     Slider(gain.toFloat(), { viewModel.setRecordingGainDb(it.toInt()) }, enabled = enabled,
         valueRange = 0f..12f, steps = 11, modifier = Modifier.semantics { contentDescription = gainDescription })
-    Text(stringResource(R.string.recorder_gain_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
     val phoneMic by viewModel.phoneMic.collectAsState()
-    Column {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.phone_mic_setting_title), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.phone_mic_setting_detail),
-                    style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-            }
-            Switch(phoneMic, viewModel::setPhoneMic, enabled = enabled)
-        }
-        AnimatedVisibility(phoneMic) {
-            Text(stringResource(R.string.phone_mic_setting_note), Modifier.padding(top = 12.dp),
-                style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-        }
-    }
+    SwitchRow(stringResource(R.string.phone_mic_setting_title), stringResource(R.string.phone_mic_setting_detail),
+        phoneMic, enabled, viewModel::setPhoneMic)
     val advanced by viewModel.advancedMode.collectAsState()
     val multitrackCapable = device?.let { it.requiresIsoCapture && MultitrackLayout.isAvailable(it.channelCount) }
     HorizontalDivider(color = OutlineSubtle)
-    Column {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.recorder_advanced), style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    when (multitrackCapable) {
-                        false -> stringResource(R.string.recorder_advanced_single_pair)
-                        else -> stringResource(R.string.recorder_advanced_detail)
-                    },
-                    style = MaterialTheme.typography.bodySmall, color = TextSecondary
-                )
-            }
-            val advancedDescription = stringResource(R.string.recorder_advanced_description)
-            Switch(advanced, viewModel::setAdvancedMode, enabled = enabled,
-                modifier = Modifier.semantics { contentDescription = advancedDescription })
-        }
-        AnimatedVisibility(advanced && multitrackCapable == true) {
-            Text(stringResource(R.string.recorder_track_files_note), Modifier.padding(top = 12.dp),
-                style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-        }
-    }
+    SwitchRow(stringResource(R.string.recorder_advanced),
+        stringResource(if (multitrackCapable == false) R.string.recorder_advanced_single_pair else R.string.recorder_advanced_detail),
+        advanced, enabled, viewModel::setAdvancedMode)
     if (device?.requiresIsoCapture == true) {
         FadingText(stringResource(if (advanced) R.string.recorder_master_pair else R.string.recorder_stereo_pair),
             MaterialTheme.typography.titleSmall, LocalContentColor.current)

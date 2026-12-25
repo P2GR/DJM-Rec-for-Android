@@ -188,17 +188,17 @@ object RecordingOutputManager {
         }
     }.getOrDefault(RecoveryResult.FAILED)
 
-    /** Every unfinished file under Music/DJMRec, with its full path. */
+    /** Every unfinished file under Music/DJMRec that this app may repair, with its full path: not those from before a reinstall. */
     private fun pendingOutputs(context: Context): List<Pair<Uri, String>> {
         val projection = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.RELATIVE_PATH, MediaStore.Audio.Media.DISPLAY_NAME)
         val selection = "${MediaStore.Audio.Media.IS_PENDING}=1 AND " +
-            "${MediaStore.Audio.Media.RELATIVE_PATH} LIKE ?"
+            "${MediaStore.Audio.Media.RELATIVE_PATH} LIKE ? AND ${MediaStore.Audio.Media.OWNER_PACKAGE_NAME}=?"
         val result = mutableListOf<Pair<Uri, String>>()
         context.contentResolver.query(
             includingPending(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI),
             projection,
             selection,
-            arrayOf("$RELATIVE_PATH%"),
+            arrayOf("$RELATIVE_PATH%", context.packageName),
             null
         )?.use { cursor ->
             while (cursor.moveToNext()) {
