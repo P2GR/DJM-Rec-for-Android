@@ -19,8 +19,8 @@ import java.security.MessageDigest
  */
 internal object AnalysisCache {
     private const val TAG = "AnalysisCache"
-    /** Bump when what an analysis holds changes, such as [HopBands.HOP_MILLIS]. */
-    private const val VERSION = 1
+    /** Bump when what an analysis holds changes, such as [HopBands.HOP_MILLIS] or how the mic is lined up. */
+    private const val VERSION = 2
     /** Sets kept, least recently opened dropped first; a 2-hour set with three tracks and a mic takes about 4 MB. */
     private const val KEEP = 10
 

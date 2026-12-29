@@ -7,9 +7,10 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
+import kotlin.math.pow
 import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -171,11 +172,12 @@ internal class AlignCapture(params: AlignParams, spanFrames: Long) {
 internal object MicAligner {
     /** RMS below this (about -60 dBFS after filtering) is too quiet to line up. */
     private const val SILENT_RMS = 1e-3
-    /** Normalized correlation a window's peak needs to count. */
-    private const val MIN_SCORE = 0.1
+    /** How many times better than the median lag the best one must match. A mic that hears only a crowd stays below it. */
+    private const val MIN_SCORE = 2.0
     private const val MAX_WINDOWS = 8
+    private const val FFT_SIZE = 16_384
 
-    /** How late the mic hears the set, in microseconds, or null when no window lines up. Windows are searched in parallel. */
+    /** How late the mic hears the set, in microseconds, or null when nothing lines up. Windows are searched in parallel. */
     suspend fun offsetMicros(windows: List<AlignWindow>): Long? {
         val params = windows.firstOrNull()?.params ?: return null
         val loudest = windows.map { it to min(rms(it.coarseSet), rms(it.coarseMic)) }
@@ -183,42 +185,70 @@ internal object MicAligner {
             .sortedByDescending { it.second }
             .take(MAX_WINDOWS)
             .map { it.first }
-        val found = coroutineScope {
-            loudest.map { window ->
-                async {
-                    peak(window.coarseSet, window.coarseMic, params.coarseLag)
-                        ?.takeIf { it.score >= MIN_SCORE }
-                        ?.let { window to it.lag * params.decimation }
-                }
-            }.awaitAll()
-        }.filterNotNull()
-        if (found.isEmpty()) return null
-        val coarse = median(found.map { it.second })
-        // Refine at full rate within 1 ms (plus a decimation step) of the coarse lag, over the windows that agree.
+        if (loudest.isEmpty()) return null
+        val matches = coroutineScope {
+            loudest.map { async { match(it.coarseSet, it.coarseMic, params.coarseLag) } }.awaitAll()
+        }
+        // Lags within half a millisecond count as one: the mic can slide that much while its clock settles.
+        val reach = params.sampleRate / params.decimation / 2_000
+        val scores = DoubleArray(2 * params.coarseLag + 1) { lag ->
+            matches.sumOf { match -> (max(0, lag - reach)..min(match.lastIndex, lag + reach)).sumOf { match[it] } }
+        }
+        val near = scores.indices.maxBy { scores[it] }
+        if (scores[near] <= MIN_SCORE * scores.sorted()[scores.size / 2]) return null
+        // Refine at full rate within 1 ms (plus a decimation step) of the coarse lag.
         val radius = params.sampleRate / 1000 + params.decimation
-        val agreeing = found.filter { abs(it.second - coarse) <= radius }.map { it.first }
-        val center = coarse.roundToInt()
+        val center = (near - params.coarseLag) * params.decimation
         val from = (center - radius).coerceAtLeast(-params.fineLag)
         val to = (center + radius).coerceAtMost(params.fineLag)
-        val sums = DoubleArray(to - from + 1)
-        agreeing.forEach { window ->
-            for (lag in from..to) sums[lag - from] += correlate(window.fineSet, window.fineMic, params.fineLag + lag)
+        val sums = DoubleArray(to - from + 1) { i ->
+            abs(loudest.sumOf { correlate(it.fineSet, it.fineMic, params.fineLag + from + i) })
         }
         val best = sums.indices.maxBy { sums[it] }
-        val frames = from + best + parabolic(sums, best)
-        return (frames * 1_000_000.0 / params.sampleRate).roundToLong()
+        return ((from + best + parabolic(sums, best)) * 1_000_000.0 / params.sampleRate).roundToLong()
     }
 
-    class Peak(val lag: Double, val score: Double)
-
-    /** Best lag of [mic] (which holds [maxLag] extra samples either side) against [set], interpolated. */
-    fun peak(set: FloatArray, mic: FloatArray, maxLag: Int): Peak? {
-        val values = DoubleArray(2 * maxLag + 1) { correlate(set, mic, it) }
-        val best = values.indices.maxBy { values[it] }
-        val energy = energy(set, 0, set.size) * energy(mic, best, set.size)
-        if (energy <= 0.0) return null
-        return Peak(best - maxLag + parabolic(values, best), values[best] / sqrt(energy))
+    /**
+     * How well [mic] (which holds [maxLag] extra samples either side) matches [set] at each lag. Every frequency has
+     * an equal say, or music that repeats itself fits at many lags. The matches of short blocks are added up, as an
+     * echo can win one of them, and squared, as speakers and mics can turn the wave upside down. The blocks fade in
+     * and out: under a steady tone their edges would match instead.
+     */
+    private fun match(set: FloatArray, mic: FloatArray, maxLag: Int): DoubleArray {
+        val fft = Fft(FFT_SIZE)
+        val block = FFT_SIZE - 2 * maxLag
+        val setFade = fade(block)
+        val micFade = fade(FFT_SIZE)
+        val sums = DoubleArray(2 * maxLag + 1)
+        for (from in 0..set.size - block step block / 2) {
+            // Two real signals in one transform, taken apart by the symmetry of their spectra.
+            val re = DoubleArray(FFT_SIZE) { if (it < block) set[from + it] * setFade[it] else 0.0 }
+            val im = DoubleArray(FFT_SIZE) { mic[from + it] * micFade[it] }
+            fft.transform(re, im)
+            val crossRe = DoubleArray(FFT_SIZE)
+            val crossIm = DoubleArray(FFT_SIZE)
+            for (k in 0 until FFT_SIZE) {
+                val m = (FFT_SIZE - k) % FFT_SIZE
+                val setRe = re[k] + re[m]
+                val setIm = im[k] - im[m]
+                val micRe = im[k] + im[m]
+                val micIm = re[m] - re[k]
+                crossRe[k] = setRe * micRe + setIm * micIm
+                crossIm[k] = setIm * micRe - setRe * micIm // conjugated, so the transform below runs backwards
+            }
+            val sizes = DoubleArray(FFT_SIZE) { hypot(crossRe[it], crossIm[it]) }
+            val floor = 1e-3 * sizes.max() + 1e-30
+            for (k in 0 until FFT_SIZE) {
+                crossRe[k] /= sizes[k] + floor
+                crossIm[k] /= sizes[k] + floor
+            }
+            fft.transform(crossRe, crossIm)
+            for (lag in sums.indices) sums[lag] += crossRe[lag] * crossRe[lag]
+        }
+        return sums
     }
+
+    private fun fade(size: Int) = DoubleArray(size) { sin(PI * (it + 0.5) / size).pow(2) }
 
     /** Sum of set[n] * mic[n + shift]. */
     private fun correlate(set: FloatArray, mic: FloatArray, shift: Int): Double {
@@ -227,13 +257,8 @@ internal object MicAligner {
         return sum
     }
 
-    private fun energy(values: FloatArray, from: Int, count: Int): Double {
-        var sum = 0.0
-        for (i in from until from + count) sum += values[i] * values[i]
-        return sum
-    }
-
-    private fun rms(values: FloatArray): Double = if (values.isEmpty()) 0.0 else sqrt(energy(values, 0, values.size) / values.size)
+    private fun rms(values: FloatArray): Double =
+        if (values.isEmpty()) 0.0 else sqrt(values.sumOf { it.toDouble() * it } / values.size)
 
     /** Sub-sample position of the peak at [index] from a parabola through it and its neighbours. */
     private fun parabolic(values: DoubleArray, index: Int): Double {
@@ -242,10 +267,38 @@ internal object MicAligner {
         if (curve >= 0.0) return 0.0
         return (0.5 * (values[index - 1] - values[index + 1]) / curve).coerceIn(-0.5, 0.5)
     }
+}
 
-    private fun median(values: List<Double>): Double {
-        val sorted = values.sorted()
-        val middle = sorted.size / 2
-        return if (sorted.size % 2 == 1) sorted[middle] else (sorted[middle - 1] + sorted[middle]) / 2
+/** An in-place radix-2 FFT for a power of two. */
+private class Fft(private val size: Int) {
+    private val cosines = DoubleArray(size / 2) { cos(2 * PI * it / size) }
+    private val sines = DoubleArray(size / 2) { sin(2 * PI * it / size) }
+
+    fun transform(re: DoubleArray, im: DoubleArray) {
+        val unused = Integer.numberOfLeadingZeros(size) + 1
+        for (i in 0 until size) {
+            val j = Integer.reverse(i) ushr unused
+            if (i < j) {
+                re[i] = re[j].also { re[j] = re[i] }
+                im[i] = im[j].also { im[j] = im[i] }
+            }
+        }
+        var half = 1
+        while (half < size) {
+            val stride = size / 2 / half
+            for (start in 0 until size step 2 * half) for (k in 0 until half) {
+                val a = start + k
+                val b = a + half
+                val c = cosines[k * stride]
+                val s = sines[k * stride]
+                val x = re[b] * c + im[b] * s
+                val y = im[b] * c - re[b] * s
+                re[b] = re[a] - x
+                im[b] = im[a] - y
+                re[a] += x
+                im[a] += y
+            }
+            half *= 2
+        }
     }
 }

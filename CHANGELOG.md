@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.51.1 (2026-12-29)
+
+The phone mic lines up with your set, also in short recordings.
+
+### Improved
+- ***Remove the music* works better in the first half minute of a recording**, while the phone's clock
+  still settles against the mixer's.
+
+### Fixed
+- **The phone mic lines up with your set far more reliably**, above all in short recordings, with a
+  loud crowd, and with speakers that turn the sound wave upside down. Where it went wrong, the mic
+  sounded doubled and *Remove the music* left the music in. Sets you opened before are read once more;
+  if *Auto* then shows next to *Mic timing*, tap it.
+
 ## v0.51.0 (2026-12-25)
 
 Take the booth music out of your phone mic and keep the crowd.

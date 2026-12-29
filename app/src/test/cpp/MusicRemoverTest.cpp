@@ -116,16 +116,18 @@ int main() {
         check(left < -8.0, off < 0 ? "the same, lined up 15 ms early" : "the same, lined up 15 ms late", left);
     }
 
-    // The mic's clock runs 20 ppm fast: 10 samples over the window.
-    Samples slid(mic.size());
-    for (int i = 0; i < booth.frames; ++i) {
-        const double at = std::max(0.0, i - 20e-6 * i);
-        const int whole = static_cast<int>(at);
-        const float part = static_cast<float>(at - whole);
-        slid[i] = whole + 1 < booth.frames ? booth.music[whole] * (1.0f - part) + booth.music[whole + 1] * part : 0.0f;
+    // The mic's clock runs 20 ppm fast, 10 samples over the window, or 250 while it settles at the start of a recording.
+    for (double slide : {20e-6, 250e-6}) {
+        Samples slid(mic.size());
+        for (int i = 0; i < booth.frames; ++i) {
+            const double at = std::max(0.0, i - slide * i);
+            const int whole = static_cast<int>(at);
+            const float part = static_cast<float>(at - whole);
+            slid[i] = whole + 1 < booth.frames ? booth.music[whole] * (1.0f - part) + booth.music[whole + 1] * part : 0.0f;
+        }
+        left = level(cleaned(booth, booth.left, booth.right, slid)) - level(slid);
+        check(left < -10.0, slide < 1e-4 ? "music left with a mic clock that slides" : "the same, while it settles", left); // up to 12 dB of lift included
     }
-    left = level(cleaned(booth, booth.left, booth.right, slid)) - level(slid);
-    check(left < -10.0, "music left with a mic clock that slides", left); // up to 12 dB of lift included
 
     // A clap over quiet music would clip when lifted by the full 12 dB.
     Samples clap = booth.music;

@@ -122,8 +122,8 @@ private:
  * side of the set to the mic is worked out by least squares, and the music it predicts is subtracted.
  *
  * One window (windowFrames) at a time, each on its own, so windows can run on several threads:
- *  1. a rough fit of a room filter of 0.34 s, to see how far the mic's clock slides within the window
- *     (PhoneMicInput holds the delay, but steers it by a few ppm);
+ *  1. a rough look and then a rough fit of a room filter of 0.34 s, to see how far the mic's clock slides within
+ *     the window: PhoneMicInput holds the delay, but in a recording's first half minute it still has to settle;
  *  2. the set is stretched by that slide and fitted again;
  *  3. a short filter, renewed every second, takes what moves in the room and the slide's bends;
  *  4. hush() turns down what then still follows the music: distortion and the longest reverb.
@@ -169,11 +169,12 @@ public:
             std::fill(left.begin() + from, left.begin() + until, 0.0f);
             std::fill(right.begin() + from, right.begin() + until, 0.0f);
         }
-        std::vector<float> music = predict(left, right, mic, mTaps, 0, 5, 3e-4f, 0.8);
-        const double slide = clockSlide();
-        stretch(left, slide);
-        stretch(right, slide);
-        music = predict(left, right, mic, mTaps, 0, 15, 3e-4f, 0.8);
+        double slide = roughSlide(left, right, mic);
+        predict(stretched(left, slide), stretched(right, slide), mic, mTaps, 0, 5, 3e-4f, 0.8);
+        slide += clockSlide();
+        left = stretched(left, slide);
+        right = stretched(right, slide);
+        std::vector<float> music = predict(left, right, mic, mTaps, 0, 15, 3e-4f, 0.8);
         for (size_t i = 0; i < mic.size(); ++i) mic[i] -= music[i];
         const std::vector<float> rest = predict(left, right, mic, mTaps / 8, 24, 10, 3e-3f, 0.1);
         for (size_t i = 0; i < mic.size(); ++i) {
@@ -416,6 +417,51 @@ private:
         std::copy_n(ring.begin(), taps, out.begin() + taps);
     }
 
+    /**
+     * The slide at which the mic's matches with the set line up best over the frames, in steps that clockSlide() can
+     * refine. That one alone reads too little of a large slide, as its prediction then holds all delays at once.
+     */
+    double roughSlide(const std::vector<float>& left, const std::vector<float>& right, const std::vector<float>& heard) {
+        const int size = 4 * mTaps, hop = 2 * mTaps, bins = 2 * mTaps + 1;
+        const int frames = static_cast<int>(heard.size()) / hop - 1;
+        std::vector<float> taper(size), block(size), matches(static_cast<size_t>(frames) * size);
+        for (int i = 0; i < size; ++i) taper[i] = static_cast<float>(std::sin(RealFft::kPi * (i + 0.5) / size));
+        for (int frame = 0; frame < frames; ++frame) {
+            Spectrum set(bins), mic(bins), power(bins), cross(bins);
+            const size_t at = static_cast<size_t>(frame) * hop;
+            for (int i = 0; i < size; ++i) block[i] = taper[i] * (left[at + i] + right[at + i]);
+            mFft.forward(block.data(), set.data(), size);
+            for (int i = 0; i < size; ++i) block[i] = taper[i] * heard[at + i];
+            mFft.forward(block.data(), mic.data(), size);
+            accumulate(power.data(), mic.data(), mic.data(), 1.0f, bins);
+            accumulate(cross.data(), set.data(), mic.data(), 1.0f, bins);
+            const std::vector<float> weights = levelling(power, size);
+            for (int k = 0; k < bins; ++k) {
+                cross[k].re *= weights[k];
+                cross[k].im *= weights[k];
+            }
+            mFft.inverse(cross.data(), &matches[static_cast<size_t>(frame) * size], size);
+        }
+        double best = 0.0, most = 0.0;
+        for (int step = -kRoughSteps; step <= kRoughSteps; ++step) {
+            const double slide = step * kRoughStep;
+            double total = 0.0;
+            for (int lag = 0; lag < mTaps / 4; ++lag) { // 85 ms: the first sound and the early echoes
+                float sum = 0.0f;
+                for (int frame = 0; frame < frames; ++frame) {
+                    const int moved = lag + static_cast<int>(std::lround(slide * hop * (frame - 0.5 * (frames - 1))));
+                    sum += matches[static_cast<size_t>(frame) * size + (moved + size) % size];
+                }
+                total += static_cast<double>(sum) * sum;
+            }
+            if (total > most) {
+                most = total;
+                best = slide;
+            }
+        }
+        return best;
+    }
+
     /** Samples per sample that the mic runs later and later against the last prediction, from its delay in each frame. */
     double clockSlide() {
         const int size = 4 * mTaps, bins = 2 * mTaps + 1, hop = 2 * mTaps, reach = mTaps / 800;
@@ -459,8 +505,8 @@ private:
         return std::clamp(slopes[slopes.size() / 2], -kMostSlide, kMostSlide);
     }
 
-    /** Plays @p signal back slower by @p slide, around its middle, with a 16-point sinc. */
-    static void stretch(std::vector<float>& signal, double slide) {
+    /** @p signal played back slower by @p slide, around its middle, with a 16-point sinc. */
+    static std::vector<float> stretched(const std::vector<float>& signal, double slide) {
         constexpr int kPhases = 256, kReach = 8;
         float kernel[kPhases + 1][2 * kReach];
         for (int phase = 0; phase <= kPhases; ++phase) {
@@ -471,16 +517,17 @@ private:
             }
         }
         const int frames = static_cast<int>(signal.size());
-        const std::vector<float> from = signal;
+        std::vector<float> out = signal;
         for (int i = 0; i < frames; ++i) {
             const double position = i - slide * (i - 0.5 * frames);
             const int whole = static_cast<int>(std::floor(position)), first = whole - kReach + 1;
             if (first < 0 || first + 2 * kReach > frames) continue;
             const float* weights = kernel[static_cast<int>(std::lround((position - whole) * kPhases))];
             float sum = 0.0f;
-            for (int k = 0; k < 2 * kReach; ++k) sum += from[first + k] * weights[k];
-            signal[i] = sum;
+            for (int k = 0; k < 2 * kReach; ++k) sum += signal[first + k] * weights[k];
+            out[i] = sum;
         }
+        return out;
     }
 
     /**
@@ -557,7 +604,9 @@ private:
         for (int k = 0; k < bins; ++k) power[k] = 0.35f * power[k] + 0.65f * neighbour[k];
     }
 
-    static constexpr double kMostSlide = 5e-5; // PhoneMicInput steers far less than this; more is a misread
+    static constexpr double kRoughStep = 4e-5;
+    static constexpr int kRoughSteps = 10;     // up to 400 ppm; PhoneMicInput stays below that, also at the start
+    static constexpr double kMostSlide = 5e-5; // what roughSlide() can leave; more is a misread
 
     const int mRate;
     const int mTaps;
